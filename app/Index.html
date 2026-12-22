@@ -349,6 +349,17 @@ button, input, select, textarea, .tcard, .tbar, .tabs, .lfilt, .tool, .chip, .sr
 .tabs button[aria-selected="true"], .lfilt button[aria-pressed="true"] { background: var(--accent); }
 input, select, textarea { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 details.otros .obody { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* Modo claro, adentro de la app (la bienvenida no cambia): texto más oscuro y sin halo, campos blancos; en pantallas anchas el contenido va sobre una hoja clara y en el celular sobre un fondo suave. */
+html.claro:not(.inicio) { --ink: #12291C; --muted: #33473B; --accent: #055A6D; --leaf: #08663D; --line: #CDAE80; }
+html.claro:not(.inicio) .wrap { text-shadow: none; }
+html.claro:not(.inicio) input, html.claro:not(.inicio) select, html.claro:not(.inicio) textarea { background: #FFFFFF; }
+html.claro:not(.inicio) input::placeholder, html.claro:not(.inicio) textarea::placeholder { color: #55655B; opacity: 1; }
+@media (min-width: 700px) {
+  html.claro:not(.inicio) .wrap { max-width: 688px; margin: 18px auto; padding-left: 24px; padding-right: 24px; background: rgba(255,252,246,.94); box-shadow: 0 0 0 1px rgba(150,110,60,.22), 0 10px 40px rgba(120,80,30,.14); }
+}
+@media (max-width: 699px) {
+  html.claro:not(.inicio) { --grad: linear-gradient(180deg, #DDEDED 0%, #FBF4E8 40%, #FCEBD6 80%, #DDEBEA 100%); }
+}
 </style>
 </head>
 <body>
