@@ -275,3 +275,4 @@ Cuidados: si la pestaña del editor deja de responder a las capturas, cerrarla y
 - Falta la revisión de Virginia.
 - **Versión 63 en la prueba (22 dic 2026):** se sacó el botón «Acercar» de la ficha de cada persona (decidido por Virginia: alcanza con +, −, Yo y Todo).
 - **Versión 64 en la prueba (22 dic 2026):** modo claro más legible adentro de la app: texto casi negro, verde y verde azulado más oscuros, sin halo, campos blancos; hoja clara con el paisaje a los costados en pantallas anchas y fondo suave en el celular. La bienvenida y el modo oscuro no cambian. Falta la revisión de Virginia.
+- **Versión 65 en la prueba (22 dic 2026):** mismo ancho en los dos modos, con 640 px de contenido (a Virginia le gusta más grande).
