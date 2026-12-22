@@ -1,4 +1,4 @@
-// Prueba del bloque Sierpinski: geometría (numeración en sentido horario), conteo de personas y uniones, toque, "Acercar" y pestaña "Árbol".
+// Prueba del bloque Sierpinski: geometría (numeración en sentido horario), conteo de personas y uniones, toque, acercamiento y pestaña "Árbol".
 const { chromium } = require('playwright');
 let fallas = 0;
 const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? 'OK   ' : 'FALLA') + ' ' + nombre + (cond ? '' : '  → ' + extra)); };
@@ -44,10 +44,10 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   // --- toque
   const sel = await ev(() => { var l = MHITS.leaves.find(x => x.pid === '1'); var c = l.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return { sel: MSEL, cian: ($('#mfg').innerHTML.match(/stroke="var\(--accent\)"/g) || []).length, acercar: !!document.querySelector('[data-acercar="1"]') }; });
   ok('tocar a una persona la selecciona y enciende todas sus posiciones en cian', sel.sel && sel.sel.pid === '1' && sel.cian >= 2 /* una por cada alcance dibujado, una dentro de otra */, JSON.stringify(sel));
-  ok('la ficha tiene el botón Acercar', sel.acercar);
-  const z = await ev(() => { document.querySelector('[data-acercar="1"]').click(); return MV.focus; });
+  ok('la ficha ya no tiene el botón Acercar', !sel.acercar);
+  const z = await ev(() => { mfocus('1'); return MV.focus; });
   await page.waitForTimeout(700);
-  ok('Acercar lleva a lo que creció desde la persona', z === '1' && await ev(() => MV.z) > 1, z);
+  ok('el acercamiento lleva a lo que creció desde la persona', z === '1' && await ev(() => MV.z) > 1, z);
   ok('al acercar se ve un alcance más en esa región', await ev(() => MHITS.leaves.some(l => l.slot.split('.').length === 3)));
   ok('en esa vista la unión central dice "A2 de N"', (await ev(() => Array.from(document.querySelectorAll('#mfg text.un')).map(t => t.textContent).join('|'))).indexOf('A2 de ' + d.top) >= 0, 'A2 de N');
   await ev(() => document.querySelector('#zfit').click());

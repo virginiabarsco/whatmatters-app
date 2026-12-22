@@ -847,7 +847,7 @@ function mcard() {
       h += '<span class="small muted">Está en ' + pos.join(' · ') + '. ' + (pid === '1' ? 'Plantó la semilla' : 'Entró ' + where) + '.</span>' +
         (S.loQueImporta && S.loQueImporta[pid] ? '<span class="small">Lo que importa: <b>' + esc(S.loQueImporta[pid]) + '</b></span>' : '') +
         (S.ubic && S.ubic[pid] && ubTxt(S.ubic[pid]) ? '<span class="small muted">' + esc(ubTxt(S.ubic[pid])) + '</span>' : '');
-      h += '<div class="acts"><button type="button" class="xlink" data-acercar="' + pid + '">Acercar</button><button type="button" class="xlink" data-golist="' + pid + '">Ver en la lista →</button>' +
+      h += '<div class="acts"><button type="button" class="xlink" data-golist="' + pid + '">Ver en la lista →</button>' +
         (pid === M.me ? '<button type="button" class="xlink" data-perfil="1">Mi perfil</button>' : (ADMIN() ? '<button type="button" class="xlink" data-rename="' + pid + '">Corregir nombre</button>' : '')) +
         (ADMIN() && pid !== M.me ? (QCONF === pid ? '<span class="small">¿Quitar a ' + esc(M.people[pid]) + ' de este árbol? <button type="button" class="link" data-quitar-ok="' + pid + '">Sí, quitar</button> · <button type="button" class="link" style="color:var(--ink)" data-quitar-no="1">No</button></span>' : '<button type="button" class="link" data-quitar="' + pid + '">Quitar del árbol</button>') : '') + '</div>';
     } else if (inv) {
@@ -1286,7 +1286,6 @@ function bind() {
   var gm = $('#goMe'); if (gm) gm.onclick = goMe;
   bindSearch();
   Array.prototype.forEach.call(document.querySelectorAll('[data-gomap]'), function (b) { b.onclick = function () { goMap(b.getAttribute('data-gomap')); }; });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-acercar]'), function (b) { b.onclick = function () { var p = b.getAttribute('data-acercar'); mfocus(mlen(p) >= M.D ? mparent(p) : p); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-golist]'), function (b) { b.onclick = function () { goList(b.getAttribute('data-golist')); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-rename]'), function (b) { b.onclick = function () { RENAME = b.getAttribute('data-rename'); PERFIL = false; render(); var i = $('#renameIn'); if (i) { i.focus(); i.select(); window.scrollTo(0, 0); } }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-perfil]'), function (b) { b.onclick = function () { PERFIL = true; RENAME = null; render(); window.scrollTo(0, 0); var i = $('#pTema1'); if (i && !i.value) i.focus(); }; });
