@@ -54,8 +54,8 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   ok('la posición vencida vuelve a poder convocarse', !/ERR/.test(await ev(() => t(() => invitar(T['v@x.com'], 't1', '3', 'o@x.com')))));
   // --- pantalla: subtítulo y cifras
   await ev(() => { TOKEN = T['v@x.com']; lsSet('wm_red_token', TOKEN); ARBOL = 't1'; LAST_STATE = ''; return load(); }); await page.waitForTimeout(400);
-  const h1 = await ev(() => document.querySelector('h1').textContent);
-  ok('subtítulo con lugar, cifras y posición', /Todo el planeta/.test(h1) && /personas/.test(h1) && /posiciones/.test(h1) && /Tu posición: 1/.test(h1), h1);
+  const h1 = await ev(() => (document.querySelector('#arbolSel') || {}).textContent + document.querySelector('.ficha').textContent);
+  ok('subtítulo con lugar, cifras y posición', /Todo el planeta/.test(h1) && /Personas: \d/.test(h1) && /Posiciones: \d/.test(h1) && /Tu posición: 1/.test(h1), h1);
   ok('hay botón Irme de este árbol', !!(await page.$('#irmeSi')));
   await page.screenshot({ path: SHOT('b2-arbol') });
   // --- pantalla: vencida

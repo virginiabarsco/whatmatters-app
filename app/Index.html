@@ -277,6 +277,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 .tabs button[aria-selected="true"], .lfilt button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .tcard { border-color: var(--edge); }
 #modo, #logout, .tool, .tabs, .lfilt { border: 2px solid var(--accent); }
+.ficha { display: grid; gap: 4px; margin-top: -6px; font-size: 16px; color: var(--muted); }
+.ficha b { color: var(--ink); font-weight: 700; }
+.ficha i { font-style: normal; margin: 0 10px; opacity: .5; }
+.alug { display: block; font-family: var(--display); font-size: 18px; font-weight: 500; color: var(--ink); }
 .tcard.abriendo { opacity: .75; cursor: progress; }
 .tcard.cur { border: 2px solid var(--accent); box-shadow: var(--glow); }
 .tag { border-radius: 2px; }
@@ -1020,9 +1024,9 @@ function bindSearch() {
 // La ficha del árbol que se está mirando: nombre (si no está arriba, en "Tus árboles").
 function arbolInfo() {
   var a = S.arbol; if (!a) return '';
-  var h = '';
-  if (S.yo) return '<div class="asel" id="arbolSel"><h2>' + esc(a.titulo) + '</h2>' + (!S.me ? '<span class="small muted">No estás en este árbol</span>' : '') + '</div>';
-  if (!S.yo) h += '<div class="tbar"><span><span class="k">Árbol</span><span class="v">' + esc(a.titulo) + '</span></span></div>';
+  var h = '', lug = a.acordado && a.lugar ? '<span class="alug">' + esc(a.lugar) + '</span>' : '';
+  if (S.yo) return '<div class="asel" id="arbolSel"><h2>' + esc(a.titulo) + '</h2>' + lug + (!S.me ? '<span class="small muted">No estás en este árbol</span>' : '') + '</div>';
+  if (!S.yo) h += '<div class="tbar"><span><span class="k">Árbol</span><span class="v">' + esc(a.titulo) + '</span>' + lug + '</span></div>';
   else if (!S.me) h += '<div class="tbar ajeno"><span><span class="k">Estás mirando</span><span class="v">' + esc(a.titulo) + '</span><span class="small muted" style="display:block">No estás en este árbol</span></span></div>';
   return h;
 }
@@ -1107,7 +1111,7 @@ function pedidosCard() {
 function temaCard() {
   var a = S.arbol; if (!a || (a.acordado && !(a.anoto && PROP))) return '';
   var p1 = a.semilla[0], faltan = a.semilla.some(function (p) { return !p.activa; });
-  var h = '<div class="card tema"><h2>Tema y Lugar</h2><p class="small muted">El tema y el lugar los acuerdan las tres personas de la semilla y los ' + (a.anoto ? 'anotás vos' : 'anota ' + (p1.activa ? esc(p1.nombre) : 'la posición 1')) + '.</p>';
+  var h = '<div class="card tema"><h2>Tema y Lugar</h2><p class="small muted">El tema y el lugar los acuerdan las tres personas de la semilla y los ' + (a.anoto ? 'anotás vos (P1)' : 'anota P1' + (p1.activa ? ': ' + esc(p1.nombre) : '')) + '.</p>';
   if (!a.acordado && faltan) return h + '<p class="small">Se pueden anotar cuando entren las tres.</p></div>';
   if (!a.anoto) return h + '</div>';
   return h + '<form id="temaForm" style="display:grid;gap:10px">' +
@@ -1125,14 +1129,20 @@ function switchTree(id) {
   ARBOL = id; lsSet('wm_arbol', id); MSEL = null; QCONF = null; PLANTAR = false; SUMAR = false; PROP = false; RENAME = null; MV.z = 0; FOLD = {}; LAST_STATE = '';
   return load();
 }
+// La ficha del árbol, debajo del título y el lugar: el alcance, las cifras y la posición, un tema por renglón.
 function subtituloHtml() {
   var a = S.arbol;
   if (!a) return '<div><h1>' + nPers(S.activos || 0) + '</h1></div>';
-  var p = [];
-  if (a.acordado && a.lugar) p.push(esc(a.lugar));
-  p.push(cifrasTxt(a));
-  if (S.me) p.push(S.me.estado === 'Convocada' ? 'Te convocaron a la posición ' + esc(S.me.pos) : 'Tu posición: ' + esc(S.me.pos));
-  return '<div><h1><small>' + p.join(' · ') + '</small></h1>' + (a.acordado && a.anoto && !PROP ? '<button type="button" class="link small" id="temaCorregir" style="color:var(--ink);margin-top:6px">Corregir el tema o el lugar</button>' : '') + '</div>';
+  function dato(k, v) { return '<span>' + k + ': <b>' + v + '</b></span>'; }
+  function ren(l) { return '<div>' + l.join('<i aria-hidden="true">|</i>') + '</div>'; }
+  var alc = [], h = '<div class="ficha">';
+  if (a.completo) alc.push(dato('Completo', 'A' + a.completo));
+  if (a.enProceso) alc.push(dato('En proceso', 'A' + a.enProceso));
+  if (alc.length) h += '<div class="fk">Alcance:</div>' + ren(alc);
+  h += ren([dato('Personas', num(a.personas || 0)), dato('Posiciones', num(a.posiciones || 0))]);
+  if (S.me) h += S.me.estado === 'Convocada' ? '<div>Te convocaron a la posición <b>' + esc(S.me.pos) + '</b></div>' : ren([dato('Tu posición', esc(S.me.pos))]);
+  if (a.acordado && a.anoto && !PROP) h += '<div><button type="button" class="link small" id="temaCorregir" style="color:var(--ink)">Corregir el tema o el lugar</button></div>';
+  return h + '</div>';
 }
 function ciudadCard() {
   return '<div class="card"><h2>Falta tu ciudad</h2><p class="small muted">Para seguir hace falta tu ciudad: se usa para dibujar el mapa del juego, que es público.</p><form id="ciudadForm" style="display:grid;gap:10px">' + ubicHtml() + '<button type="submit">Guardar</button></form></div>';
