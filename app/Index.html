@@ -1141,7 +1141,7 @@ function subtituloHtml() {
   if (alc.length) h += ren(alc);
   h += ren([dato('Personas', num(a.personas || 0)), dato('Posiciones', num(a.posiciones || 0))]);
   if (S.me) h += S.me.estado === 'Convocada' ? '<div>Te convocaron a la posición <b>' + esc(S.me.pos) + '</b></div>' : ren([dato('Tu posición', esc(S.me.pos))]);
-  if (a.acordado && a.anoto && !PROP) h += '<div><button type="button" class="link small" id="temaCorregir" style="color:var(--ink)">Corregir el tema o el lugar</button></div>';
+  if (a.acordado && a.anoto && !PROP) h += '<div><button type="button" class="link small" id="temaCorregir" style="color:var(--ink)">Modificar el tema o el lugar</button></div>';
   return h + '</div>';
 }
 function ciudadCard() {
@@ -1376,7 +1376,7 @@ function bind() {
   if (tf) tf.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return;
     busy(true);
-    call('anotarTema', TOKEN, ARBOL, $('#tTema').value, $('#tLugar').value).then(function (res) { busy(false); PROP = false; LAST_STATE = ''; toast(res.igual ? 'El tema y el lugar quedaron igual.' : res.corregido ? 'Corrección guardada. Las otras dos personas de la semilla reciben un correo.' : 'Tema y lugar guardados. Ya se puede convocar al alcance 2.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
+    call('anotarTema', TOKEN, ARBOL, $('#tTema').value, $('#tLugar').value).then(function (res) { busy(false); PROP = false; LAST_STATE = ''; toast(res.igual ? 'El tema y el lugar quedaron igual.' : res.corregido ? 'Cambio guardado. Las otras dos personas de la semilla reciben un correo.' : 'Tema y lugar guardados. Ya se puede convocar al alcance 2.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
   var tlb = $('#tLugarBuscar');
   if (tlb) tlb.onclick = function () {

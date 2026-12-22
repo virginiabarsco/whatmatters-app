@@ -877,7 +877,7 @@ function plantarArbol(token, correo2, correo3) {
   });
   return { arbol: hecho, errores: errores };
 }
-// El tema lo acuerdan conversando las tres personas de la semilla; la posición 1 lo anota y lo puede corregir siempre.
+// El tema lo acuerdan conversando las tres personas de la semilla; la posición 1 lo anota y lo puede modificar siempre.
 // Todos los árboles tienen tema y lugar (el lugar puede ser un barrio, una ciudad, una región, un país o Todo el planeta).
 function anotarTema(token, arbol, tema, lugar) {
   tema = clean_(tema, 60); lugar = clean_(lugar, 240); arbol = String(arbol || '');
@@ -904,10 +904,10 @@ function anotarTema(token, arbol, tema, lugar) {
 // Avisa a las otras dos personas de la semilla.
 function avisarTema_(v) {
   var de = escHtml_(v.de || 'La posición 1'), cambio = v.corrige && v.antes !== v.tema;
-  var lineas = [v.corrige ? de + ' corrigió ' + (cambio ? 'el tema' : 'el lugar') + ' del árbol' + (cambio ? ' «' + escHtml_(v.antes) + '»' : '') + ' de WhatMatters.' : de + ' anotó el tema que acordaron las tres personas de la semilla.',
-    'Tema: <b>' + escHtml_(v.tema) + '</b><br>Lugar: <b>' + escHtml_(v.lugar) + '</b>', 'Si hace falta corregirlo, ' + de + ' lo puede cambiar desde la app.'];
+  var lineas = [v.corrige ? de + ' modificó ' + (cambio ? 'el tema' : 'el lugar') + ' del árbol' + (cambio ? ' «' + escHtml_(v.antes) + '»' : '') + ' de WhatMatters.' : de + ' anotó el tema que acordaron las tres personas de la semilla.',
+    'Tema: <b>' + escHtml_(v.tema) + '</b><br>Lugar: <b>' + escHtml_(v.lugar) + '</b>', 'Si hace falta modificarlo, ' + de + ' lo puede cambiar desde la app.'];
   v.para.forEach(function (correo) {
-    try { sendMail_(correo, (v.corrige ? (cambio ? 'Se corrigió el tema del árbol: «' : 'Se corrigió el lugar del árbol «') : 'El árbol ya tiene tema: «') + v.tema + '»', lineas, 'Ver el árbol', accessLink_(correo, 0, v.arbol)); } catch (e) {}
+    try { sendMail_(correo, (v.corrige ? (cambio ? 'Se modificó el tema del árbol: «' : 'Se modificó el lugar del árbol «') : 'El árbol ya tiene tema: «') + v.tema + '»', lineas, 'Ver el árbol', accessLink_(correo, 0, v.arbol)); } catch (e) {}
   });
 }
 
@@ -1495,7 +1495,7 @@ function ordenarPlanilla() {
     ['Tríada', 'Grupo de tres posiciones. La primera de cada árbol es la semilla: posiciones 1, 2 y 3.'],
     ['Entrar', 'Solo con convocatoria por correo. La primera vez, cada persona escribe su nombre y Lo que importa (al menos una palabra; se puede cambiar o ampliar después desde Mi perfil).'],
     ['Varios árboles', 'Cada persona puede estar en hasta tres árboles, con el mismo perfil. Cualquiera que ya esté en un árbol puede plantar uno nuevo: ocupa la posición 1 y convoca a las posiciones 2 y 3.'],
-    ['Tema del árbol', 'Lo acuerdan conversando las tres personas de la semilla. Quien está en la posición 1 lo anota en la app, con su lugar, y lo puede corregir siempre. Hasta que esté anotado no se abren las tríadas siguientes.'],
+    ['Tema del árbol', 'Lo acuerdan conversando las tres personas de la semilla. Quien está en la posición 1 lo anota en la app, con su lugar, y lo puede modificar siempre. Hasta que esté anotado no se abren las tríadas siguientes.'],
     ['Quieren sumarse', 'Quien quiere sumarse a un árbol deja un pedido desde la app. La persona 1 del árbol recibe el aviso por correo y decide en qué posición se sumaría: si la posición es suya, convoca en el momento; si es de otra persona, esa persona recibe el aviso para convocar. Los pedidos vencen a los 30 días.'],
     ['Tu tríada', 'Cada persona tiene su propia tríada en el alcance siguiente: sigue ocupando la primera posición (quien está en 1 también está en 1.1) y convoca a las otras dos (1.2 y 1.3).'],
     ['Tríadas siguientes', 'Las tríadas que siguen en la cadena de cada persona (1.1.1, 1.1.2, 1.1.3…) se abren cuando se completa la anterior.'],
