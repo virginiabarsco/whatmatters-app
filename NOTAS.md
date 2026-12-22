@@ -264,3 +264,12 @@ Cuidados: si la pestaña del editor deja de responder a las capturas, cerrarla y
 - **Pendiente de conversar:** Lo que importa en el perfil: hoy es uno por persona, pero cada una puede estar en hasta tres árboles.
 - **Publicado en la prueba como versión 60 (22 dic 2026):** este mecanismo, el título «Tema y Lugar», «los anota P1: nombre», la ficha del árbol por renglones (alcance en uno solo; las tarjetas de «Tus árboles» quedan compactas), letras más grandes, bordes en los campos, señal al abrir un árbol y textos sin imperativos. Falta la revisión de Virginia; la principal no se tocó.
 - **Versión 61 en la prueba (22 dic 2026):** para el tema y el lugar se dice «Modificar» y no «Corregir» (enlace, aviso, correo y texto de «Cómo se juega»). «Corregir nombre», de la administradora, queda igual.
+
+## Mi perfil · temas, ciudad y punto de encuentro (decidido e implementado el 22 dic 2026, versión 62 en la prueba)
+- **Lo que importa:** de uno a tres temas, que no van atados a los árboles. Se guardan en la misma celda, separados por « · » (hasta 80 caracteres cada uno).
+- **Al entrar** se piden nombre, un tema y ciudad; el resto se completa en Mi perfil.
+- **«Un posible punto de encuentro»** (antes «Un lugar que te guste»): uno, opcional, un lugar público. La columna de la planilla conserva su nombre.
+- **Mapa:** los puntos se siguen guardando; el dibujo queda para más adelante, como tercera vista (Árbol, Lista, Mapa). La app ya no lo nombra al pedir los datos.
+- Se sacó la posición del perfil (cambia en cada árbol).
+- La principal, mientras siga con la versión anterior, muestra los temas en un solo campo y recorta a 120 caracteres al guardar.
+- Falta la revisión de Virginia.
