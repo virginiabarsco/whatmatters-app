@@ -1136,9 +1136,9 @@ function subtituloHtml() {
   function dato(k, v) { return '<span>' + k + ': <b>' + v + '</b></span>'; }
   function ren(l) { return '<div>' + l.join('<i aria-hidden="true">|</i>') + '</div>'; }
   var alc = [], h = '<div class="ficha">';
-  if (a.completo) alc.push(dato('Completo', 'A' + a.completo));
-  if (a.enProceso) alc.push(dato('En proceso', 'A' + a.enProceso));
-  if (alc.length) h += '<div class="fk">Alcance:</div>' + ren(alc);
+  if (a.completo) alc.push(dato('Alcance completo', 'A' + a.completo));
+  if (a.enProceso) alc.push(dato(alc.length ? 'En proceso' : 'Alcance en proceso', 'A' + a.enProceso));
+  if (alc.length) h += ren(alc);
   h += ren([dato('Personas', num(a.personas || 0)), dato('Posiciones', num(a.posiciones || 0))]);
   if (S.me) h += S.me.estado === 'Convocada' ? '<div>Te convocaron a la posición <b>' + esc(S.me.pos) + '</b></div>' : ren([dato('Tu posición', esc(S.me.pos))]);
   if (a.acordado && a.anoto && !PROP) h += '<div><button type="button" class="link small" id="temaCorregir" style="color:var(--ink)">Corregir el tema o el lugar</button></div>';
