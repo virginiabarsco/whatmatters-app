@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
     window.ver = (m, id) => { TOKEN = T[m]; lsSet('wm_red_token', TOKEN); ARBOL = id || 't1'; LAST_STATE = ''; PROP = false; return load(); }; });
   ok('la posición 2 no lo anota', /posición 1/.test(await ev(() => t(() => anotarTema(T['w@x.com'], 't1', 'A', 'B')))));
   await ev(() => ver('w@x.com')); await w(300);
-  const c2 = await ev(() => document.querySelector('.card.tema').innerText + '|' + !!$('#temaForm')); ok('la 2 ve quién lo anota, sin campos', /lo anota Virginia/.test(c2) && /false$/.test(c2), c2);
+  const c2 = await ev(() => document.querySelector('.card.tema').innerText + '|' + !!$('#temaForm')); ok('la 2 ve quién lo anota, sin campos', /los anota Virginia/.test(c2) && /false$/.test(c2), c2);
   await ev(() => plantarArbol(T['v@x.com'], 'p2@x.com', 'p3@x.com')); const t2 = await ev(() => getState(T['v@x.com'], '', '').arboles.filter(a => a.id !== 't1' && !a.ajeno)[0].id);
   ok('con la semilla incompleta no se anota', /entren las tres/.test(await ev(i => t(() => anotarTema(T['v@x.com'], i, 'A', 'B')), t2)));
   await ev(i => ver('v@x.com', i), t2); await w(300); ok('y la tarjeta lo dice', /cuando entren las tres/.test(await ev(() => document.querySelector('.card.tema').innerText)));

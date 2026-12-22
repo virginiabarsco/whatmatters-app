@@ -1030,7 +1030,7 @@ function tcardHtml(t, compact) {
   var cur = S.arbol && t.id === S.arbol.id;
   var tags = '<span class="tag ' + (t.esArbol ? 'arbol">Árbol' : 'semilla">Semilla') + '</span>' + (t.lugar ? '<span class="tag">' + esc(t.lugar) + '</span>' : '');
   var info = cifrasTxt(t) + (t.ajeno ? '' : t.estado === 'Convocada' ? ' · Te convocaron a la posición ' + esc(t.pos) : ' · Tu posición: ' + esc(t.pos));
-  var aviso = !t.acordado ? '<span class="small muted">' + 'Falta anotar el tema.' + '</span>' : '';
+  var aviso = !t.acordado ? '<span class="small muted">' + 'Falta anotar el tema y el lugar.' + '</span>' : '';
   var h = '<button type="button" class="tcard' + (cur ? ' cur' : '') + (compact ? ' mini' : '') + '" data-tree="' + esc(t.id) + '"' + (cur ? ' aria-current="true"' : '') + '><b>' + esc(t.titulo) + '</b><span class="row">' + tags + '<span class="small muted">' + info + '</span></span>' + (compact ? '' : aviso) + '</button>';
   if (t.estado === 'Convocada') h += '<button type="button" data-aceptar="' + esc(t.id) + '">Aceptar la convocatoria a este árbol</button>';
   return h;
@@ -1107,13 +1107,13 @@ function pedidosCard() {
 function temaCard() {
   var a = S.arbol; if (!a || (a.acordado && !(a.anoto && PROP))) return '';
   var p1 = a.semilla[0], faltan = a.semilla.some(function (p) { return !p.activa; });
-  var h = '<div class="card tema"><h2>Tema del árbol</h2><p class="small muted">El tema lo acuerdan las tres personas de la semilla y lo ' + (a.anoto ? 'anotás vos' : 'anota ' + (p1.activa ? esc(p1.nombre) : 'la posición 1')) + '.</p>';
-  if (!a.acordado && faltan) return h + '<p class="small">Se puede anotar cuando entren las tres.</p></div>';
+  var h = '<div class="card tema"><h2>Tema y Lugar</h2><p class="small muted">El tema y el lugar los acuerdan las tres personas de la semilla y los ' + (a.anoto ? 'anotás vos' : 'anota ' + (p1.activa ? esc(p1.nombre) : 'la posición 1')) + '.</p>';
+  if (!a.acordado && faltan) return h + '<p class="small">Se pueden anotar cuando entren las tres.</p></div>';
   if (!a.anoto) return h + '</div>';
   return h + '<form id="temaForm" style="display:grid;gap:10px">' +
     '<label>Tema<input id="tTema" maxlength="60" value="' + esc(a.tema || '') + '" required></label>' +
     '<label>Lugar <span class="small muted" style="font-weight:400">Se puede buscar un lugar o elegir «Todo el planeta» si el tema no es de un lugar.</span><span class="ubrow"><input id="tLugar" maxlength="240" autocomplete="off" value="' + esc(a.lugar || '') + '" required><button type="button" class="ghost" id="tLugarBuscar">Buscar</button><button type="button" class="ghost" id="tPlaneta">Todo el planeta</button></span></label><div class="ubres" id="tLugarRes"></div>' +
-    '<div class="btns"><button type="submit">Guardar el tema</button>' + (a.acordado ? '<button type="button" class="ghost" id="temaNo">Cancelar</button>' : '') + '</div></form></div>';
+    '<div class="btns"><button type="submit">Guardar</button>' + (a.acordado ? '<button type="button" class="ghost" id="temaNo">Cancelar</button>' : '') + '</div></form></div>';
 }
 var OTROS = false;
 // Al tocar un árbol, su tarjeta queda marcada enseguida mientras llegan los datos.
@@ -1366,7 +1366,7 @@ function bind() {
   if (tf) tf.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return;
     busy(true);
-    call('anotarTema', TOKEN, ARBOL, $('#tTema').value, $('#tLugar').value).then(function (res) { busy(false); PROP = false; LAST_STATE = ''; toast(res.igual ? 'El tema quedó igual.' : res.corregido ? 'Tema corregido. Las otras dos personas de la semilla reciben un correo.' : 'Tema guardado. Ya se puede convocar al alcance 2.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
+    call('anotarTema', TOKEN, ARBOL, $('#tTema').value, $('#tLugar').value).then(function (res) { busy(false); PROP = false; LAST_STATE = ''; toast(res.igual ? 'El tema y el lugar quedaron igual.' : res.corregido ? 'Corrección guardada. Las otras dos personas de la semilla reciben un correo.' : 'Tema y lugar guardados. Ya se puede convocar al alcance 2.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
   var tlb = $('#tLugarBuscar');
   if (tlb) tlb.onclick = function () {
