@@ -2,7 +2,7 @@
 
 Para retomar el trabajo en una conversación nueva. Última actualización: 18 de noviembre de 2026 (**bloque Sierpinski listo para la prueba, sin publicar todavía**: ver la sección siguiente). Lo que está publicado hoy es la versión 56 (ver el registro de cambios del repositorio); algunas secciones de más abajo describen estados anteriores.
 
-**Estética ciberpunk (oscuro) y solarpunk (claro), 22 dic 2026:** implementada en app/Index.html y probada en la simulación; **publicada en la prueba como versión 58** (la prueba ya tenía el bloque Sierpinski en la 57); falta la revisión de Virginia; la principal no se tocó. Efectos de neón y vidrio en el árbol: etapa siguiente. Ajuste posterior (borde de los botones secundarios y «Ver cómo se juega», commit 08608d1): pendiente de publicar en la prueba.
+**Estética ciberpunk (oscuro) y solarpunk (claro), 22 dic 2026:** implementada en app/Index.html y probada en la simulación; **publicada en la prueba como versión 58** (la prueba ya tenía el bloque Sierpinski en la 57); falta la revisión de Virginia; la principal no se tocó. Efectos de neón y vidrio en el árbol: etapa siguiente. Ajuste posterior (borde de los botones secundarios y «Ver cómo se juega», commit 08608d1): publicado en la prueba como versión 59.
 
 ## Cómo trabajamos
 
