@@ -263,3 +263,4 @@ Cuidados: si la pestaña del editor deja de responder a las capturas, cerrarla y
 - Las columnas de propuesta de la hoja Árboles quedan sin uso. Reemplaza lo decidido antes sobre acordar y cambiar el tema.
 - **Pendiente de conversar:** Lo que importa en el perfil: hoy es uno por persona, pero cada una puede estar en hasta tres árboles.
 - **Publicado en la prueba como versión 60 (22 dic 2026):** este mecanismo, el título «Tema y Lugar», «los anota P1: nombre», la ficha del árbol por renglones (alcance en uno solo; las tarjetas de «Tus árboles» quedan compactas), letras más grandes, bordes en los campos, señal al abrir un árbol y textos sin imperativos. Falta la revisión de Virginia; la principal no se tocó.
+- **Versión 61 en la prueba (22 dic 2026):** para el tema y el lugar se dice «Modificar» y no «Corregir» (enlace, aviso, correo y texto de «Cómo se juega»). «Corregir nombre», de la administradora, queda igual.
