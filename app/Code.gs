@@ -196,7 +196,8 @@ function ciudadesSheet_() {
   }
   return c;
 }
-function cleanLoQueImporta_(t) { return clean_(t, 120); }
+// Hasta tres temas en una misma celda, separados por un punto medio.
+function cleanLoQueImporta_(t) { return clean_(t, 300).split('·').map(function (x) { return clean_(x, 80); }).filter(Boolean).slice(0, 3).join(' · '); }
 function needNombreLoQueImporta_(nombre, loQueImporta) {
   if (!nombre) fail_('Falta tu nombre.');
   if (!loQueImporta) fail_('Falta al menos una palabra en Lo que importa.');
@@ -1110,7 +1111,7 @@ function guardarUbicacion(token, ubic) {
 }
 
 // ---------- ciudad y lugar de cada persona ----------
-// La ciudad es obligatoria; "un lugar que te guste" es opcional y solo sirve para dibujar el mapa del juego.
+// La ciudad es obligatoria; el punto de encuentro es opcional (en la planilla, la columna "Un lugar que te guste").
 // ubic: { ciudad, ciudadLat, ciudadLng, lugar, lugarLat, lugarLng } (lo que devuelve el buscador).
 function numeroGeo_(v, max) { var n = Number(v); return v !== '' && v != null && isFinite(n) && Math.abs(n) <= max ? n : ''; }
 function cleanUbic_(u, obligatoria) {
@@ -1493,7 +1494,7 @@ function ordenarPlanilla() {
     ['', ''],
     ['Cómo funciona hoy', ''],
     ['Tríada', 'Grupo de tres posiciones. La primera de cada árbol es la semilla: posiciones 1, 2 y 3.'],
-    ['Entrar', 'Solo con convocatoria por correo. La primera vez, cada persona escribe su nombre y Lo que importa (al menos una palabra; se puede cambiar o ampliar después desde Mi perfil).'],
+    ['Entrar', 'Solo con convocatoria por correo. La primera vez, cada persona escribe su nombre y Lo que importa (al menos una palabra). Desde Mi perfil se puede cambiar y sumar hasta tres temas.'],
     ['Varios árboles', 'Cada persona puede estar en hasta tres árboles, con el mismo perfil. Cualquiera que ya esté en un árbol puede plantar uno nuevo: ocupa la posición 1 y convoca a las posiciones 2 y 3.'],
     ['Tema del árbol', 'Lo acuerdan conversando las tres personas de la semilla. Quien está en la posición 1 lo anota en la app, con su lugar, y lo puede modificar siempre. Hasta que esté anotado no se abren las tríadas siguientes.'],
     ['Quieren sumarse', 'Quien quiere sumarse a un árbol deja un pedido desde la app. La persona 1 del árbol recibe el aviso por correo y decide en qué posición se sumaría: si la posición es suya, convoca en el momento; si es de otra persona, esa persona recibe el aviso para convocar. Los pedidos vencen a los 30 días.'],
@@ -1514,7 +1515,7 @@ function ordenarPlanilla() {
     ['Convocada por (posición)', 'Posición de quien la convocó, en el mismo árbol.'],
     ['Estado', 'Convocada (todavía no aceptó) o Aceptada.'],
     ['Fecha de convocatoria / de entrada', 'Cuándo la convocaron y cuándo entró.'],
-    ['Lo que importa', 'Lo que la persona escribió al entrar o en Mi perfil.'],
+    ['Lo que importa', 'Hasta tres temas, separados por un punto medio: lo que la persona escribió al entrar o en Mi perfil.'],
     ['Árbol', 'El código del árbol (t1, t2…), el mismo de la pestaña Árboles.'],
     ['', ''],
     ['La pestaña Árboles', ''],

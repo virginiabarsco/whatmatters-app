@@ -1,0 +1,32 @@
+// Mi perfil: hasta tres temas y punto de encuentro; al entrar se pide solo nombre, un tema y ciudad.
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }), page = await b.newPage(), errs = []; let mal = 0;
+  const ok = (n, c, x) => { console.log(c ? 'OK   ' : 'FALLA', n, c ? '' : x); if (!c) mal++; };
+  page.on('pageerror', e => errs.push(String(e)));
+  await page.goto('file://' + __dirname + '/harness.html'); await page.waitForTimeout(800);
+  const ev = (f, a) => page.evaluate(f, a), w = ms => page.waitForTimeout(ms);
+  await ev(() => { window.T = {}; window.login = m => { __clearWait(); pedirCodigo(m); return T[m] = entrarConEnlace(__mails[__mails.length - 1].body.match(/acc=([a-f0-9]{40})/)[1]).token; };
+    window.t = f => { try { f(); return ''; } catch (e) { return e.message; } }; ['v@x.com', 'w@x.com', 'm@x.com'].forEach(login);
+    window.ver = (m, id) => { TOKEN = T[m]; lsSet('wm_red_token', TOKEN); ARBOL = id || 't1'; LAST_STATE = ''; PROP = false; return load(); }; });
+  ok('la posición 2 no lo anota', /posición 1/.test(await ev(() => t(() => anotarTema(T['w@x.com'], 't1', 'A', 'B')))));
+  await ev(() => ver('w@x.com')); await w(300);
+  await ev(() => ver('v@x.com')); await w(500);
+  await ev(() => { PERFIL = true; render(); }); await w(200);
+  const txt = await ev(() => $('#perfilForm').innerText);
+  ok('perfil: tres temas y punto de encuentro', await ev(() => !!($('#pTema1') && $('#pTema2') && $('#pTema3') && $('#ubLugar'))) && /posible punto de encuentro/i.test(txt), txt);
+  ok('sin posición ni mapa', !/posición|mapa|Obligatoria/i.test(txt), txt);
+  await page.fill('#pTema1', 'Confianza'); await page.fill('#pTema2', 'Agua · río'); await page.fill('#pTema3', 'Cine');
+  if (!(await page.inputValue('#ubCiudad'))) await page.fill('#ubCiudad', 'Montevideo');
+  await page.click('#perfilForm button[type=submit]'); await w(600);
+  ok('guarda los tres', await ev(() => S.yo.loQueImporta) === 'Confianza · Agua - río · Cine', await ev(() => S.yo.loQueImporta));
+  await ev(() => { PERFIL = true; render(); }); await w(200);
+  ok('y vuelven a sus campos', await page.inputValue('#pTema3') === 'Cine');
+  await page.fill('#pTema2', ''); await page.click('#perfilForm button[type=submit]'); await w(600);
+  ok('se puede quitar uno', await ev(() => S.yo.loQueImporta) === 'Confianza · Cine');
+  const e = await ev(() => { const d = document.createElement('div'); d.innerHTML = ubicHtml(true); return { c: !!d.querySelector('#ubCiudad'), l: !!d.querySelector('#ubLugar'), t: d.innerText || d.textContent }; });
+  ok('al entrar: ciudad sin punto de encuentro', e.c && !e.l && /la puede ver cualquier persona/.test(e.t), JSON.stringify(e));
+  await ev(() => { PERFIL = true; render(); }); await w(200);
+  await page.setViewportSize({ width: 390, height: 900 }); await (await page.$('#perfilForm')).screenshot({ path: '/tmp/perfil.png' });
+  console.log(mal || errs.length ? 'FALLA' : 'TODO BIEN', errs); await b.close(); process.exit(mal || errs.length ? 1 : 0);
+})();

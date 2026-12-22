@@ -486,15 +486,23 @@ function member(l) {
   if (l.mia) h += '<div class="small"><button class="link" style="color:var(--ink)" data-resend="' + l.pos + '">Reenviar convocatoria</button> · <button class="link" data-cancel="' + l.pos + '">Cancelar</button></div>';
   return h;
 }
-var LO_QUE_IMPORTA_FIELD = '<label>Lo que importa <span class="small muted" style="font-weight:400">Al menos una palabra, luego se puede cambiar o ampliar. Puede ser cualquier tema: una idea, una causa, un lugar…</span><input id="loQueImportaIn" maxlength="120" required></label>';
+var LO_QUE_IMPORTA_FIELD = '<label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que querés participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="loQueImportaIn" maxlength="80" required></label>';
 var PERFIL = false;
 // ---- ciudad y lugar: buscador ----
 var UB = {};
 function ubSet(u) { u = u || {}; UB = { ciudad: u.ciudad || '', ciudadLat: '', ciudadLng: '', lugar: u.lugar || '', lugarLat: '', lugarLng: '' }; }
-function ubicHtml() {
+// Mi perfil: hasta tres temas, guardados juntos y separados por un punto medio.
+function temasHtml() {
+  var t = String((S.yo && S.yo.loQueImporta) || '').split(' · '), h = '<div style="display:grid;gap:8px"><div style="font-weight:600">Lo que importa <span class="small muted" style="display:block;font-weight:400">Los temas en los que querés participar, de uno a tres. Alcanza con una palabra y siempre se pueden cambiar.</span></div>';
+  for (var i = 1; i <= 3; i++) h += '<input id="pTema' + i + '" aria-label="Tema ' + i + '" placeholder="Tema ' + i + '" maxlength="80" value="' + esc(t[i - 1] || '') + '"' + (i === 1 ? ' required' : '') + '>';
+  return h + '</div>';
+}
+function temasTxt() { return [1, 2, 3].map(function (i) { return $('#pTema' + i).value.replace(/·/g, '-').trim(); }).filter(Boolean).join(' · '); }
+// Al entrar se pide solo la ciudad; el punto de encuentro se completa después, en Mi perfil.
+function ubicHtml(entrada) {
   return '<div class="ubic" style="display:grid;gap:10px">' +
-    '<label>Tu ciudad <span class="small muted" style="font-weight:400">Obligatoria. Se escribe el nombre y con «Buscar» se elige la correcta.</span><span class="ubrow"><input id="ubCiudad" maxlength="80" autocomplete="off" value="' + esc(UB.ciudad || '') + '" required><button type="button" class="ghost" data-ubbuscar="ciudad">Buscar</button></span></label><div class="ubres" id="ubCiudadRes"></div>' +
-    '<label>Un lugar que te guste <span class="small muted" style="font-weight:400">Opcional. Elegirlo sirve solo para dibujar el mapa del juego, que es público.</span><span class="ubrow"><input id="ubLugar" maxlength="120" autocomplete="off" value="' + esc(UB.lugar || '') + '"><button type="button" class="ghost" data-ubbuscar="lugar">Buscar</button></span></label><div class="ubres" id="ubLugarRes"></div></div>';
+    '<label>Tu ciudad <span class="small muted" style="font-weight:400">Hace falta para saber desde dónde participa cada persona y quiénes están cerca. Se escribe el nombre y con «Buscar» se elige la correcta.' + (entrada ? ' La ciudad la puede ver cualquier persona.' : '') + '</span><span class="ubrow"><input id="ubCiudad" maxlength="80" autocomplete="off" value="' + esc(UB.ciudad || '') + '" required><button type="button" class="ghost" data-ubbuscar="ciudad">Buscar</button></span></label><div class="ubres" id="ubCiudadRes"></div>' +
+    (entrada ? '</div>' : '<label>Un posible punto de encuentro <span class="small muted" style="font-weight:400">Un lugar público donde te gustaría encontrarte con otras personas de la red: una plaza, un café, un centro cultural. Es opcional, y elegirlo no compromete a ir.</span><span class="ubrow"><input id="ubLugar" maxlength="120" autocomplete="off" value="' + esc(UB.lugar || '') + '"><button type="button" class="ghost" data-ubbuscar="lugar">Buscar</button></span></label><div class="ubres" id="ubLugarRes"></div></div>');
 }
 function ubBind() {
   var c = $('#ubCiudad'), l = $('#ubLugar');
@@ -553,18 +561,18 @@ function loginCard() {
     h += '<h2>Esta convocatoria venció</h2><p class="small muted">Esta convocatoria venció. Para sumarse hace falta una convocatoria nueva.' + (inv.solicitada || inv.enTres ? '' : ' Podés solicitarla acá:') + '</p>';
     if (inv.solicitada) return h + '<p class="small">Tu solicitud ya está enviada.</p></div>';
     if (inv.enTres) return h + '<p class="small">Ya estás en tres árboles, que es el máximo. Podés sumarte a este cuando liberes uno.</p></div>';
-    h += '<form id="vencForm" style="display:grid;gap:10px">' + (inv.conocida ? '' : '<label>Tu nombre<input id="vNombre" autocomplete="name" required maxlength="60"></label><label>Lo que importa <span class="small muted" style="font-weight:400">Al menos una palabra, luego se puede cambiar o ampliar.</span><input id="vLoQueImporta" maxlength="120" required></label>') +
+    h += '<form id="vencForm" style="display:grid;gap:10px">' + (inv.conocida ? '' : '<label>Tu nombre<input id="vNombre" autocomplete="name" required maxlength="60"></label><label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que querés participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="vLoQueImporta" maxlength="80" required></label>') +
       '<label>Mensaje <span class="small muted" style="font-weight:400">Opcional.</span><textarea id="vMsg" maxlength="400" rows="3"></textarea></label><button type="submit">Solicitar una convocatoria nueva</button></form>';
     return h + '</div>';
   }
   if (inv && inv.estado === 'Convocada' && !LOGIN) {
     h += '<h2>' + esc(inv.de || 'Alguien') + ' te convocó a su tríada</h2><p class="small muted">' + convocaTxt(inv, true) + '</p>';
-    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entrás con los mismos datos que ya están en tu perfil.</p>' : '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml()) + '<button type="submit">Aceptar la convocatoria</button></form>';
+    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entrás con los mismos datos que ya están en tu perfil.</p>' : '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true)) + '<button type="submit">Aceptar la convocatoria</button></form>';
     return h + '</div>';
   }
   if (ACCN && !LOGIN) {
     h += '<h2>Ocupar tu posición</h2><p class="small muted">Vas a ocupar la posición ' + esc(ACCN.pos) + ' con el correo <b>' + esc(ACCN.correo) + '</b>.</p>';
-    h += '<form id="accForm" style="display:grid;gap:10px"><label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml() + '<button type="submit">Ocupar mi posición (' + esc(ACCN.pos) + ')</button></form>';
+    h += '<form id="accForm" style="display:grid;gap:10px"><label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true) + '<button type="submit">Ocupar mi posición (' + esc(ACCN.pos) + ')</button></form>';
     return h + '</div>';
   }
   if (!LOGIN) {
@@ -580,7 +588,7 @@ function loginCard() {
   } else {
     h += '<h2>' + (LOGIN.necesitaNombre ? 'Ocupar tu posición' : 'Te mandamos un correo') + '</h2><p class="small muted">' + (LOGIN.necesitaNombre ? 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Ocupar mi posición» del correo se entra directo; también se puede escribir acá el código de 6 dígitos que viene debajo, tu nombre y Lo que importa.' : 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Entrar» del correo se entra directo; también se puede escribir acá el código de 6 dígitos que viene debajo.') + ' Si no aparece en unos minutos, puede estar en la carpeta de spam.</p>';
     h += '<form id="codeForm" style="display:grid;gap:10px"><label>Código<input id="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>';
-    if (LOGIN.necesitaNombre) h += '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml();
+    if (LOGIN.necesitaNombre) h += '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true);
     h += '<button type="submit">' + (LOGIN.necesitaNombre ? 'Ocupar mi posición (' + esc(LOGIN.pos) + ')' : 'Entrar') + '</button>';
     h += '<button type="button" class="link" style="color:var(--muted);justify-self:start" id="otherMail">Usar otro correo</button></form>';
   }
@@ -1081,7 +1089,7 @@ function sumarCard() {
   var h = '<form id="sumarForm" class="card sumar" style="gap:10px"><h2>Quiero sumarme</h2><p class="small muted">La persona 1 del árbol recibe la solicitud y coordina en qué posición te sumarías.</p>';
   if (!S.yo) h += '<label>Tu nombre<input id="sNombre" autocomplete="name" required maxlength="60"></label>' +
     '<label>Correo<input id="sCorreo" type="email" autocomplete="email" required></label>' +
-    '<label>Lo que importa <span class="small muted" style="font-weight:400">Al menos una palabra, luego se puede cambiar o ampliar. Puede ser cualquier tema: una idea, una causa, un lugar…</span><input id="sLoQueImporta" maxlength="120" required></label>';
+    '<label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que querés participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="sLoQueImporta" maxlength="80" required></label>';
   h += '<label>Mensaje <span class="small muted" style="font-weight:400">Opcional: por qué te interesa este árbol.</span><textarea id="sMsg" maxlength="400" rows="3"></textarea></label>';
   if (!S.yo) h += '<p class="small muted">Te mandamos un correo para confirmar la solicitud.</p>';
   return h + '<div class="btns"><button type="submit">Enviar la solicitud</button><button type="button" class="ghost" id="sumarNo">Cancelar</button></div></form>';
@@ -1145,7 +1153,7 @@ function subtituloHtml() {
   return h + '</div>';
 }
 function ciudadCard() {
-  return '<div class="card"><h2>Falta tu ciudad</h2><p class="small muted">Para seguir hace falta tu ciudad: se usa para dibujar el mapa del juego, que es público.</p><form id="ciudadForm" style="display:grid;gap:10px">' + ubicHtml() + '<button type="submit">Guardar</button></form></div>';
+  return '<div class="card"><h2>Falta tu ciudad</h2><p class="small muted">Para seguir hace falta tu ciudad.</p><form id="ciudadForm" style="display:grid;gap:10px">' + ubicHtml(true) + '<button type="submit">Guardar</button></form></div>';
 }
 function irmeHtml() {
   if (!S.me || S.me.estado !== 'Aceptada') return '';
@@ -1172,9 +1180,9 @@ function render() {
   if (PERFIL && S.yo) {
     h += '<div class="card"><h2>Mi perfil</h2><form id="perfilForm" style="display:grid;gap:10px">' +
       '<label>Nombre <span class="small muted" style="font-weight:400">Así te ve el resto de la red, en todos tus árboles.</span><input id="pNombre" value="' + esc(S.yo.nombre || '') + '" required maxlength="60" autocomplete="name"></label>' +
-      '<label>Lo que importa <span class="small muted" style="font-weight:400">Al menos una palabra, luego se puede cambiar o ampliar. Puede ser cualquier tema: una idea, una causa, un lugar…</span><input id="pLoQueImporta" value="' + esc(S.yo.loQueImporta || '') + '" required maxlength="120"></label>' +
+      temasHtml() +
       ubicHtml() +
-      '<p class="small muted" style="margin:0">' + (S.me ? 'En este árbol estás en la posición ' + esc(S.me.pos) + ' · ' : '') + esc(S.yo.correo) + ' (tu correo no lo ve nadie más)</p>' +
+      '<p class="small muted" style="margin:0">La ciudad y el punto de encuentro los puede ver cualquier persona. Tu correo (' + esc(S.yo.correo) + ') no se muestra en la red.</p>' +
       '<div style="display:flex;gap:8px"><button type="submit">Guardar</button><button type="button" class="ghost" id="perfilCerrar">Cerrar</button></div></form></div>';
   }
   if (S.yo) h += misArboles() + todosArboles();
@@ -1281,13 +1289,13 @@ function bind() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-acercar]'), function (b) { b.onclick = function () { var p = b.getAttribute('data-acercar'); mfocus(mlen(p) >= M.D ? mparent(p) : p); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-golist]'), function (b) { b.onclick = function () { goList(b.getAttribute('data-golist')); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-rename]'), function (b) { b.onclick = function () { RENAME = b.getAttribute('data-rename'); PERFIL = false; render(); var i = $('#renameIn'); if (i) { i.focus(); i.select(); window.scrollTo(0, 0); } }; });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-perfil]'), function (b) { b.onclick = function () { PERFIL = true; RENAME = null; render(); window.scrollTo(0, 0); var i = $('#pLoQueImporta'); if (i && !i.value) i.focus(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-perfil]'), function (b) { b.onclick = function () { PERFIL = true; RENAME = null; render(); window.scrollTo(0, 0); var i = $('#pTema1'); if (i && !i.value) i.focus(); }; });
   var pc = $('#perfilCerrar'); if (pc) pc.onclick = function () { PERFIL = false; render(); };
   var pf = $('#perfilForm');
   if (pf) pf.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return; busy(true);
     if (!ubOk()) { busy(false); return; }
-    call('cambiarPerfil', TOKEN, $('#pNombre').value, $('#pLoQueImporta').value, UB).then(function () { busy(false); PERFIL = false; LAST_STATE = ''; toast('Perfil guardado'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
+    call('cambiarPerfil', TOKEN, $('#pNombre').value, temasTxt(), UB).then(function () { busy(false); PERFIL = false; LAST_STATE = ''; toast('Perfil guardado'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
   var rf = $('#renameForm');
   if (rf) rf.onsubmit = function (e) {
