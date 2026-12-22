@@ -360,6 +360,9 @@ html.claro:not(.inicio) input::placeholder, html.claro:not(.inicio) textarea::pl
 @media (max-width: 699px) {
   html.claro:not(.inicio) { --grad: linear-gradient(180deg, #DDEDED 0%, #FBF4E8 40%, #FCEBD6 80%, #DDEBEA 100%); }
 }
+/* Al cambiar de modo nada se mueve: mismo margen arriba y botón de ancho fijo (el del texto más largo). */
+@media (min-width: 700px) { html:not(.inicio) .wrap { margin: 18px auto; } }
+#modo .tl::after { content: "Modo oscuro"; display: block; height: 0; overflow: hidden; visibility: hidden; }
 </style>
 </head>
 <body>
