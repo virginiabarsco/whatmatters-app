@@ -262,3 +262,4 @@ Cuidados: si la pestaña del editor deja de responder a las capturas, cerrarla y
 - Se sacaron la propuesta, "Estoy de acuerdo" y "Propongo otro tema". El alcance 2 sigue esperando a que haya tema. La tarjeta no muestra Lo que importa de cada persona.
 - Las columnas de propuesta de la hoja Árboles quedan sin uso. Reemplaza lo decidido antes sobre acordar y cambiar el tema.
 - **Pendiente de conversar:** Lo que importa en el perfil: hoy es uno por persona, pero cada una puede estar en hasta tres árboles.
+- **Publicado en la prueba como versión 60 (22 dic 2026):** este mecanismo, el título «Tema y Lugar», «los anota P1: nombre», la ficha del árbol por renglones (alcance en uno solo; las tarjetas de «Tus árboles» quedan compactas), letras más grandes, bordes en los campos, señal al abrir un árbol y textos sin imperativos. Falta la revisión de Virginia; la principal no se tocó.
