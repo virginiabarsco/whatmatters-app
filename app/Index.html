@@ -10,11 +10,11 @@
 <style>
 /* Layout: una columna; la red como lista de tríadas agrupadas por alcance, de la semilla hacia afuera. */
 :root {
-  --bg: #F1F5F9; --surface: #FFFFFF; --ink: #0B1726; --muted: #4F6278; --line: #C8D4E1;
-  --leaf: #0B8F55; --leaf-soft: #DDF4E8; --sap: #EE8400; --sap-soft: #FCEAD2; --on-sap: #0B1726;
+  --bg: #FBF0E0; --surface: #FFFBF4; --ink: #1F5134; --muted: #4A6654; --line: #E5CDA9;
+  --leaf: #0B8F55; --leaf-soft: #DDF4E8; --sap: #EE7A08; --sap-soft: #FBE8CF; --on-sap: #0B1726;
   --danger: #B42318; --focus: #1557C0; --on-p: #FFFFFF;
-  --accent: #077A90; --accent-soft: #DDF2F6; --on-accent: #FFFFFF; --edge: #9CC9D6;
-  --glow: 0 1px 0 rgba(0,0,0,0); --wm-o: #EE8400; --wm-c: #0AA9C2; --wm-k: #0B1726; --grid: rgba(20,60,110,.055);
+  --accent: #07768E; --accent-soft: #D9F1F2; --on-accent: #FFFFFF; --edge: #D3B588;
+  --glow: 0 1px 0 rgba(0,0,0,0); --wm-o: #F07E0A; --wm-c: #088DA6; --wm-k: #1F5134; --grid: rgba(20,60,110,.055);
   --hero: radial-gradient(120% 70% at 50% 115%, rgba(255,170,90,.45), transparent 62%), linear-gradient(180deg, #CFE5F6 0%, #E9EEF8 55%, #F6E6D8 100%);
   --pl: 0.54; --pc: 0.15; --pl2: 0.40; --pc2: 0.11;
   --land: #EAF0F6; --block: #DCE5EE; --avenue: #F1DCAE; --water: #BFDDEB; --park: #D3ECDD;
@@ -22,33 +22,36 @@
   --m-land: #E7EDF3; --m-water: #AEC8D4; --m-ave: #FFFFFF; --m-sand: #D9C9A4; --m-park: #BBDFC4; --m-barrio: #B9C8D8; --m-f1: #0B8F55; --m-f2: #077A90;
   --display: "Saira", "Avenir Next", "Segoe UI", sans-serif;
   --body: "Atkinson Hyperlegible", "Segoe UI", Roboto, sans-serif;
+  --halo: rgba(255,251,244,.95); --grad: radial-gradient(40% 16% at 0% 66%, rgba(120,175,95,.5), transparent 100%), radial-gradient(38% 15% at 100% 70%, rgba(110,170,85,.5), transparent 100%), radial-gradient(60% 20% at 50% 76%, rgba(250,190,120,.55), transparent 100%), linear-gradient(180deg, #B9DADB 0%, #D8E7DF 26%, #FBF0E0 48%, #F8D9B8 74%, #EBCDAE 84%, #B9D9DA 100%); --to-e: #C65D05; --to-n: #F07E0A; --to-h: #FFD9A8; --tc-e: #087A92; --tc-n: #10B2CC; --tc-h: #BFF3F8; --tk-e: #1F5636; --tk-n: #4F8B5C; --tk-h: #CDE5CF;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-    --bg: #060A12; --surface: #0B1424; --ink: #E8F4FF; --muted: #8FA8C2; --line: #1E3350;
-    --leaf: #5CFF9D; --leaf-soft: #0D2A22; --sap: #FFB547; --sap-soft: #33240C; --on-sap: #060A12;
+    --bg: #07090E; --surface: #0C131B; --ink: #E6EDF0; --muted: #9DB0BC; --line: #24404E;
+    --leaf: #5CFF9D; --leaf-soft: #0D2A22; --sap: #FF8A2A; --sap-soft: #3A2110; --on-sap: #060A12;
     --danger: #FF7A6B; --focus: #9CF0FF; --on-p: #04121A;
-    --accent: #3FE0FF; --accent-soft: #0A2433; --on-accent: #04121A; --edge: #23577A;
-    --glow: 0 0 16px rgba(63,224,255,.38); --wm-o: #FF9A1F; --wm-c: #3FE0FF; --wm-k: #E8F4FF; --grid: rgba(120,190,255,.06);
+    --accent: #4FD8F2; --accent-soft: #10303C; --on-accent: #04121A; --edge: #2A5566;
+    --glow: 0 0 14px rgba(79,216,242,.38); --wm-o: #FF8A2A; --wm-c: #4FD8F2; --wm-k: #C9D3D8; --grid: rgba(120,190,255,.06);
     --hero: radial-gradient(120% 70% at 50% 115%, rgba(255,154,31,.42), transparent 62%), linear-gradient(180deg, #0B1633 0%, #1A1F45 55%, #060A12 100%);
     --pl: 0.80; --pc: 0.13; --pl2: 0.66; --pc2: 0.15;
     --land: #070E1A; --block: #0C1729; --avenue: #17344F; --water: #05192B; --park: #0C2A23;
-    --m-land: #0C1A2A; --m-water: #0A2436; --m-ave: #33597C; --m-sand: #5A4F35; --m-park: #1C5B42; --m-barrio: #2A4257; --m-f1: #5CFF9D; --m-f2: #3FE0FF;
+    --m-land: rgba(255,190,140,.04); --m-water: rgba(0,0,0,0); --m-ave: rgba(190,215,228,.22); --m-sand: rgba(255,138,42,.38); --m-park: rgba(90,190,140,.11); --m-barrio: rgba(190,215,228,.09); --m-f1: #5CFF9D; --m-f2: #3FE0FF;
     --s1: #3FE0FF; --s2: #FF9A1F; --s3: #FF5CC8; --s4: #A98BFF; --s5: #6C8CFF; --s6: #5CFF9D; --s7: #FFD84A; --s8: #FF6B6B; --s9: #D69A5E; --s10: #C5E84A;
+    --halo: rgba(7,9,14,.9); --grad: radial-gradient(70% 34% at 62% 0%, rgba(190,72,20,.62), transparent 100%), radial-gradient(55% 34% at 100% 22%, rgba(140,50,16,.45), transparent 100%), radial-gradient(60% 40% at 8% 78%, rgba(28,84,112,.62), transparent 100%), radial-gradient(60% 36% at 78% 100%, rgba(30,90,120,.6), transparent 100%), #07090E; --to-e: #FFC27A; --to-n: #A85713; --to-h: #FFB066; --tc-e: #B9F6FF; --tc-n: #1F87A0; --tc-h: #8FE6F5; --tk-e: #D5DEE8; --tk-n: #555C63; --tk-h: #AAB4BC;
     color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #060A12; --surface: #0B1424; --ink: #E8F4FF; --muted: #8FA8C2; --line: #1E3350;
-    --leaf: #5CFF9D; --leaf-soft: #0D2A22; --sap: #FFB547; --sap-soft: #33240C; --on-sap: #060A12;
+    --bg: #07090E; --surface: #0C131B; --ink: #E6EDF0; --muted: #9DB0BC; --line: #24404E;
+    --leaf: #5CFF9D; --leaf-soft: #0D2A22; --sap: #FF8A2A; --sap-soft: #3A2110; --on-sap: #060A12;
     --danger: #FF7A6B; --focus: #9CF0FF; --on-p: #04121A;
-    --accent: #3FE0FF; --accent-soft: #0A2433; --on-accent: #04121A; --edge: #23577A;
-    --glow: 0 0 16px rgba(63,224,255,.38); --wm-o: #FF9A1F; --wm-c: #3FE0FF; --wm-k: #E8F4FF; --grid: rgba(120,190,255,.06);
+    --accent: #4FD8F2; --accent-soft: #10303C; --on-accent: #04121A; --edge: #2A5566;
+    --glow: 0 0 14px rgba(79,216,242,.38); --wm-o: #FF8A2A; --wm-c: #4FD8F2; --wm-k: #C9D3D8; --grid: rgba(120,190,255,.06);
     --hero: radial-gradient(120% 70% at 50% 115%, rgba(255,154,31,.42), transparent 62%), linear-gradient(180deg, #0B1633 0%, #1A1F45 55%, #060A12 100%);
     --pl: 0.80; --pc: 0.13; --pl2: 0.66; --pc2: 0.15;
     --land: #070E1A; --block: #0C1729; --avenue: #17344F; --water: #05192B; --park: #0C2A23;
-    --m-land: #0C1A2A; --m-water: #0A2436; --m-ave: #33597C; --m-sand: #5A4F35; --m-park: #1C5B42; --m-barrio: #2A4257; --m-f1: #5CFF9D; --m-f2: #3FE0FF;
+    --m-land: rgba(255,190,140,.04); --m-water: rgba(0,0,0,0); --m-ave: rgba(190,215,228,.22); --m-sand: rgba(255,138,42,.38); --m-park: rgba(90,190,140,.11); --m-barrio: rgba(190,215,228,.09); --m-f1: #5CFF9D; --m-f2: #3FE0FF;
     --s1: #3FE0FF; --s2: #FF9A1F; --s3: #FF5CC8; --s4: #A98BFF; --s5: #6C8CFF; --s6: #5CFF9D; --s7: #FFD84A; --s8: #FF6B6B; --s9: #D69A5E; --s10: #C5E84A;
+    --halo: rgba(7,9,14,.9); --grad: radial-gradient(70% 34% at 62% 0%, rgba(190,72,20,.62), transparent 100%), radial-gradient(55% 34% at 100% 22%, rgba(140,50,16,.45), transparent 100%), radial-gradient(60% 40% at 8% 78%, rgba(28,84,112,.62), transparent 100%), radial-gradient(60% 36% at 78% 100%, rgba(30,90,120,.6), transparent 100%), #07090E; --to-e: #FFC27A; --to-n: #A85713; --to-h: #FFB066; --tc-e: #B9F6FF; --tc-n: #1F87A0; --tc-h: #8FE6F5; --tk-e: #D5DEE8; --tk-n: #555C63; --tk-h: #AAB4BC;
     color-scheme: dark;
   }
 }
@@ -206,7 +209,7 @@ button.ghost { background: none; color: var(--ink); border-color: var(--line); }
 .tcard.mini b { font-size: 16px; }
 .mis { display: grid; gap: 8px; }
 /* Modo claro con más calor: el árbol elegido en naranja suave y el mapa de fondo en tonos crema y turquesa. */
-html.claro { --m-land: #F4ECDF; --m-water: #8FCFD6; --m-ave: #FFFDF8; --m-sand: #E8D3A6; --m-park: #C6E3B5; --m-barrio: #E3D3BD; --on-tag: #0B1726; }
+html.claro { --m-land: rgba(255,250,240,.30); --m-water: rgba(120,195,205,.14); --m-ave: rgba(255,255,255,.85); --m-sand: rgba(232,140,50,.6); --m-park: rgba(120,175,95,.38); --m-barrio: rgba(150,115,70,.22); --on-tag: #0B1726; }
 html.claro .tcard { border-color: color-mix(in srgb, var(--sap) 35%, var(--line)); }
 html.claro .tcard.cur { background: color-mix(in srgb, var(--sap-soft) 85%, transparent); border: 2px solid var(--sap); }
 html.claro .tag.arbol { background: var(--sap); border-color: var(--sap); color: var(--on-tag); }
@@ -302,34 +305,45 @@ button.brand { background: none; border: 0; box-shadow: none; padding: 0; min-he
 .cifras { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
 .cifras b { font-family: var(--display); font-weight: 700; font-size: 19px; color: var(--ink); margin-right: 4px; }
 #msvg .lbl.pid { font-size: 9.5px; font-weight: 400; fill: var(--ink); }
-.wm { font-family: var(--display); font-weight: 600; letter-spacing: .16em; color: var(--ink); text-transform: uppercase; }
+.wm { font-family: var(--display); font-weight: 600; letter-spacing: .03em; color: var(--ink); }
 .wm .o { color: var(--wm-o); font-weight: 600; } .wm .c { color: var(--wm-c); font-weight: 600; }
-.brand .wm { font-size: 14px; }
+.brand .wm { font-size: 17px; }
 svg.wmlogo .o { stroke: var(--wm-o); } svg.wmlogo .c { stroke: var(--wm-c); } svg.wmlogo .k { stroke: var(--wm-k); opacity: .85; }
 svg.wmlogo .f { fill: var(--accent); stroke: none; }
 svg.wmlogo line { stroke-linecap: round; }
+/* Bienvenida: cada barra es un tubo (borde, centro y brillo). En el tamaño chico el logo queda simple. */
+svg.wmlogo line.te { opacity: 1; }
+svg.wmlogo line.tn { opacity: 1; }
+svg.wmlogo line.th { opacity: .9; }
+svg.wmlogo line.o.te { stroke: var(--to-e); } svg.wmlogo line.o.tn { stroke: var(--to-n); } svg.wmlogo line.o.th { stroke: var(--to-h); }
+svg.wmlogo line.c.te { stroke: var(--tc-e); } svg.wmlogo line.c.tn { stroke: var(--tc-n); } svg.wmlogo line.c.th { stroke: var(--tc-h); }
+svg.wmlogo line.k.te { stroke: var(--tk-e); } svg.wmlogo line.k.tn { stroke: var(--tk-n); } svg.wmlogo line.k.th { stroke: var(--tk-h); }
 #modo { display: inline-flex; align-items: center; gap: 6px; }
 #modo svg { flex: none; }
 @media (max-width: 480px) { #modo .tl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } #modo { min-height: 32px; padding: 4px 9px; } }
 .hero { position: relative; display: grid; justify-items: center; gap: 6px; padding: 26px 16px 22px; background: var(--hero); border: 1px solid var(--edge); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); }
 .hero svg { width: 150px; height: 150px; cursor: pointer; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent)); }
-.hero .wm { font-size: 34px; letter-spacing: .2em; text-align: center; }
+.hero .wm { font-size: 40px; letter-spacing: .05em; text-align: center; }
 .hero .hsub { text-transform: uppercase; font-family: var(--display); font-weight: 500; font-size: 15px; letter-spacing: .5em; color: var(--muted); padding-left: .5em; }
-@media (max-width: 420px) { .hero .wm { font-size: 27px; letter-spacing: .12em; } .hero .hsub { font-size: 13px; letter-spacing: .4em; } }
+@media (max-width: 420px) { .hero .wm { font-size: 33px; letter-spacing: .04em; } .hero .hsub { font-size: 13px; letter-spacing: .4em; } }
 /* El fondo lleva Sierpinskis como el logo: posiciones en naranja, algunas por convocar, y una cadena en cian. */
 .wmbg .sp { fill: var(--sap); fill-opacity: .24; stroke: var(--sap); stroke-opacity: .7; stroke-linejoin: round; }
 .wmbg .sp.v { fill: none; stroke-opacity: .35; }
 .wmbg .sp.y { fill: none; stroke: var(--accent); stroke-opacity: .8; }
-html { background-color: var(--m-water); }
+html { background-color: var(--bg); }
 body { background: transparent; }
 .wmbg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.wmbg { background: var(--grad); }
 .wmbg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+html:not(.inicio) .wmbg svg { display: none; }
 .wrap { position: relative; z-index: 1; }
 /* El texto va directo sobre el mapa: sin tarjetas, con una línea de color entre secciones. */
 .card { background: none; border: 0; clip-path: none; padding: 14px 0 0; border-top: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
 .hero { background: none; border: 0; clip-path: none; padding: 10px 0 18px; }
 .tema .prop { background: color-mix(in srgb, var(--surface) 62%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.wrap { text-shadow: 0 1px 3px var(--m-land), 0 0 12px var(--m-land); }
+.wrap { text-shadow: 0 1px 3px var(--halo), 0 0 12px var(--halo); }
+/* Modo claro: en vez de brillo, una sombra cálida. */
+html.claro .tcard, html.claro .tbar, html.claro .triad, html.claro .pick, html.claro .tabs, html.claro .lfilt { box-shadow: 0 3px 10px rgba(150,95,30,.12); }
 button, input, select, textarea, .tcard, .tbar, .tabs, .lfilt, .tool, .chip, .sres, .map, .sheet-wrap, details.otros, .triad, .pick { text-shadow: none; }
 .tcard, .tbar, .tabs, .lfilt, .tool, .chip, .sres, .triad, .pick { background: color-mix(in srgb, var(--surface) 78%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .tabs button, .lfilt button { background: none; }
@@ -386,13 +400,15 @@ function wmPts(u) {
 }
 // Cada arista es una pieza suelta: una línea por persona, con los vértices abiertos.
 function wmSvgInner(Q, o) {
-  var cw = o.cw, ow = o.ow || cw * 0.6, g = cw * 0.62, hueco = cw * 1.05, h = '';
+  var cw = o.cw, ow = o.ow || cw * 0.6, g = cw * (o.tubo ? 0.95 : 0.62), hueco = cw * (o.tubo ? 1.55 : 1.05), h = '';
   function L(p, q, c, w) { return '<line class="' + c + '" x1="' + p[0].toFixed(2) + '" y1="' + p[1].toFixed(2) + '" x2="' + q[0].toFixed(2) + '" y2="' + q[1].toFixed(2) + '" stroke-width="' + w + '"/>'; }
   function off(p, q, d) { var dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1, nx = -dy / n * d, ny = dx / n * d; return [[p[0] + nx, p[1] + ny], [q[0] + nx, q[1] + ny]]; }
   function S(p, q, c, w, desp) {
     if (desp) { var r = off(p, q, desp); p = r[0]; q = r[1]; }
     var dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1, d = Math.min(hueco, n * 0.34);
-    return L([p[0] + dx / n * d, p[1] + dy / n * d], [q[0] - dx / n * d, q[1] - dy / n * d], c, w);
+    var a = [p[0] + dx / n * d, p[1] + dy / n * d], b = [q[0] - dx / n * d, q[1] - dy / n * d];
+    if (o.tubo) return L(a, b, c + ' te', w * 1.6) + L(a, b, c + ' tn', w * 1.15) + L(a, b, c + ' th', w * 0.2);
+    return L(a, b, c, w);
   }
   function F(a, b, c) { return '<polygon class="f" fill-opacity="' + (o.faces || 0).toFixed(3) + '" points="' + [a, b, c].map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' ') + '"/>'; }
   if (o.faces) h += F(Q.M1, Q.M2, Q.M3) + F(Q.A, Q.M1, Q.M2) + F(Q.B, Q.M1, Q.M3) + F(Q.C, Q.M2, Q.M3);
@@ -407,7 +423,7 @@ function wmMini(px) { return '<svg class="wmlogo" width="' + px + '" height="' +
 function wordmark() { return '<span class="wm"><span class="o">W</span>hat<span class="c">M</span>atters</span>'; }
 // Animación de bienvenida: el logo plano se pliega hasta cerrar el tetraedro y vuelve a abrirse (de 2D a 3D).
 var HERO = { t0: 0, raf: 0, done: false };
-function heroDraw(u) { var el = $('#heroLogo'); if (el) el.innerHTML = wmSvgInner(wmPts(u), { cw: 5.4, ow: 3.2, outline: true, faces: u * 0.14 }); }
+function heroDraw(u) { var el = $('#heroLogo'); if (el) el.innerHTML = wmSvgInner(wmPts(u), { cw: 5 - 2.6 * u, ow: 2.8 - 1.4 * u, outline: true, faces: u * 0.14, tubo: true }); }
 function heroPlay() {
   if (HERO.raf) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { heroDraw(0); return; }
@@ -1189,6 +1205,7 @@ function render() {
   if (keep) window.scrollTo(window.scrollX, pageY);
   Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.onclick = function () { TAB = b.getAttribute('data-tab'); lsSet('wm_tab', TAB); render(); }; });
   if (TAB === 'mapa') mbind();
+  document.documentElement.classList.toggle('inicio', !!$('#heroLogo'));
   if ($('#heroLogo')) { if (HERO.done) heroDraw(0); else if (!HERO.raf) heroPlay(); }
   var sw = $('.sheet-wrap'), sm = $('#sheetMore'); if (sw && sm) sm.hidden = sw.scrollWidth <= sw.clientWidth + 2;
   bind();
