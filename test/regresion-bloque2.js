@@ -17,8 +17,8 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
     login('v@x.com'); login('w@x.com'); login('m@x.com'); login('i3@x.com');
   });
   // --- tema con lugar
-  ok('tema sin lugar se rechaza', /Falta el lugar/.test(await ev(() => t(() => proponerTema(T['v@x.com'], 't1', 'Confianza', '')))));
-  await ev(() => { proponerTema(T['v@x.com'], 't1', 'Confianza', 'Todo el planeta'); acordarTema(T['w@x.com'], 't1'); acordarTema(T['m@x.com'], 't1'); });
+  ok('tema sin lugar se rechaza', /Falta el lugar/.test(await ev(() => t(() => anotarTema(T['v@x.com'], 't1', 'Confianza', '')))));
+  await ev(() => { anotarTema(T['v@x.com'], 't1', 'Confianza', 'Todo el planeta'); });
   const a1 = await ev(() => { var a = getState(T['v@x.com'], '', 't1').arbol; return a; });
   ok('árbol acordado con lugar', a1.acordado && a1.lugar === 'Todo el planeta', JSON.stringify(a1));
   ok('cifras del árbol: 4 personas, completo A1, en proceso A2', a1.personas === 4 && a1.completo === 1 && a1.enProceso === 2, JSON.stringify(a1));

@@ -230,11 +230,6 @@ html.claro .asel { border-top-color: var(--sap); }
 .tcard .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .plant { background: var(--leaf-soft); color: var(--leaf); border: 2px dashed var(--leaf); }
 .tema { border-color: var(--sap); }
-.tema .prop { background: var(--bg); border-radius: 12px; padding: 12px; display: grid; gap: 6px; }
-.tema .prop b.n { font-family: var(--display); font-size: 20px; line-height: 1.15; }
-.seedst { display: grid; gap: 6px; }
-.seedst div { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
-.seedst .ok { color: var(--leaf); font-weight: 700; }
 .radios { display: flex; gap: 16px; }
 .radios label { display: flex; align-items: center; gap: 6px; font-weight: 400; font-size: 16px; }
 .radios input { width: auto; }
@@ -261,7 +256,6 @@ details.otros .obody { background: var(--bg); color: var(--ink); padding: 12px; 
 .pedasig { display: grid; gap: 8px; margin-top: 4px; }
 select, textarea { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
 details.otros summary { cursor: pointer; list-style-position: inside; }
-.seedst .xlink { font-size: 15px; text-align: right; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 10px; z-index: 40; font-size: 15px; max-width: calc(100% - 32px); }
 .toast.err { background: var(--danger); color: #FFFFFF; }
 
@@ -342,7 +336,6 @@ html:not(.inicio) .wmbg svg { display: none; }
 /* El texto va directo sobre el mapa: sin tarjetas, con una línea de color entre secciones. */
 .card { background: none; border: 0; clip-path: none; padding: 14px 0 0; border-top: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
 .hero { background: none; border: 0; clip-path: none; padding: 10px 0 18px; }
-.tema .prop { background: color-mix(in srgb, var(--surface) 62%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .wrap { text-shadow: 0 1px 3px var(--halo), 0 0 12px var(--halo); }
 /* Modo claro: en vez de brillo, una sombra cálida. */
 html.claro .tcard, html.claro .tbar, html.claro .triad, html.claro .pick, html.claro .tabs, html.claro .lfilt { box-shadow: 0 3px 10px rgba(150,95,30,.12); }
@@ -1037,7 +1030,7 @@ function tcardHtml(t, compact) {
   var cur = S.arbol && t.id === S.arbol.id;
   var tags = '<span class="tag ' + (t.esArbol ? 'arbol">Árbol' : 'semilla">Semilla') + '</span>' + (t.lugar ? '<span class="tag">' + esc(t.lugar) + '</span>' : '');
   var info = cifrasTxt(t) + (t.ajeno ? '' : t.estado === 'Convocada' ? ' · Te convocaron a la posición ' + esc(t.pos) : ' · Tu posición: ' + esc(t.pos));
-  var aviso = !t.acordado ? '<span class="small muted">' + (t.falta ? 'Hay una propuesta de tema para acordar.' : 'Falta acordar el tema.') + '</span>' : '';
+  var aviso = !t.acordado ? '<span class="small muted">' + 'Falta anotar el tema.' + '</span>' : '';
   var h = '<button type="button" class="tcard' + (cur ? ' cur' : '') + (compact ? ' mini' : '') + '" data-tree="' + esc(t.id) + '"' + (cur ? ' aria-current="true"' : '') + '><b>' + esc(t.titulo) + '</b><span class="row">' + tags + '<span class="small muted">' + info + '</span></span>' + (compact ? '' : aviso) + '</button>';
   if (t.estado === 'Convocada') h += '<button type="button" data-aceptar="' + esc(t.id) + '">Aceptar la convocatoria a este árbol</button>';
   return h;
@@ -1112,35 +1105,15 @@ function pedidosCard() {
   return h + '</div>';
 }
 function temaCard() {
-  var a = S.arbol; if (!a || a.acordado) return '';
-  var h = '<div class="card tema"><h2>Acordar el tema</h2><p class="small muted">El tema es Lo que importa a quienes forman el árbol.</p>';
-  var mine = a.soySemilla && S.me ? S.me.pos : '';
-  if (a.prop && !PROP) {
-    h += '<div class="prop"><span class="small muted">Propuesta de ' + esc(a.prop.deNombre || 'P' + a.prop.de) + '</span><b class="n">' + esc(a.prop.tema) + '</b>' + (a.prop.lugar ? '<p class="small">Lugar: ' + esc(a.prop.lugar) + '</p>' : '') + '</div>';
-  }
-  var form = mine && (PROP || !a.prop);
-  h += '<div class="seedst">' + a.semilla.map(function (p) {
-    var yo = p.pos === mine, imp = (S.loQueImporta && S.loQueImporta[p.pos]) || '', st;
-    if (!p.activa) st = '<span class="muted">todavía no entró</span>';
-    else if (a.prop && !PROP) st = '<span class="' + (p.acuerda ? 'ok' : 'muted') + '">' + (p.acuerda ? (a.prop.de === p.pos ? 'propuso' : 'de acuerdo') : (yo ? 'falta tu respuesta' : 'falta su respuesta')) + '</span>';
-    // sin propuesta: se ve lo que importa a cada persona, como contexto (el tema se acuerda de cero)
-    else st = imp ? '<b>' + esc(imp) + '</b>' : '';
-    return '<div><span>' + (p.activa ? esc(p.nombre) + (yo ? ' (vos)' : '') : 'Posición ' + p.pos) + '</span>' + st + '</div>';
-  }).join('') + '</div>';
-  if (!mine) {
-    if (S.yo) h += '<p class="small muted">El tema lo acuerdan las tres personas de la semilla.</p>';
-    return h + '</div>';
-  }
-  if (form) {
-    h += '<form id="temaForm" style="display:grid;gap:10px">' +
-      '<label>Tema del árbol<input id="tTema" maxlength="60" required></label>' +
-      '<label>Lugar del árbol <span class="small muted" style="font-weight:400">Se puede buscar un lugar o elegir «Todo el planeta» si el tema no es de un lugar.</span><span class="ubrow"><input id="tLugar" maxlength="240" autocomplete="off" required><button type="button" class="ghost" id="tLugarBuscar">Buscar</button><button type="button" class="ghost" id="tPlaneta">Todo el planeta</button></span></label><div class="ubres" id="tLugarRes"></div>' +
-      '<div class="btns"><button type="submit">Proponer este tema</button>' + (a.prop ? '<button type="button" class="ghost" id="temaNo">Cancelar</button>' : '') + '</div></form>';
-  } else {
-    var yaAcuerdo = a.semilla.some(function (p) { return p.pos === mine && p.acuerda; });
-    h += '<div class="btns">' + (yaAcuerdo ? '' : '<button type="button" id="temaOk">Estoy de acuerdo</button>') + '<button type="button" class="ghost" id="temaOtro">Propongo otro tema</button></div>';
-  }
-  return h + '</div>';
+  var a = S.arbol; if (!a || (a.acordado && !(a.anoto && PROP))) return '';
+  var p1 = a.semilla[0], faltan = a.semilla.some(function (p) { return !p.activa; });
+  var h = '<div class="card tema"><h2>Tema del árbol</h2><p class="small muted">El tema lo acuerdan las tres personas de la semilla y lo ' + (a.anoto ? 'anotás vos' : 'anota ' + (p1.activa ? esc(p1.nombre) : 'la posición 1')) + '.</p>';
+  if (!a.acordado && faltan) return h + '<p class="small">Se puede anotar cuando entren las tres.</p></div>';
+  if (!a.anoto) return h + '</div>';
+  return h + '<form id="temaForm" style="display:grid;gap:10px">' +
+    '<label>Tema<input id="tTema" maxlength="60" value="' + esc(a.tema || '') + '" required></label>' +
+    '<label>Lugar <span class="small muted" style="font-weight:400">Se puede buscar un lugar o elegir «Todo el planeta» si el tema no es de un lugar.</span><span class="ubrow"><input id="tLugar" maxlength="240" autocomplete="off" value="' + esc(a.lugar || '') + '" required><button type="button" class="ghost" id="tLugarBuscar">Buscar</button><button type="button" class="ghost" id="tPlaneta">Todo el planeta</button></span></label><div class="ubres" id="tLugarRes"></div>' +
+    '<div class="btns"><button type="submit">Guardar el tema</button>' + (a.acordado ? '<button type="button" class="ghost" id="temaNo">Cancelar</button>' : '') + '</div></form></div>';
 }
 var OTROS = false;
 // Al tocar un árbol, su tarjeta queda marcada enseguida mientras llegan los datos.
@@ -1159,7 +1132,7 @@ function subtituloHtml() {
   if (a.acordado && a.lugar) p.push(esc(a.lugar));
   p.push(cifrasTxt(a));
   if (S.me) p.push(S.me.estado === 'Convocada' ? 'Te convocaron a la posición ' + esc(S.me.pos) : 'Tu posición: ' + esc(S.me.pos));
-  return '<div><h1><small>' + p.join(' · ') + '</small></h1></div>';
+  return '<div><h1><small>' + p.join(' · ') + '</small></h1>' + (a.acordado && a.anoto && !PROP ? '<button type="button" class="link small" id="temaCorregir" style="color:var(--ink);margin-top:6px">Corregir el tema o el lugar</button>' : '') + '</div>';
 }
 function ciudadCard() {
   return '<div class="card"><h2>Falta tu ciudad</h2><p class="small muted">Para seguir hace falta tu ciudad: se usa para dibujar el mapa del juego, que es público.</p><form id="ciudadForm" style="display:grid;gap:10px">' + ubicHtml() + '<button type="submit">Guardar</button></form></div>';
@@ -1393,7 +1366,7 @@ function bind() {
   if (tf) tf.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return;
     busy(true);
-    call('proponerTema', TOKEN, ARBOL, $('#tTema').value, $('#tLugar').value).then(function (res) { busy(false); PROP = false; LAST_STATE = ''; toast(res.acordado ? '¡Tema acordado!' : 'Propuesta enviada. Falta que las otras personas de la semilla estén de acuerdo.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
+    call('anotarTema', TOKEN, ARBOL, $('#tTema').value, $('#tLugar').value).then(function (res) { busy(false); PROP = false; LAST_STATE = ''; toast(res.igual ? 'El tema quedó igual.' : res.corregido ? 'Tema corregido. Las otras dos personas de la semilla reciben un correo.' : 'Tema guardado. Ya se puede convocar al alcance 2.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
   var tlb = $('#tLugarBuscar');
   if (tlb) tlb.onclick = function () {
@@ -1406,11 +1379,7 @@ function bind() {
   };
   var tpl = $('#tPlaneta'); if (tpl) tpl.onclick = function () { $('#tLugar').value = 'Todo el planeta'; $('#tLugarRes').innerHTML = ''; };
   var tno = $('#temaNo'); if (tno) tno.onclick = function () { PROP = false; render(); };
-  var tot = $('#temaOtro'); if (tot) tot.onclick = function () { PROP = true; render(); var i = $('#tTema'); if (i) i.focus(); };
-  var tok = $('#temaOk'); if (tok) tok.onclick = function () {
-    if (BUSY) return; busy(true);
-    call('acordarTema', TOKEN, ARBOL).then(function (res) { busy(false); LAST_STATE = ''; toast(res.acordado ? '¡Tema acordado! Ya se pueden abrir las tríadas siguientes.' : 'Listo, quedó registrado tu acuerdo.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
-  };
+  var tco = $('#temaCorregir'); if (tco) tco.onclick = function () { PROP = true; render(); var i = $('#tTema'); if (i) i.focus(); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-resend]'), function (b) {
     b.onclick = function () { if (BUSY) return; busy(true); call('reenviarInvitacion', TOKEN, ARBOL, b.getAttribute('data-resend')).then(function () { busy(false); toast('Convocatoria reenviada'); }).catch(function (err) { busy(false); toast(errMsg(err), true); }); };
   });

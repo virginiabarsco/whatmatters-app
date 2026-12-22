@@ -256,3 +256,9 @@ Cuidados: si la pestaña del editor deja de responder a las capturas, cerrarla y
 - Migración automática y repetible (`migrarColumnas_`, bandera `setup_columnas_v1`): corrió en el primer arranque con el código nuevo (v56, 6 nov). Se publicó en prueba y principal seguidas. Copia de seguridad previa en Drive: "WhatMatters planilla — copia antes de columnas por nombre (6 nov 2026)".
 - Pendiente: la hoja "Cómo se juega" todavía describe las columnas con el orden y los nombres viejos (solo se cambió el rótulo de Convocada por); se reescribe con la revisión de Opus.
 - Pruebas: `test/regresion-columnas.js`.
+
+## Tema del árbol · mecanismo simplificado (decidido e implementado el 22 dic 2026)
+- El tema lo acuerdan conversando las tres personas de la semilla, por fuera de la app. **La posición 1 lo anota** (tema y lugar) cuando entraron las tres, y **lo puede corregir siempre**. A las otras dos les llega un correo cuando se anota o se corrige.
+- Se sacaron la propuesta, "Estoy de acuerdo" y "Propongo otro tema". El alcance 2 sigue esperando a que haya tema. La tarjeta no muestra Lo que importa de cada persona.
+- Las columnas de propuesta de la hoja Árboles quedan sin uso. Reemplaza lo decidido antes sobre acordar y cambiar el tema.
+- **Pendiente de conversar:** Lo que importa en el perfil: hoy es uno por persona, pero cada una puede estar en hasta tres árboles.

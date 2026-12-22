@@ -13,7 +13,7 @@ const SHOT = (n) => __dirname + '/capturas/' + n + '.png';
     window.lastMail = function () { var m = __mails[__mails.length - 1]; return m.to + ' | ' + m.subject; };
     window.ped = function () { return readPedidos_().map(function (q) { return q.nombre + ':' + q.estado + ':' + q.lugar + ':' + q.asignado; }); };
     login('v@x.com'); login('w@x.com'); login('m@x.com');
-    proponerTema(T['v@x.com'], 't1', 'Confianza que se construye', 'Todo el planeta'); acordarTema(T['w@x.com'], 't1'); acordarTema(T['m@x.com'], 't1');
+    anotarTema(T['v@x.com'], 't1', 'Confianza que se construye', 'Todo el planeta');
     window.T2 = plantarArbol(T['w@x.com'], 'a@x.com', 'b@x.com').arbol;
     var k = Object.keys(__props).find(k => k.startsWith('inv_') && inviteFrom_(k.slice(4)).correo === 'a@x.com').slice(4);
     T['a@x.com'] = aceptarInvitacion(k, 'Ana', 'agua', { ciudad: 'Montevideo, Uruguay' }).token;

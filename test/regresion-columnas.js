@@ -45,7 +45,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
     window.T = {}; __clearWait(); pedirCodigo('v@x.com'); var m = __mails[__mails.length - 1]; var tok = entrarConEnlace(m.body.match(/acc=([a-f0-9]{40})/)[1]).token;
     __clearWait(); pedirCodigo('w@x.com'); var m2 = __mails[__mails.length - 1]; var tw = entrarConEnlace(m2.body.match(/acc=([a-f0-9]{40})/)[1]).token;
     __clearWait(); pedirCodigo('m@x.com'); var m3 = __mails[__mails.length - 1]; var tm = entrarConEnlace(m3.body.match(/acc=([a-f0-9]{40})/)[1]).token;
-    proponerTema(tok, 't1', 'Confianza', 'Todo el planeta'); acordarTema(tw, 't1'); acordarTema(tm, 't1');
+    anotarTema(tok, 't1', 'Confianza', 'Todo el planeta');
     var tr = invitar(tok, 't1', '1.2', 'nuevo@x.com');
     var rows = readAll_().filter(x => x.correo === 'nuevo@x.com');
     return rows.map(x => x.pos + ':' + x.invito + ':' + x.estado + ':' + x.arbol).join(',');

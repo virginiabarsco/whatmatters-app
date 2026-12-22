@@ -236,10 +236,8 @@ function readTrees_() {
   if (n < 1) return [];
   return readTable_(a, AHEAD, n).map(function (r, i) {
     var lista = function (v) { return String(v || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); };
-    var prop = r[6] ? { tema: clean_(r[6], 60), lugar: clean_(r[7], 240), de: String(r[8] || '') } : null;
     return { row: i + 2, id: String(r[0]), tema: clean_(r[1], 60), lugar: clean_(r[2], 240),
-      acordado: clean_(r[3]) === 'Tema acordado', planto: normMail_(r[4]), fecha: fmtDate_(r[5]), prop: prop,
-      acuerdos: lista(r[9]), vacantes: lista(r[11]) };
+      acordado: clean_(r[3]) === 'Tema acordado', planto: normMail_(r[4]), fecha: fmtDate_(r[5]), vacantes: lista(r[11]) };
   }).filter(function (t) { return t.id; });
 }
 function treeById_(trees, id) { return trees.filter(function (t) { return t.id === id; })[0] || null; }
@@ -372,7 +370,7 @@ function treeSummary_(tree, people) {
   var act = people.filter(function (p) { return p.estado === 'Aceptada'; });
   return { id: tree.id, titulo: treeLabel_(tree, people), acordado: tree.acordado, lugar: tree.acordado ? tree.lugar : '',
     personas: c.personas, posiciones: c.posiciones, completo: c.completo, enProceso: c.enProceso,
-    esArbol: act.some(function (p) { return p.alcance >= 2; }), falta: !tree.acordado && !!tree.prop };
+    esArbol: act.some(function (p) { return p.alcance >= 2; }) };
 }
 
 function buildState_(correo, arbolPedido) {
@@ -438,13 +436,11 @@ function buildState_(correo, arbolPedido) {
 
   var arbol = null;
   if (pick) {
-    var semilla = SEMILLA.map(function (pos) { var p = map[pos]; return { pos: pos, nombre: p && p.estado === 'Aceptada' ? p.nombre : '', activa: !!(p && p.estado === 'Aceptada'), acuerda: pick.acuerdos.indexOf(pos) >= 0 }; });
+    var semilla = SEMILLA.map(function (pos) { var p = map[pos]; return { pos: pos, nombre: p && p.estado === 'Aceptada' ? p.nombre : '', activa: !!(p && p.estado === 'Aceptada') }; });
     var cif = cifrasArbol_(people);
     arbol = { id: pick.id, titulo: treeLabel_(pick, people), acordado: pick.acordado, lugar: pick.acordado ? pick.lugar : '',
       personas: cif.personas, posiciones: cif.posiciones, completo: cif.completo, enProceso: cif.enProceso,
-      prop: pick.acordado ? null : pick.prop, semilla: semilla,
-      soySemilla: !!(me && me.estado === 'Aceptada' && SEMILLA.indexOf(me.pos) >= 0) };
-    if (arbol.prop) { var de = map[arbol.prop.de]; arbol.prop.deNombre = de ? de.nombre : ''; }
+      tema: pick.acordado ? pick.tema : '', semilla: semilla, anoto: !!(me && me.estado === 'Aceptada' && me.pos === '1') };
   }
   // Los árboles de la persona y, después, todos los demás: en WhatMatters todo es transparente.
   var arboles = [];
@@ -881,47 +877,37 @@ function plantarArbol(token, correo2, correo3) {
   });
   return { arbol: hecho, errores: errores };
 }
-function semillaYo_(token, arbol) {
-  var all = readAll_(), trees = readTrees_();
-  var tree = treeById_(trees, arbol);
-  if (!tree) fail_('No encontramos ese árbol.');
-  var people = peopleOf_(all, arbol);
-  var me = requireMeActive_(people, token);
-  if (SEMILLA.indexOf(me.pos) < 0) fail_('El tema lo acuerdan las tres personas de la semilla.');
-  if (tree.acordado) fail_('El tema de este árbol ya está acordado.');
-  return { tree: tree, people: people, me: me };
-}
-// Si las tres personas de la semilla están de acuerdo con la propuesta, el tema queda fijo.
-function cerrarAcuerdo_(tree, people, acuerdos) {
-  var a = sheetArb_();
-  var activos = SEMILLA.filter(function (pos) { return people.some(function (p) { return p.pos === pos && p.estado === 'Aceptada'; }); });
-  a.getRange(tree.row, physCol_(a, AHEAD, 10)).setValue(acuerdos.join(','));
-  if (activos.length === 3 && SEMILLA.every(function (pos) { return acuerdos.indexOf(pos) >= 0; })) {
-    putCells_(a, AHEAD, tree.row, 2, [tree.prop.tema, tree.prop.lugar, 'Tema acordado']);
-    a.getRange(tree.row, physCol_(a, AHEAD, 11)).setValue(new Date());
-    return true;
-  }
-  return false;
-}
+// El tema lo acuerdan conversando las tres personas de la semilla; la posición 1 lo anota y lo puede corregir siempre.
 // Todos los árboles tienen tema y lugar (el lugar puede ser un barrio, una ciudad, una región, un país o Todo el planeta).
-function proponerTema(token, arbol, tema, lugar) {
-  tema = clean_(tema, 60); lugar = clean_(lugar, 240);
+function anotarTema(token, arbol, tema, lugar) {
+  tema = clean_(tema, 60); lugar = clean_(lugar, 240); arbol = String(arbol || '');
   if (!tema) fail_('Falta el tema del árbol.');
   if (!lugar) fail_('Falta el lugar del árbol.');
-  return withLock_(function () {
-    var d = semillaYo_(token, String(arbol || ''));
-    putCells_(sheetArb_(), AHEAD, d.tree.row, 7, [tema, lugar, d.me.pos]);
-    d.tree.prop = { tema: tema, lugar: lugar, de: d.me.pos };
-    return { acordado: cerrarAcuerdo_(d.tree, d.people, [d.me.pos]) };
+  var aviso = withLock_(function () {
+    var tree = treeById_(readTrees_(), arbol);
+    if (!tree) fail_('No encontramos ese árbol.');
+    var people = peopleOf_(readAll_(), arbol), me = requireMeActive_(people, token);
+    if (me.pos !== '1') fail_('El tema lo anota quien está en la posición 1.');
+    var otras = people.filter(function (p) { return p.estado === 'Aceptada' && (p.pos === '2' || p.pos === '3'); });
+    if (!tree.acordado && otras.length < 2) fail_('El tema se puede anotar cuando entren las tres personas de la semilla.');
+    if (tree.acordado && tree.tema === tema && tree.lugar === lugar) return null;
+    var a = sheetArb_();
+    putCells_(a, AHEAD, tree.row, 2, [tema, lugar, 'Tema acordado']);
+    putCells_(a, AHEAD, tree.row, 7, ['', '', '']); // propuestas del mecanismo anterior
+    a.getRange(tree.row, physCol_(a, AHEAD, 10)).setValue('');
+    a.getRange(tree.row, physCol_(a, AHEAD, 11)).setValue(new Date());
+    return { de: me.nombre, tema: tema, lugar: lugar, corrige: tree.acordado, antes: tree.tema, arbol: arbol, para: otras.map(function (p) { return p.correo; }) };
   });
+  if (aviso) avisarTema_(aviso);
+  return { corregido: !!(aviso && aviso.corrige), igual: !aviso };
 }
-function acordarTema(token, arbol) {
-  return withLock_(function () {
-    var d = semillaYo_(token, String(arbol || ''));
-    if (!d.tree.prop) fail_('Todavía no hay una propuesta de tema.');
-    var acuerdos = d.tree.acuerdos.slice();
-    if (acuerdos.indexOf(d.me.pos) < 0) acuerdos.push(d.me.pos);
-    return { acordado: cerrarAcuerdo_(d.tree, d.people, acuerdos) };
+// Avisa a las otras dos personas de la semilla.
+function avisarTema_(v) {
+  var de = escHtml_(v.de || 'La posición 1'), cambio = v.corrige && v.antes !== v.tema;
+  var lineas = [v.corrige ? de + ' corrigió ' + (cambio ? 'el tema' : 'el lugar') + ' del árbol' + (cambio ? ' «' + escHtml_(v.antes) + '»' : '') + ' de WhatMatters.' : de + ' anotó el tema que acordaron las tres personas de la semilla.',
+    'Tema: <b>' + escHtml_(v.tema) + '</b><br>Lugar: <b>' + escHtml_(v.lugar) + '</b>', 'Si hace falta corregirlo, ' + de + ' lo puede cambiar desde la app.'];
+  v.para.forEach(function (correo) {
+    try { sendMail_(correo, (v.corrige ? (cambio ? 'Se corrigió el tema del árbol: «' : 'Se corrigió el lugar del árbol «') : 'El árbol ya tiene tema: «') + v.tema + '»', lineas, 'Ver el árbol', accessLink_(correo, 0, v.arbol)); } catch (e) {}
   });
 }
 
@@ -1294,12 +1280,6 @@ function sacarDelArbol_(all, trees, arbol, target) {
     if (tree) sheetArb_().deleteRow(tree.row);
   } else if (tree) {
     agregarVacante_(tree, pos);
-    // Antes de acordar el tema: el acuerdo de quien se va se borra; su propuesta, si la hizo ella, también.
-    if (!tree.acordado && SEMILLA.indexOf(pos) >= 0) {
-      var a = sheetArb_();
-      if (tree.prop && tree.prop.de === pos) { putCells_(a, AHEAD, tree.row, 7, ['', '', '']); a.getRange(tree.row, physCol_(a, AHEAD, 10)).setValue(''); }
-      else a.getRange(tree.row, physCol_(a, AHEAD, 10)).setValue(tree.acuerdos.filter(function (x) { return x !== pos; }).join(','));
-    }
   }
   // Las solicitudes que le habían asignado vuelven a quien coordina.
   readPedidos_().forEach(function (q) { if (q.arbol === arbol && q.estado === 'Asignada' && q.asignado === pos) setPedido_(q, { estado: 'Pendiente', lugar: '', asignado: '' }); });
@@ -1515,7 +1495,7 @@ function ordenarPlanilla() {
     ['Tríada', 'Grupo de tres posiciones. La primera de cada árbol es la semilla: posiciones 1, 2 y 3.'],
     ['Entrar', 'Solo con convocatoria por correo. La primera vez, cada persona escribe su nombre y Lo que importa (al menos una palabra; se puede cambiar o ampliar después desde Mi perfil).'],
     ['Varios árboles', 'Cada persona puede estar en hasta tres árboles, con el mismo perfil. Cualquiera que ya esté en un árbol puede plantar uno nuevo: ocupa la posición 1 y convoca a las posiciones 2 y 3.'],
-    ['Tema del árbol', 'Lo acuerdan las tres personas de la semilla. Una propone el tema y el tipo (temático o geográfico, y en ese caso de qué lugar), y queda fijo cuando las tres están de acuerdo. Hasta entonces la semilla puede completarse, pero no se abren las tríadas siguientes.'],
+    ['Tema del árbol', 'Lo acuerdan conversando las tres personas de la semilla. Quien está en la posición 1 lo anota en la app, con su lugar, y lo puede corregir siempre. Hasta que esté anotado no se abren las tríadas siguientes.'],
     ['Quieren sumarse', 'Quien quiere sumarse a un árbol deja un pedido desde la app. La persona 1 del árbol recibe el aviso por correo y decide en qué posición se sumaría: si la posición es suya, convoca en el momento; si es de otra persona, esa persona recibe el aviso para convocar. Los pedidos vencen a los 30 días.'],
     ['Tu tríada', 'Cada persona tiene su propia tríada en el alcance siguiente: sigue ocupando la primera posición (quien está en 1 también está en 1.1) y convoca a las otras dos (1.2 y 1.3).'],
     ['Tríadas siguientes', 'Las tríadas que siguen en la cadena de cada persona (1.1.1, 1.1.2, 1.1.3…) se abren cuando se completa la anterior.'],
@@ -1542,7 +1522,7 @@ function ordenarPlanilla() {
     ['Tema, Lugar', 'Lo acordado por la semilla. Vacío mientras no hay acuerdo.'],
     ['Estado', 'Sin tema o Tema acordado.'],
     ['Plantó (correo), Fecha', 'Quién plantó la semilla y cuándo.'],
-    ['Propuesta', 'La propuesta de tema que se está acordando, quién la hizo y qué posiciones de la semilla ya están de acuerdo.'],
+    ['Propuesta', 'Columnas del mecanismo anterior para acordar el tema. Ya no se usan.'],
     ['La pestaña Quieren sumarse', 'Los pedidos para sumarse a cada árbol: quién, Lo que importa a esa persona, su mensaje, el estado (Sin confirmar, Pendiente, Asignada, Convocada o Cerrada) y la posición elegida.'],
     ['', 'La app escribe estas pestañas. Conviene no editarlas a mano: para corregir algo, usar las herramientas de administradora de la app.'],
     ['', ''],
