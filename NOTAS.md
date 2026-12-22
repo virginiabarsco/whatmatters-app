@@ -273,3 +273,4 @@ Cuidados: si la pestaña del editor deja de responder a las capturas, cerrarla y
 - Se sacó la posición del perfil (cambia en cada árbol).
 - La principal, mientras siga con la versión anterior, muestra los temas en un solo campo y recorta a 120 caracteres al guardar.
 - Falta la revisión de Virginia.
+- **Versión 63 en la prueba (22 dic 2026):** se sacó el botón «Acercar» de la ficha de cada persona (decidido por Virginia: alcanza con +, −, Yo y Todo).
