@@ -272,7 +272,7 @@ h2 { font-weight: 600; letter-spacing: .02em; }
 .card { border-radius: 0; border-color: var(--edge); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
 .card > h2:first-child::before { content: ''; display: inline-block; width: 9px; height: 11px; margin-right: 9px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); vertical-align: 1px; }
 button { border-radius: 2px; border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-family: var(--display); font-weight: 600; letter-spacing: .05em; box-shadow: var(--glow); }
-button.ghost, .pick button, .lme { background: transparent; color: var(--ink); border-color: var(--edge); box-shadow: none; font-family: var(--body); font-weight: 700; letter-spacing: 0; }
+button.ghost, .pick button, .lme { background: transparent; color: var(--ink); border: 2px solid var(--accent); box-shadow: none; font-family: var(--body); font-weight: 700; letter-spacing: 0; }
 button.link, .xlink, .pname, .fold, .sres button, .tabs button, .lfilt button, .tool, .tcard, .tbar, .chip, .sadd { box-shadow: none; font-family: var(--body); letter-spacing: 0; }
 .xlink { color: var(--accent); }
 .chip { border-radius: 2px; border-color: var(--edge); }
@@ -531,12 +531,12 @@ function cifrasTxt(t) {
 function modoVisita() { return !S.yo && !ACCN && !S.invitacion; }
 function comoFuncionaHtml() {
   // El texto completo está en revisión; mientras tanto se ve solo este aviso.
-  return '<div class="card welcome"><h2>Cómo funciona</h2>' +
+  return '<div class="card welcome"><h2>Cómo se juega</h2>' +
     '<p class="small">Este espacio está en proceso de redacción. Las dudas y los comentarios son bienvenidos por correo a <a href="mailto:whatmatters.pro@gmail.com">whatmatters.pro@gmail.com</a>.</p>' +
     '<div class="btns"><button type="button" class="ghost" data-ir="inicio">Volver al inicio</button><button type="button" data-ir="entrar">Entrar</button></div></div>';
 }
 function puertasHtml() {
-  return '<div class="puertas"><button type="button" class="ghost" data-ir="juego">Ver cómo funciona</button><button type="button" class="ghost" data-ir="red">Ver la red</button><button type="button" data-ir="entrar">Entrar</button></div>';
+  return '<div class="puertas"><button type="button" class="ghost" data-ir="juego">Ver cómo se juega</button><button type="button" class="ghost" data-ir="red">Ver la red</button><button type="button" data-ir="entrar">Entrar</button></div>';
 }
 function redCabeza() {
   var n = (S.arboles || []).length;
