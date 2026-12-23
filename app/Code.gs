@@ -45,6 +45,27 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
+// ---------- puerta para la web de afuera (whatmatters.pro) ----------
+// Lista cerrada: solo estas funciones, las mismas que usa la app, se pueden pedir desde afuera de Google.
+var API_PUBLICA = ['aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarPersona', 'reenviarInvitacion', 'solicitarDesdeVencida', 'verificarCodigo'];
+var API_MAX = 20000; // caracteres por pedido
+// Recibe {"fn": "nombre", "args": [...]} como texto plano (así el navegador no hace la consulta previa, que Apps Script no contesta).
+function doPost(e) {
+  var res;
+  try {
+    var body = (e && e.postData && e.postData.contents) || '';
+    if (!body || body.length > API_MAX) fail_('Pedido no válido.');
+    var q = null;
+    try { q = JSON.parse(body); } catch (x) {}
+    if (!q || API_PUBLICA.indexOf(q.fn) < 0 || !Array.isArray(q.args)) fail_('Pedido no válido.');
+    var data = globalThis[q.fn].apply(null, q.args);
+    res = { ok: true, data: data === undefined ? null : data };
+  } catch (err) {
+    res = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+}
+
 // ---------- utilidades ----------
 function fail_(msg) { throw new Error(msg); }
 function clean_(s, max) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, max || 120); }

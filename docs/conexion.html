@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WhatMatters · Prueba de conexión</title>
+<style>
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+  li { margin: .6rem 0; }
+</style>
+<h1>Prueba de conexión</h1>
+<p>Esta página está fuera de Google y consulta la app de prueba de WhatMatters. Solo lee: no cambia datos ni envía correos.</p>
+<ul id="res"><li>Probando…</li></ul>
+<script>
+var URL_PRUEBA = 'https://script.google.com/macros/s/AKfycbwkovsL_-gWgo74ZszytqWGzyP2nZioPtvNda-91HYio5Bz_A5So32rmm0iJWTyJEvO4A/exec';
+function pedir(fn, args) {
+  return fetch(URL_PRUEBA, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { return r.json(); });
+}
+var lista = document.getElementById('res'), primera = true;
+function anotar(bien, texto) {
+  if (primera) { lista.textContent = ''; primera = false; }
+  var li = document.createElement('li'); li.textContent = (bien ? '✅ ' : '❌ ') + texto; lista.appendChild(li);
+}
+var t0 = Date.now();
+pedir('getState', ['', '', ''])
+  .then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    anotar(true, 'Los datos llegan: ' + r.data.arboles.length + ' árboles, en ' + ((Date.now() - t0) / 1000).toFixed(1) + ' segundos.');
+    return pedir('funcionQueNoEsta', []);
+  })
+  .then(function (r) {
+    anotar(!r.ok && r.error === 'Pedido no válido.', 'Una función fuera de la lista queda rechazada.');
+  })
+  .catch(function (e) { anotar(false, 'Sin conexión: ' + e.message); });
+</script>
