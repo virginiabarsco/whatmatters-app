@@ -456,7 +456,7 @@ function heroPlay() {
 function heroHtml() {
   return '<div class="hero"><svg id="heroLogo" class="wmlogo" viewBox="' + WM_VB + '" role="img" aria-label="Logo de WhatMatters: un triángulo que se pliega en un tetraedro"></svg>' +
     '<div class="wm">' + wordmark().replace(/^<span class="wm">|<\/span>$/g, '') + '</div><div class="hsub">Lo que importa</div>' +
-    '<h2 class="lema">Un juego serio y emocionante<br class="m"> que recompensa nuestra habilidad<br> para ponernos de acuerdo<br class="m"> en lo importante.</h2></div>';
+    '<h2 class="lema">La red social y económica<br class="m"> con recompensas que crecen<br> cuando nos ponemos de acuerdo<br class="m"> en lo importante.</h2></div>';
 }
 TOKEN = lsGet('wm_red_token');
 if (!ARBOL) ARBOL = lsGet('wm_arbol');
@@ -556,12 +556,12 @@ function cifrasTxt(t) {
 function modoVisita() { return !S.yo && !ACCN && !S.invitacion; }
 function comoFuncionaHtml() {
   // El texto completo está en revisión; mientras tanto se ve solo este aviso.
-  return '<div class="card welcome"><h2>Cómo se juega</h2>' +
+  return '<div class="card welcome"><h2>Cómo funciona</h2>' +
     '<p class="small">Este espacio está en proceso de redacción. Las dudas y los comentarios son bienvenidos por correo a <a href="mailto:whatmatters.pro@gmail.com">whatmatters.pro@gmail.com</a>.</p>' +
     '<div class="btns"><button type="button" class="ghost" data-ir="inicio">Volver al inicio</button><button type="button" data-ir="entrar">Entrar</button></div></div>';
 }
 function puertasHtml() {
-  return '<div class="puertas"><button type="button" class="ghost" data-ir="juego">Ver cómo se juega</button><button type="button" class="ghost" data-ir="red">Ver la red</button><button type="button" data-ir="entrar">Entrar</button></div>';
+  return '<div class="puertas"><button type="button" class="ghost" data-ir="juego">Ver cómo funciona</button><button type="button" class="ghost" data-ir="red">Ver la red</button><button type="button" data-ir="entrar">Entrar</button></div>';
 }
 function redCabeza() {
   var n = (S.arboles || []).length;

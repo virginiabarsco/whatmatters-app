@@ -1,8 +1,39 @@
 # WhatMatters · nota de traspaso
 
-Para retomar el trabajo en una conversación nueva. Última actualización: 18 de noviembre de 2026 (**bloque Sierpinski listo para la prueba, sin publicar todavía**: ver la sección siguiente). Lo que está publicado hoy es la versión 56 (ver el registro de cambios del repositorio); algunas secciones de más abajo describen estados anteriores.
+Para retomar el trabajo en una conversación nueva. Última actualización: 23 de diciembre de 2026. La prueba está en la versión 67 y la principal en la 56. **Empezar por "PRÓXIMO PASO".** Algunas secciones de más abajo describen estados anteriores.
 
 **Estética ciberpunk (oscuro) y solarpunk (claro), 22 dic 2026:** implementada en app/Index.html y probada en la simulación; **publicada en la prueba como versión 58** (la prueba ya tenía el bloque Sierpinski en la 57); falta la revisión de Virginia; la principal no se tocó. Efectos de neón y vidrio en el árbol: etapa siguiente. Ajuste posterior (borde de los botones secundarios y «Ver cómo se juega», commit 08608d1): publicado en la prueba como versión 59.
+
+## PRÓXIMO PASO (23 dic 2026): mudanza a whatmatters.pro
+
+**Estado:** la prueba está en la **versión 67** (22 dic 2026), igual a `app/` de este repositorio. La principal no se tocó. Virginia aprobó empezar por la mudanza y dio el sí para hacer el paso 1 en la app de prueba.
+
+**Qué se decidió**
+- Las pantallas se mudan a **whatmatters.pro** (la app completa, no solo una landing; reemplaza la idea de noviembre). La planilla, los correos y las reglas siguen en Apps Script.
+- Alojamiento propuesto: GitHub Pages desde este repositorio público. Dominio comprado en **DonDominio**.
+- Direcciones propuestas: `whatmatters.pro` para la gente y `whatmatters.pro/prueba` para que Virginia revise los cambios.
+- La app actual en Google sigue funcionando durante toda la mudanza.
+
+**Pasos**
+1. **Probar la conexión** desde afuera de Google con una página mínima, solo contra la implementación de prueba. Hoy todo pasa por `call()` en `Index.html` (`google.script.run`). La idea es agregar un `doPost` en `Code.gs` que reciba JSON como `text/plain` (Apps Script no responde OPTIONS, así que hay que evitar la consulta previa de CORS) y devuelva JSON con `ContentService`. Usar una **lista cerrada** de las funciones que llama la app; ninguna otra se puede invocar.
+2. **Pasar la app** a la dirección provisoria de GitHub y que Virginia la revise ahí. Resolver: los cuatro valores que hoy pone la plantilla (`inv`, `acc`, `conf`, `arbol`) se leen de la dirección; `appUrl_()` arma los enlaces de los correos y tiene que apuntar a la dirección nueva según sea prueba o principal; los enlaces ya enviados tienen que seguir funcionando; cada persona vuelve a entrar una vez. Corregir la pantalla de carga: dice WHATMATTERS porque `.top` pasa el texto a mayúsculas; tiene que verse el logo y "WhatMatters". Conviene que la portada aparezca sin esperar los datos.
+3. **Conectar el dominio** en DonDominio: lo hace Virginia con guía, o Claude en su navegador con su sesión abierta. Nunca pedirle la contraseña. Avisarle antes de cambiar nada en el dominio.
+4. Seguir con las pantallas de escritura.
+
+No pasar nada a la principal ni conectar el dominio sin su pedido explícito.
+
+## Textos (22 y 23 dic 2026)
+
+- **Frase de la portada (cerrada, reemplaza al lema):** "La red social y económica con recompensas que crecen cuando nos ponemos de acuerdo en lo importante." En compu, dos renglones, con corte después de "crecen"; en celular, cuatro: "La red social y económica / con recompensas que crecen / cuando nos ponemos de acuerdo / en lo importante."
+- El primer botón dice "Ver cómo funciona" y la pantalla se titula "Cómo funciona" (publicado en la versión 67).
+- Lo que crece con el acuerdo es lo que recibe cada persona y también el total del árbol.
+- **Pendiente:** el texto de "Cómo funciona". Hay una primera propuesta en el chat del 22 dic, sin aprobar. Tiene que decir que el fruto y las recompensas todavía no están en la app. Cuando se cierre, cambiar también el lema viejo en `README.md` y en la hoja "Cómo se juega" (`Code.gs`).
+
+## Escritura: aportes y acuerdos (23 dic 2026, en revisión)
+
+Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide" (https://claude.ai/artifact/M23v9skuGWTJodWadzrLT1), sección "Acuerdos del 23 de diciembre de 2026". Resumen: cada persona escribe un **aporte** por árbol, al entrar; cada tríada tiene un **acuerdo**, que una persona escribe y las otras dos aceptan. En el dibujo, el aporte va en el triángulo de la persona y el acuerdo en la unión. Las pantallas se diseñan después de la mudanza, con Opus.
+
+**Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
 
 ## Cómo trabajamos
 
@@ -145,7 +176,7 @@ Pendientes nuevos:
 - **Tema del árbol** = lo que importa a quienes forman el árbol (lo acuerdan las tres personas de la semilla). El árbol no tiene "nombre": el nombre es de la persona. **Lo que importa** = el tema de cada persona.
 - **Lugar** = geográfico (lugar del árbol, ciudad, lugar que te gusta). No "zona".
 - **Semilla** = alcance 1. **Árbol** = desde que hay al menos una persona en el alcance 2. La semilla pasa a llamarse **tríada base del tronco** cuando se completa el alcance 2.
-- Lema: "Un juego serio y emocionante que recompensa nuestra habilidad para ponernos de acuerdo en lo importante." (en compu dos renglones, corte después de "habilidad"; en celular cuatro: "Un juego serio y emocionante / que recompensa nuestra habilidad / para ponernos de acuerdo / en lo importante."). Es una intención del juego, no una promesa inmediata.
+- Lema (reemplazado el 22 dic 2026 por la frase de la portada; ver "Textos"): "Un juego serio y emocionante que recompensa nuestra habilidad para ponernos de acuerdo en lo importante." (en compu dos renglones, corte después de "habilidad"; en celular cuatro: "Un juego serio y emocionante / que recompensa nuestra habilidad / para ponernos de acuerdo / en lo importante."). Es una intención del juego, no una promesa inmediata.
 
 ## Bloque 1 · textos, colores y filtros (IMPLEMENTADO y publicado, versión 48)
 
