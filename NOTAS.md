@@ -8,6 +8,8 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 23 d
 
 **Estado:** la prueba está en la **versión 67** (22 dic 2026), igual a `app/` de este repositorio. La principal no se tocó. Virginia aprobó empezar por la mudanza y dio el sí para hacer el paso 1 en la app de prueba.
 
+**Avance del paso 1 (23 dic 2026):** `doPost` con lista cerrada publicado en la **prueba como versión 68**; la principal sigue en la 56. Probado desde afuera de Google (example.com): `getState` responde en unos 3 segundos y una función fuera de la lista queda rechazada. La página de prueba está en `docs/conexion.html`. **Falta** activar GitHub Pages (rama `main`, carpeta `/docs`; hace falta que Virginia entre a GitHub en su Chrome) y que ella revise https://virginiabarsco.github.io/whatmatters-app/conexion.html
+
 **Qué se decidió**
 - Las pantallas se mudan a **whatmatters.pro** (la app completa, no solo una landing; reemplaza la idea de noviembre). La planilla, los correos y las reglas siguen en Apps Script.
 - Alojamiento propuesto: GitHub Pages desde este repositorio público. Dominio comprado en **DonDominio**.
