@@ -17,7 +17,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 23 d
 
 **Paso 3, dominio conectado (24 dic 2026):** https://whatmatters.pro (principal) y https://whatmatters.pro/prueba funcionan con https ("Enforce HTTPS" activado). La implementación principal pasó a la versión **69** (la misma de la prueba; antes 56).
 - DNS en DonDominio, solo dos registros cambiados: `whatmatters.pro` ANAME (antes `hostingsrv114.dondominio.com`) y `www` CNAME (antes `hostingsrv114.dondominio.com.`), los dos ahora a `virginiabarsco.github.io`. Para volver atrás, restaurar esos valores y quitar `docs/CNAME`. El correo y el resto no se tocaron.
-- **Pendiente de publicar (falta el sí de Virginia):** `WEBS` en `app/Code.gs` ya apunta a whatmatters.pro en el repositorio, pero Apps Script sigue en la 69. Hasta publicarlo, los correos enviados desde la principal llevan a la app de Google y los de la prueba a github.io (que redirige).
+- **Versión 70 publicada solo en la prueba (24 dic 2026):** los correos enviados desde whatmatters.pro/prueba llevan a esa dirección (`WEBS` en `Code.gs`, que ya incluye la principal). **Falta que Virginia lo pruebe** y pida pasarlo a la principal (sigue en la 69, donde los correos llevan todavía a la app de Google).
 - Después: mejoras de detalle que Virginia va anotando; luego paso 4.
 
 **Qué se decidió**
