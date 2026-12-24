@@ -69,7 +69,11 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Cada tríada nueva reúne sus tres aportes en una **propuesta para enriquecer el acuerdo**, que pasa de tríada en tríada hasta la base del tronco.
 - Sin acuerdo todavía, se puede convocar solo un alcance más.
 - Lo que no se integra queda visible, con el motivo. Se decide por consentimiento: cada persona tiene un espacio para decir que algo debería incluirse, sin que eso sea una objeción que frene el acuerdo.
-- Por cerrar: si la regla del alcance vale en todos los alcances, qué pasa con quien no responde y qué pasa si una objeción no se resuelve.
+- **Regla del alcance (decidido):** la convocatoria va, como máximo, un alcance por delante del acuerdo, siempre. Hoy ningún árbol pasa del alcance 2 (revisado el 24 dic).
+- **Quien no responde (decidido):** no cuenta como consentimiento. Las otras personas de la tríada lo hablan con ella y deciden juntas si sigue o si la posición vuelve a Por convocar. Principio de Virginia: son acuerdos entre seres humanos que hablan cara a cara y están porque les importa algo; por eso hay cupos, para mantener la cercanía y el diálogo.
+- **Objeciones (decidido):** no se votan. Quien tiene una objeción que le impide seguir la deja escrita y puede irse o hacer un fork.
+- **Dos tercios:** a revisar, Virginia no está segura de que cierre con esta dinámica. Venía del documento de reglas, para decisiones estructurales como unir árboles. No usarlo en los acuerdos.
+- Por cerrar: si el acuerdo espera a las tríadas que tienen a alguien sin responder y cómo se libera la posición de alguien a quien no se logra ubicar.
 
 **Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
 
