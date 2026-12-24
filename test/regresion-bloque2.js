@@ -72,6 +72,12 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   // --- pantalla: falta tu ciudad
   await ev(() => { var s = sheet_(), n = s.getLastRow() - 1; for (var i = 0; i < n; i++) if (s.getRange(i + 2, physCol_(s, HEAD, 4)).getValue() === 'i3@x.com') { [11, 12, 13].forEach(function (k) { s.getRange(i + 2, physCol_(s, HEAD, k)).setValue(''); }); } INV = ''; TOKEN = T['i3@x.com']; lsSet('wm_red_token', TOKEN); ARBOL = 't1'; LAST_STATE = ''; return load(); }); await page.waitForTimeout(400);
   ok('si falta la ciudad, se pide', !!(await page.$('#ciudadForm')));
+  await page.fill('#ubCiudad', 'montevideo'); await page.click('#ciudadForm button[type=submit]'); await page.waitForTimeout(300);
+  ok('Guardar sin elegir: no guarda y muestra la lista', !!(await page.$('#ciudadForm')) && /Falta elegir la ciudad en esta lista[\s\S]*Montevideo, Uruguay/.test(await page.innerText('#ubCiudadRes')));
+  await page.fill('#ubCiudad', 'Xyzzy'); await page.click('#ciudadForm button[type=submit]'); await page.waitForTimeout(300);
+  ok('Guardar una ciudad que no existe: no guarda y explica', !!(await page.$('#ciudadForm')) && /No encontramos esa ciudad/.test(await page.innerText('#ubCiudadRes')));
+  await ev(() => { window.__g = Maps.newGeocoder; Maps.newGeocoder = () => { throw new Error('x'); }; }); await page.click('[data-ubbuscar="ciudad"]'); await page.waitForTimeout(300);
+  ok('si el buscador no responde, lo dice', /no está respondiendo/.test(await page.innerText('#ubCiudadRes'))); await ev(() => { Maps.newGeocoder = window.__g; window.__errors = []; });
   await page.fill('#ubCiudad', 'Montevideo'); await page.click('[data-ubbuscar="ciudad"]'); await page.waitForTimeout(300);
   await page.click('#ubCiudadRes .ubopt'); await page.screenshot({ path: SHOT('b2-ciudad') });
   await page.click('#ciudadForm button[type=submit]'); await page.waitForTimeout(500);

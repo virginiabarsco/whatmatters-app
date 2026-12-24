@@ -556,7 +556,7 @@ var LO_QUE_IMPORTA_FIELD = '<label>Lo que importa <span class="small muted" styl
 var PERFIL = false;
 // ---- ciudad y lugar: buscador ----
 var UB = {};
-function ubSet(u) { u = u || {}; UB = { ciudad: u.ciudad || '', ciudadLat: '', ciudadLng: '', lugar: u.lugar || '', lugarLat: '', lugarLng: '' }; }
+function ubSet(u) { u = u || {}; UB = { base: u.ciudad || '', ciudad: u.ciudad || '', ciudadLat: '', ciudadLng: '', lugar: u.lugar || '', lugarLat: '', lugarLng: '' }; }
 // Mi perfil: hasta tres temas, guardados juntos y separados por un punto medio.
 function temasHtml() {
   var t = String((S.yo && S.yo.loQueImporta) || '').split(' · '), h = '<div style="display:grid;gap:8px"><div style="font-weight:600">Lo que importa <span class="small muted" style="display:block;font-weight:400">Los temas en los que querés participar, de uno a tres. Alcanza con una palabra y siempre se pueden cambiar.</span></div>';
@@ -577,11 +577,11 @@ function ubBind() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-ubbuscar]'), function (b) {
     b.onclick = function () {
       var modo = b.getAttribute('data-ubbuscar'), inp = $(modo === 'ciudad' ? '#ubCiudad' : '#ubLugar'), box = $(modo === 'ciudad' ? '#ubCiudadRes' : '#ubLugarRes');
-      if (!inp || !box) return; if (BUSY) return;
+      if (!inp || !box) return; if (BUSY) return; var falta = b.falta; b.falta = false;
       box.innerHTML = '<span class="small muted">Buscando…</span>';
       call('buscarLugar', inp.value, modo, modo === 'lugar' ? UB.ciudad : '').then(function (rs) {
         if (!rs || !rs.length) { box.innerHTML = '<span class="small muted">' + (modo === 'ciudad' ? 'No encontramos esa ciudad. Se puede sumar el departamento, la provincia o el país. Por ejemplo: La Paloma, Rocha.' : 'No encontramos ese lugar. Se puede probar con otro nombre o sumar la calle.') + '</span>'; return; }
-        box.innerHTML = rs.map(function (r, i) { return '<button type="button" class="ubopt" data-ubi="' + i + '"><b>' + esc(r.nombre) + '</b>' + (r.dir ? '<span class="small muted"> · ' + esc(r.dir) + '</span>' : '') + '</button>'; }).join('');
+        box.innerHTML = (falta ? '<span class="small"><b>Falta elegir la ciudad en esta lista:</b></span>' : '') + rs.map(function (r, i) { return '<button type="button" class="ubopt" data-ubi="' + i + '"><b>' + esc(r.nombre) + '</b>' + (r.dir ? '<span class="small muted"> · ' + esc(r.dir) + '</span>' : '') + '</button>'; }).join('');
         Array.prototype.forEach.call(box.querySelectorAll('[data-ubi]'), function (o) {
           o.onclick = function () {
             var r = rs[Number(o.getAttribute('data-ubi'))]; inp.value = r.nombre;
@@ -593,7 +593,10 @@ function ubBind() {
     };
   });
 }
-function ubOk() { var c = $('#ubCiudad'); if (c) UB.ciudad = c.value; var l = $('#ubLugar'); if (l) UB.lugar = l.value; if (!String(UB.ciudad || '').trim()) { toast('Falta tu ciudad.', true); return false; } return true; }
+function ubOk() { var c = $('#ubCiudad'); if (c) UB.ciudad = c.value; var l = $('#ubLugar'); if (l) UB.lugar = l.value; if (!String(UB.ciudad || '').trim()) { toast('Falta tu ciudad.', true); return false; }
+  // La ciudad se guarda solo si se eligió en la lista (o si es la que ya estaba): si falta elegir, se busca sola.
+  if (UB.ciudad !== UB.base && UB.ciudadLat === '') { var b = $('[data-ubbuscar="ciudad"]'); setTimeout(function () { if (b && b.isConnected) { b.falta = true; b.click(); } }, 0); return false; }
+  return true; }
 function ubTxt(u) { return u ? [u.ciudad, u.lugar].filter(Boolean).join(' · ') : ''; }
 function nPers(n) { return num(n) + (n === 1 ? ' persona' : ' personas'); }
 function nPos(n) { return num(n) + (n === 1 ? ' posición' : ' posiciones'); }

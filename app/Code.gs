@@ -1773,11 +1773,13 @@ function agregarVacante_(tree, pos) {
 
 // ---------- buscador de lugares ----------
 // Usa el buscador de lugares incorporado de Apps Script (Maps.newGeocoder), sin pegar enlaces de Google Maps.
+var GEO_FALLO_ = false; // el buscador no respondió: no es lo mismo que no haber encontrado nada
 function geocodificar_(q) {
   try {
     var r = Maps.newGeocoder().setLanguage('es').geocode(q);
+    if (!r || (r.status !== 'OK' && r.status !== 'ZERO_RESULTS')) GEO_FALLO_ = true;
     return r && r.status === 'OK' ? (r.results || []) : [];
-  } catch (e) { return []; }
+  } catch (e) { GEO_FALLO_ = true; return []; }
 }
 function parteGeo_(res, tipos) {
   var c = (res.address_components || []).filter(function (x) { return (x.types || []).some(function (t) { return tipos.indexOf(t) >= 0; }); })[0];
@@ -1804,6 +1806,7 @@ function buscarLugar(texto, modo, ciudad) {
   var cache = CacheService.getScriptCache(), clave = 'busq_' + Math.floor(Date.now() / 6e4), n = Number(cache.get(clave) || 0);
   if (n >= 60) fail_('Hubo muchas búsquedas en este momento. Se puede volver a intentar en un minuto.');
   cache.put(clave, String(n + 1), 120);
+  GEO_FALLO_ = false;
   var out = [], vistos = {};
   function sumar(nombre, dir, res) {
     var k = normClave_(nombre + '|' + dir); if (!nombre || vistos[k] || out.length >= 5 || !res.geometry) return;
@@ -1827,6 +1830,7 @@ function buscarLugar(texto, modo, ciudad) {
       geocodificar_(texto + ', ' + pais).filter(esZonaGeo_).filter(function (r) { return normClave_(nombreCiudadGeo_(r).split(',')[0]).indexOf(clave1) >= 0; }).forEach(agregar);
     });
   }
+  if (!out.length && GEO_FALLO_) fail_('El buscador de lugares no está respondiendo. Se puede volver a intentar en un rato.');
   return out;
 }
 
