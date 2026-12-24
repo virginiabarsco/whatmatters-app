@@ -24,6 +24,8 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   ok('cifras del árbol: 4 personas, completo A1, en proceso A2', a1.personas === 4 && a1.completo === 1 && a1.enProceso === 2, JSON.stringify(a1));
   // --- ciudad obligatoria y buscador
   ok('buscador de ciudad', /Montevideo/.test(await ev(() => t(() => buscarLugar('Montevideo', 'ciudad', '')))));
+  ok('La Paloma, sin nada más, se encuentra en Uruguay', await ev(() => { const v = paisesRed_; paisesRed_ = () => ['Uruguay']; try { return JSON.stringify(buscarLugar('la paloma', 'ciudad', '').map(r => r.nombre + '|' + r.dir)) + buscarLugar('la paloma', 'zona', '')[0].nombre; } finally { paisesRed_ = v; } }) === '["La Paloma, Uruguay|Departamento de Rocha"]La Paloma, Departamento de Rocha, Uruguay');
+  ok('Montevideo sale una sola vez', await ev(() => { const v = paisesRed_; paisesRed_ = () => ['Uruguay', 'España']; try { return buscarLugar('Montevideo', 'ciudad', '').length; } finally { paisesRed_ = v; } }) === 1);
   ok('buscador de lugar con ciudad', /Plaza Independencia/.test(await ev(() => t(() => buscarLugar('Plaza', 'lugar', 'Montevideo')))));
   ok('buscador de zona', /Uruguay/.test(await ev(() => t(() => buscarLugar('Uruguay', 'zona', '')))));
   ok('texto corto no busca', await ev(() => t(() => buscarLugar('Mo', 'ciudad', ''))) === '[]');

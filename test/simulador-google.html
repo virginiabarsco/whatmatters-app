@@ -44,6 +44,8 @@ if (!/fresh/.test(location.search)) {
     newTrigger: function (f) { var t = { f: f }; return { timeBased: function () { return { everyDays: function () { return { atHour: function () { return { inTimezone: function () { return { create: function () { window.__triggers = [{ getHandlerFunction: function () { return f; } }]; } }; } }; } }; } }; } }; } };
   // Buscador de lugares de mentira: unos pocos lugares conocidos (el de Google real devuelve muchos más).
   var LUGARES = [
+    { fa: 'La Paloma, Carrer del Tigre 27, Barcelona, España', t: ['establishment'], c: [['Barcelona', ['locality']], ['España', ['country']]], lat: 41.38, lng: 2.16 },
+    { fa: '27400 La Paloma, Departamento de Rocha, Uruguay', t: ['locality', 'political'], solo: 1, c: [['La Paloma', ['locality']], ['Departamento de Rocha', ['administrative_area_level_1']], ['Uruguay', ['country']]], lat: -34.66, lng: -54.17 },
     { fa: 'Montevideo, Uruguay', t: ['locality', 'political'], c: [['Montevideo', ['locality']], ['Uruguay', ['country']]], lat: -34.9011, lng: -56.1645 },
     { fa: 'Punta del Este, Maldonado, Uruguay', t: ['locality', 'political'], c: [['Punta del Este', ['locality']], ['Uruguay', ['country']]], lat: -34.9617, lng: -54.9515 },
     { fa: 'Córdoba, Argentina', t: ['locality', 'political'], c: [['Córdoba', ['locality']], ['Argentina', ['country']]], lat: -31.4201, lng: -64.1888 },
@@ -60,7 +62,7 @@ if (!/fresh/.test(location.search)) {
   window.Maps = { newGeocoder: function () { var g = { setLanguage: function () { return g; }, geocode: function (q) {
     window.__geoCalls = (window.__geoCalls || 0) + 1;
     var parts = norm(q).split(',').map(function (x) { return x.trim(); }), first = parts[0], rest = parts.slice(1).join(' ');
-    var res = LUGARES.filter(function (l) { return norm(l.fa).indexOf(first) >= 0 && (!rest || norm(l.fa).indexOf(rest.split(' ')[0]) >= 0); }).map(function (l) {
+    var res = LUGARES.filter(function (l) { return (rest || !l.solo) && norm(l.fa).indexOf(first) >= 0 && (!rest || norm(l.fa).indexOf(rest.split(' ')[0]) >= 0); }).map(function (l) {
       return { formatted_address: l.fa, types: l.t, address_components: l.c.map(function (c) { return { long_name: c[0], short_name: c[0], types: c[1] }; }), geometry: { location: { lat: l.lat, lng: l.lng } } }; });
     return { status: res.length ? 'OK' : 'ZERO_RESULTS', results: res };
   } }; return g; } };

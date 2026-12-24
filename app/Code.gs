@@ -1791,6 +1791,12 @@ function nombreCiudadGeo_(res) {
 function esZonaGeo_(res) {
   return (res.types || []).some(function (t) { return ['locality', 'political', 'country', 'administrative_area_level_1', 'administrative_area_level_2', 'postal_town', 'sublocality', 'neighborhood'].indexOf(t) >= 0; });
 }
+// Los dos países con más personas en la red, según las ciudades elegidas en el buscador («Montevideo, Uruguay»).
+function paisesRed_() {
+  var n = {}, nom = {};
+  readAll_().forEach(function (p) { var x = String(p.ciudad || '').split(','); if (x.length < 2) return; var t = x[x.length - 1].trim(), k = normClave_(t); if (k) { n[k] = (n[k] || 0) + 1; nom[k] = nom[k] || t; } });
+  return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }).slice(0, 2).map(function (k) { return nom[k]; });
+}
 // modo: 'ciudad' (para la ciudad de una persona), 'lugar' (un lugar dentro de la ciudad) o 'zona' (el lugar de un árbol: barrio, ciudad, región o país).
 function buscarLugar(texto, modo, ciudad) {
   texto = clean_(texto, 80); ciudad = clean_(ciudad, 80);
@@ -1808,9 +1814,17 @@ function buscarLugar(texto, modo, ciudad) {
       var dir = clean_(r.formatted_address, 160); sumar(clean_(dir.split(',')[0], 120), dir, r);
     });
   } else {
-    geocodificar_(texto).filter(esZonaGeo_).forEach(function (r) {
-      var nom = modo === 'ciudad' ? nombreCiudadGeo_(r) : clean_(r.formatted_address, 160);
-      sumar(nom, '', r);
+    var agregar = function (r) {
+      var nom = modo === 'ciudad' ? nombreCiudadGeo_(r) : clean_(r.formatted_address, 160).replace(/^\d{4,}\s+/, '');
+      var dep = modo === 'ciudad' ? parteGeo_(r, ['administrative_area_level_1']) : '';
+      sumar(nom, dep && normClave_(dep).indexOf(normClave_(nom.split(',')[0])) < 0 ? dep : '', r);
+    };
+    geocodificar_(texto).filter(esZonaGeo_).forEach(agregar);
+    // Google da un solo sitio para muchos nombres («La Paloma» es una sala de Barcelona): se busca también en los países donde ya hay personas de la red.
+    var clave1 = normClave_(texto.split(',')[0]);
+    if (texto.indexOf(',') < 0) paisesRed_().forEach(function (pais) {
+      if (normClave_(pais) === clave1) return;
+      geocodificar_(texto + ', ' + pais).filter(esZonaGeo_).filter(function (r) { return normClave_(nombreCiudadGeo_(r).split(',')[0]).indexOf(clave1) >= 0; }).forEach(agregar);
     });
   }
   return out;

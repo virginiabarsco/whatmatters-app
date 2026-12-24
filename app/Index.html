@@ -580,7 +580,7 @@ function ubBind() {
       if (!inp || !box) return; if (BUSY) return;
       box.innerHTML = '<span class="small muted">Buscando…</span>';
       call('buscarLugar', inp.value, modo, modo === 'lugar' ? UB.ciudad : '').then(function (rs) {
-        if (!rs || !rs.length) { box.innerHTML = '<span class="small muted">No encontramos nada con ese texto. Se puede probar con otro, o dejarlo escrito así.</span>'; return; }
+        if (!rs || !rs.length) { box.innerHTML = '<span class="small muted">' + (modo === 'ciudad' ? 'No encontramos esa ciudad. Se puede sumar el departamento, la provincia o el país. Por ejemplo: La Paloma, Rocha.' : 'No encontramos ese lugar. Se puede probar con otro nombre o sumar la calle.') + '</span>'; return; }
         box.innerHTML = rs.map(function (r, i) { return '<button type="button" class="ubopt" data-ubi="' + i + '"><b>' + esc(r.nombre) + '</b>' + (r.dir ? '<span class="small muted"> · ' + esc(r.dir) + '</span>' : '') + '</button>'; }).join('');
         Array.prototype.forEach.call(box.querySelectorAll('[data-ubi]'), function (o) {
           o.onclick = function () {
@@ -1847,7 +1847,7 @@ function bind() {
   if (tlb) tlb.onclick = function () {
     var box = $('#tLugarRes'), inp = $('#tLugar'); box.innerHTML = '<span class="small muted">Buscando…</span>';
     call('buscarLugar', inp.value, 'zona', '').then(function (rs) {
-      if (!rs || !rs.length) { box.innerHTML = '<span class="small muted">No encontramos nada con ese texto. Se puede probar con otro.</span>'; return; }
+      if (!rs || !rs.length) { box.innerHTML = '<span class="small muted">No encontramos ese lugar. Se puede sumar el departamento, la provincia o el país.</span>'; return; }
       box.innerHTML = rs.map(function (r, i) { return '<button type="button" class="ubopt" data-tzi="' + i + '"><b>' + esc(r.nombre) + '</b></button>'; }).join('');
       Array.prototype.forEach.call(box.querySelectorAll('[data-tzi]'), function (o) { o.onclick = function () { inp.value = rs[Number(o.getAttribute('data-tzi'))].nombre; box.innerHTML = '<span class="small muted">Elegido: ' + esc(inp.value) + '</span>'; }; });
     }).catch(function (e) { box.innerHTML = '<span class="small">' + esc(errMsg(e)) + '</span>'; });
