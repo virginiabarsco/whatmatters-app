@@ -64,6 +64,13 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Orden pedido: Modificar el tema o el lugar; Árbol | Lista (con el dibujo); leyenda del árbol; y recién después la sección «Aportes y Acuerdos». Hoy lo nuevo quedó en el medio y confunde. En conversación: qué se ve ahí al tocar el dibujo y cómo se nombran las tríadas. Sin programar.
 - Sin «Qué te importa de este tema y qué te gustaría que pase» ni «Lo puede leer cualquiera que vea la red»: el botón ya se entiende y ninguna red social aclara que lo publicado se ve. Que todo es público va en «Cómo funciona» (todavía en redacción).
 
+**Cambio de fondo en la regla del acuerdo (Virginia, 24 dic 2026, en conversación, sin programar). Reemplaza lo programado en la versión 71:**
+- El acuerdo es **uno solo por árbol y está vivo**: lo empiezan las tres primeras personas y los aportes de quienes se suman lo enriquecen. No se congela al sumarse gente, y no hay un acuerdo por tríada.
+- Cada tríada nueva reúne sus tres aportes en una **propuesta para enriquecer el acuerdo**, que pasa de tríada en tríada hasta la base del tronco.
+- Sin acuerdo todavía, se puede convocar solo un alcance más.
+- Lo que no se integra queda visible, con el motivo. Se decide por consentimiento: cada persona tiene un espacio para decir que algo debería incluirse, sin que eso sea una objeción que frene el acuerdo.
+- Por cerrar: si la regla del alcance vale en todos los alcances, qué pasa con quien no responde y qué pasa si una objeción no se resuelve.
+
 **Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
 
 ## Cómo trabajamos
