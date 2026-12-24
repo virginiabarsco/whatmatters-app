@@ -203,10 +203,8 @@ button.ghost { background: none; color: var(--ink); border-color: var(--line); }
 .tag.semilla { background: var(--sap-soft); border-color: var(--sap-soft); font-weight: 700; }
 .tag.arbol { background: var(--leaf-soft); border-color: var(--leaf-soft); font-weight: 700; }
 .tlist { display: grid; gap: 8px; }
-.tcard { display: grid; gap: 4px; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-weight: 400; }
+.tcard { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; min-height: 44px; align-content: center; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-weight: 400; }
 .tcard.cur { border: 2px solid var(--ink); background: var(--surface); }
-.tcard.mini { padding: 8px 12px; gap: 2px; }
-.tcard.mini b { font-size: 16px; }
 .mis { display: grid; gap: 8px; }
 /* Modo claro con más calor: el árbol elegido en naranja suave y el mapa de fondo en tonos crema y turquesa. */
 html.claro { --m-land: rgba(255,250,240,.30); --m-water: rgba(120,195,205,.14); --m-ave: rgba(255,255,255,.85); --m-sand: rgba(232,140,50,.6); --m-park: rgba(120,175,95,.38); --m-barrio: rgba(150,115,70,.22); --on-tag: #0B1726; }
@@ -227,7 +225,6 @@ html.claro .asel { border-top-color: var(--sap); }
 .tbar.ajeno { border-style: dashed; }
 
 .tcard b { font-family: var(--display); font-size: 17px; }
-.tcard .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .plant { background: var(--leaf-soft); color: var(--leaf); border: 2px dashed var(--leaf); }
 .tema { border-color: var(--sap); }
 .radios { display: flex; gap: 16px; }
@@ -608,14 +605,6 @@ function ubOk() { var c = $('#ubCiudad'); if (c) UB.ciudad = c.value; var l = $(
 function ubTxt(u) { return u ? [u.ciudad, u.lugar].filter(Boolean).join(' · ') : ''; }
 function nPers(n) { return num(n) + (n === 1 ? ' persona' : ' personas'); }
 function nPos(n) { return num(n) + (n === 1 ? ' posición' : ' posiciones'); }
-// "Completo: A2 · En proceso: A4 · 12 personas · 14 posiciones" (igual en todos lados)
-function cifrasTxt(t) {
-  var p = [];
-  if (t.completo) p.push('Completo: A' + t.completo);
-  if (t.enProceso) p.push('En proceso: A' + t.enProceso);
-  p.push(nPers(t.personas || 0)); p.push(nPos(t.posiciones || 0));
-  return p.join(' · ');
-}
 function modoVisita() { return !S.yo && !ACCN && !S.invitacion; }
 function comoFuncionaHtml() {
   // El texto completo está en revisión; mientras tanto se ve solo este aviso.
@@ -1501,12 +1490,10 @@ function arbolInfo() {
   else if (!S.me) h += '<div class="tbar ajeno"><span><span class="k">Estás mirando</span><span class="v">' + esc(a.titulo) + '</span><span class="small muted" style="display:block">No estás en este árbol</span></span></div>';
   return h;
 }
-function tcardHtml(t, compact) {
+// Solo el nombre (y el lugar en los árboles de otras personas, para elegir cuál mirar): lo demás está al abrirlo.
+function tcardHtml(t, propio) {
   var cur = S.arbol && t.id === S.arbol.id;
-  var tags = '<span class="tag ' + (t.esArbol ? 'arbol">Árbol' : 'semilla">Semilla') + '</span>' + (t.lugar ? '<span class="tag">' + esc(t.lugar) + '</span>' : '');
-  var info = cifrasTxt(t) + (t.ajeno ? '' : t.estado === 'Convocada' ? ' · Te convocaron a la posición ' + esc(t.pos) : ' · Tu posición: ' + esc(t.pos));
-  var aviso = !t.acordado ? '<span class="small muted">' + 'Falta anotar el tema y el lugar.' + '</span>' : '';
-  var h = '<button type="button" class="tcard' + (cur ? ' cur' : '') + (compact ? ' mini' : '') + '" data-tree="' + esc(t.id) + '"' + (cur ? ' aria-current="true"' : '') + '><b>' + esc(t.titulo) + '</b><span class="row">' + tags + '<span class="small muted">' + info + '</span></span>' + (compact ? '' : aviso) + '</button>';
+  var h = '<button type="button" class="tcard' + (cur ? ' cur' : '') + '" data-tree="' + esc(t.id) + '"' + (cur ? ' aria-current="true"' : '') + '><b>' + esc(t.titulo) + '</b><span class="tl small muted">' + (propio ? '' : esc(t.lugar || '')) + '</span></button>';
   if (t.estado === 'Convocada') h += '<button type="button" data-aceptar="' + esc(t.id) + '">Aceptar la convocatoria a este árbol</button>';
   return h;
 }
@@ -1534,7 +1521,7 @@ function todosArboles() {
   if (!lista.length) return '';
   var icon = wmMini(24);
   return '<details class="otros"' + (OTROS ? ' open' : '') + '><summary><span class="oicon">' + icon + '</span><span class="otit">' + (otros ? 'Más árboles de la red' : 'Árboles de la red') + '</span><span class="ocount">' + lista.length + '</span></summary>' +
-    '<div class="obody"><p class="small muted">Todos los árboles están a la vista: al tocar uno se ven su árbol y su gente.</p>' +
+    '<div class="obody">' +
     (lista.length > 1 ? '<div class="search"><input id="tq" type="search" placeholder="Buscar un árbol" autocomplete="off" aria-label="Buscar un árbol por tema o lugar"></div>' : '') +
     '<div class="tlist" id="tlistAll">' +
     lista.map(function (t) { return '<div class="titem" data-q="' + esc(normTxt([t.titulo, t.lugar].join(' '))) + '">' + tcardHtml(t, false) + '</div>'; }).join('') +
@@ -1594,7 +1581,7 @@ var OTROS = false;
 // Al tocar un árbol, su tarjeta queda marcada enseguida mientras llegan los datos.
 function marcarAbriendo(b) {
   Array.prototype.forEach.call(document.querySelectorAll('.tcard'), function (x) { x.classList.toggle('cur', x === b); x.classList.toggle('abriendo', x === b); });
-  var i = b.querySelector('.row .small'); if (i) i.textContent = 'Abriendo el árbol…';
+  var i = b.querySelector('.tl'); if (i) i.textContent = 'Abriendo…';
 }
 function switchTree(id) {
   ARBOL = id; lsSet('wm_arbol', id); MSEL = null; QCONF = null; ESC = null; QAP = null; QCAM = ''; PLANTAR = false; SUMAR = false; PROP = false; RENAME = null; MV.z = 0; FOLD = {}; LAST_STATE = '';
