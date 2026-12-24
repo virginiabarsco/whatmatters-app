@@ -64,6 +64,8 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   // --- pantalla: vencida
   await ev((k) => { TOKEN = ''; lsSet('wm_red_token', ''); INV = k; LAST_STATE = ''; VISTA = 'inicio'; return load(); }, inv); await page.waitForTimeout(400);
   ok('pantalla de convocatoria vencida', !!(await page.$('#vencForm')) || /solicitud ya está enviada/.test(await ev(() => document.body.innerText)), await ev(() => document.body.innerText.slice(0, 200)));
+  const vt = await ev(() => document.querySelector('.card').innerText);
+  ok('con la solicitud enviada ya no dice que venció', /solicitud ya está enviada/.test(vt) && !/venció/.test(vt), vt);
   await page.screenshot({ path: SHOT('b2-vencida') });
   // --- pantalla: falta tu ciudad
   await ev(() => { var s = sheet_(), n = s.getLastRow() - 1; for (var i = 0; i < n; i++) if (s.getRange(i + 2, physCol_(s, HEAD, 4)).getValue() === 'i3@x.com') { [11, 12, 13].forEach(function (k) { s.getRange(i + 2, physCol_(s, HEAD, k)).setValue(''); }); } INV = ''; TOKEN = T['i3@x.com']; lsSet('wm_red_token', TOKEN); ARBOL = 't1'; LAST_STATE = ''; return load(); }); await page.waitForTimeout(400);

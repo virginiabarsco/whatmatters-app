@@ -627,8 +627,8 @@ function pantallaCarga() {
 function loginCard() {
   var inv = S.invitacion, h = '<div class="card">';
   if (inv && inv.estado === 'Vencida' && !LOGIN) {
-    h += '<h2>Esta convocatoria venció</h2><p class="small muted">Esta convocatoria venció. Para sumarse hace falta una convocatoria nueva.' + (inv.solicitada || inv.enTres ? '' : ' Podés solicitarla acá:') + '</p>';
-    if (inv.solicitada) return h + '<p class="small">Tu solicitud ya está enviada.</p></div>';
+    if (inv.solicitada) return h + '<h2>Tu solicitud ya está enviada</h2><p class="small muted">Cuando te convoquen de nuevo, te llega un correo.</p></div>';
+    h += '<h2>Esta convocatoria venció</h2>' + (inv.enTres ? '' : '<p class="small muted">Para sumarse hace falta una convocatoria nueva.</p>');
     if (inv.enTres) return h + '<p class="small">Ya estás en tres árboles, que es el máximo. Podés sumarte a este cuando liberes uno.</p></div>';
     h += '<form id="vencForm" style="display:grid;gap:10px">' + (inv.conocida ? '' : '<label>Tu nombre<input id="vNombre" autocomplete="name" required maxlength="60"></label><label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que querés participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="vLoQueImporta" maxlength="80" required></label>') +
       '<label>Mensaje <span class="small muted" style="font-weight:400">Opcional.</span><textarea id="vMsg" maxlength="400" rows="3"></textarea></label><button type="submit">Solicitar una convocatoria nueva</button></form>';
