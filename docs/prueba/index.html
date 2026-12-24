@@ -388,6 +388,14 @@ html.claro .cambio { color: #9A4B00; }
 .noint { display: grid; gap: 2px; border-left: 2px dashed var(--line); padding-left: 10px; }
 .escf textarea.corta { min-height: 76px; }
 .tilde { display: flex; align-items: center; gap: 10px; font-weight: 400; } .tilde input { width: 22px; height: 22px; flex: none; }
+.nav { max-width: 100%; } .nav button { padding: 8px 14px; white-space: nowrap; }
+.cuenta { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--sap); color: var(--on-sap); font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; }
+@media (max-width: 480px) { .nav { display: flex; } .nav button { flex: 1 1 auto; padding: 8px 8px; font-size: 15px; } }
+.pasos { display: grid; } .pasos h2 { margin: 6px 0 8px; }
+button.paso { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; clip-path: none; color: var(--ink); padding: 10px 2px; font-family: var(--body); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.paso > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; } .paso .flecha { color: var(--accent); font-weight: 700; flex: none; }
+.paso .nueva { border-left: 3px solid var(--sap); padding-left: 10px; }
+.correos { display: grid; gap: 8px; }
 .escl.llama { border-left: 3px solid var(--accent); padding-left: 10px; }
 /* Al cambiar de modo nada se mueve: mismo margen arriba y botón de ancho fijo (el del texto más largo). */
 @media (min-width: 700px) { html:not(.inicio) .wrap { margin: 18px auto; } }
@@ -635,8 +643,8 @@ function pantallaCarga() {
 function loginCard() {
   var inv = S.invitacion, h = '<div class="card">';
   if (inv && inv.estado === 'Vencida' && !LOGIN) {
-    h += '<h2>Esta convocatoria venció</h2><p class="small muted">Esta convocatoria venció. Para sumarse hace falta una convocatoria nueva.' + (inv.solicitada || inv.enTres ? '' : ' Podés solicitarla acá:') + '</p>';
-    if (inv.solicitada) return h + '<p class="small">Tu solicitud ya está enviada.</p></div>';
+    if (inv.solicitada) return h + '<h2>Tu solicitud ya está enviada</h2><p class="small muted">Cuando te convoquen de nuevo, te llega un correo.</p></div>';
+    h += '<h2>Esta convocatoria venció</h2>' + (inv.enTres ? '' : '<p class="small muted">Para sumarse hace falta una convocatoria nueva.</p>');
     if (inv.enTres) return h + '<p class="small">Ya estás en tres árboles, que es el máximo. Podés sumarte a este cuando liberes uno.</p></div>';
     h += '<form id="vencForm" style="display:grid;gap:10px">' + (inv.conocida ? '' : '<label>Tu nombre<input id="vNombre" autocomplete="name" required maxlength="60"></label><label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que querés participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="vLoQueImporta" maxlength="80" required></label>') +
       '<label>Mensaje <span class="small muted" style="font-weight:400">Opcional.</span><textarea id="vMsg" maxlength="400" rows="3"></textarea></label><button type="submit">Solicitar una convocatoria nueva</button></form>';
@@ -1341,6 +1349,9 @@ function goUnion(b) {
   if (TAB === 'mapa') { if (b === '') { mfit(); mdraw(); } else mfocus(b); }
   mcard(); aycVer(true);
 }
+// El texto completo de un escrito (lo pide si solo se tenía el comienzo).
+function textoDe(x, f) { if (!x) return f(''); if (!x.mas) return f(x.t); traerHist(x.id).then(function (l) { f(l.filter(function (v) { return v.id === x.id; })[0].texto); }).catch(function (e) { toast(errMsg(e), true); }); }
+function abrirAporte() { var x = tieneAporte(M.me) ? E_().aportes[M.me] : null; textoDe(x, function (t) { escAbrir('aporte', '', x, t); }); }
 function escBind() {
   function each(sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); }
   function falla(err) { busy(false); toast(errMsg(err), true); }
@@ -1356,8 +1367,8 @@ function escBind() {
   each('[data-goac]', function (b) { b.onclick = function () { goUnion(b.getAttribute('data-goac')); }; });
   each('[data-verp]', function (b) { b.onclick = function () { MSEL = { type: 'p', pid: b.getAttribute('data-verp') }; mdraw(); mcard(); aycVer(true); }; });
   var vo = $('#aycVolver'); if (vo) vo.onclick = function () { MSEL = null; QCONF = null; mdraw(); mcard(); };
-  function conTexto(x, f) { if (!x) return f(''); if (!x.mas) return f(x.t); traerHist(x.id).then(function (l) { f(l.filter(function (v) { return v.id === x.id; })[0].texto); }).catch(falla); }
-  function abreAporte() { var x = tieneAporte(M.me) ? E_().aportes[M.me] : null; conTexto(x, function (t) { escAbrir('aporte', '', x, t); }); }
+  var conTexto = textoDe;
+  var abreAporte = abrirAporte;
   var ae = $('#apEscribir'); if (ae) ae.onclick = abreAporte;
   each('[data-apmod]', function (b) { b.onclick = abreAporte; });
   each('[data-acmod]', function (b) { b.onclick = function () { var x = E_().prox || E_().hecho; conTexto(x, function (t) { escAbrir('acuerdo', '', x || null, t); if (ESC && !E_().prox && !lsGet(borrKey('acuerdo', ''))) { ESC.noInt = ''; mcard(); } }); }; });
@@ -1370,7 +1381,7 @@ function escBind() {
     var mia = q === 'reserva' && p && p.mia === 'reserva' ? E_().reservas.filter(function (r) { return r.mio; })[0] : null;
     conTexto(mia, function (t) { escAbrir(q, '', p && p.pide && p.respondo ? { id: p.id } : null, t); });
   }; });
-  var pr = $('#pedirResp'); if (pr) pr.onclick = function () { hacer('Las respuestas ya se pidieron: cada persona recibe un correo.', ['pedirRespuestas', TOKEN, ARBOL, E_().prox.id]); };
+  var pr = $('#pedirResp'); if (pr) pr.onclick = function () { hacer('Las respuestas ya se pidieron: cada persona recibe el aviso.', ['pedirRespuestas', TOKEN, ARBOL, E_().prox.id]); };
   var sb = $('#sigoBtn'); if (sb) sb.onclick = function () { hacer('Listo, seguís en el árbol.', ['sigoEnElArbol', TOKEN, ARBOL]); };
   each('[data-lib]', function (b) { b.onclick = function () { hacer(function (r) { return r.avisada ? 'Listo: la persona recibe un correo y tiene 7 días para responder.' : 'Listo: la otra persona de la tríada recibe el aviso.'; }, ['liberarPosicion', TOKEN, ARBOL, b.getAttribute('data-lib')]); }; });
   each('[data-cam]', function (b) { b.onclick = function () { QCAM = b.getAttribute('data-cam'); mcard(); }; });
@@ -1401,8 +1412,8 @@ function escBind() {
       (t === 'aporte' ? call('guardarAporte', TOKEN, ARBOL, ESC.texto, ESC.enlaces) : t === 'propuesta' ? call('guardarPropuesta', TOKEN, ARBOL, ESC.base, ESC.texto, ESC.enlaces, ESC.noInt, ESC.desde) :
         t === 'acuerdo' ? call('guardarAcuerdo', TOKEN, ARBOL, ESC.texto, ESC.enlaces, ESC.noInt, integra, ESC.desde) : call('responder', TOKEN, ARBOL, t, ESC.texto, ESC.desde)).then(function (r) {
         busy(false); escCerrar(); LAST_STATE = '';
-        toast(r.igual ? 'El texto quedó igual.' : t === 'aporte' ? (r.avisadas ? 'Aporte guardado. Tu tríada recibe un correo.' : 'Aporte guardado.') : t === 'propuesta' ? 'Guardada. Las otras dos personas reciben un correo para responder.' :
-          t === 'acuerdo' ? (R === 1 ? 'Guardado. Las otras dos personas reciben un correo para responder.' : 'La próxima versión está actualizada.') : t === 'reserva' ? (r.hecho ? 'Respondieron todas las personas: el acuerdo está hecho.' : 'Reserva guardada.') : 'Guardado. Tu tríada recibe un aviso para poder hablarlo.');
+        toast(r.igual ? 'El texto quedó igual.' : t === 'aporte' ? 'Aporte guardado.' : t === 'propuesta' ? 'Guardada. Las otras dos personas reciben el aviso para responder.' :
+          t === 'acuerdo' ? (R === 1 ? 'Guardado. Las otras dos personas reciben el aviso para responder.' : 'La próxima versión está actualizada.') : t === 'reserva' ? (r.hecho ? 'Respondieron todas las personas: el acuerdo está hecho.' : 'Reserva guardada.') : 'Guardado. Tu tríada recibe un aviso para poder hablarlo.');
         return load();
       }).catch(function (err) {
         falla(err);
@@ -1414,6 +1425,66 @@ function escBind() {
   each('[data-qap]', function (b) { b.onclick = function () { QAP = b.getAttribute('data-qap'); mcard(); }; });
   each('[data-qapno]', function (b) { b.onclick = function () { QAP = null; mcard(); }; });
   each('[data-qapok]', function (b) { b.onclick = function () { QAP = null; HIST = {}; hacer('Aporte quitado.', ['quitarAporte', TOKEN, ARBOL, b.getAttribute('data-qapok')]); }; });
+}
+// ---------- pestañas de cada persona: Tus árboles, Acciones y Novedades ----------
+var NAV = 'arboles', VISTAS = null; // VISTAS: hasta dónde había visto al abrir Novedades (para destacar lo nuevo mientras las mira)
+function nuevas() { return (S.novedades || []).filter(function (x) { return x.f > S.correos.visto; }).length; }
+function navHtml() {
+  function b(k, t, n) { return '<button type="button" role="tab" data-nav="' + k + '" aria-selected="' + (NAV === k) + '">' + t + (n ? ' <span class="cuenta">' + (n > 99 ? '99+' : n) + '</span>' : '') + '</button>'; }
+  return '<div class="tabs nav" role="tablist" aria-label="Tu actividad">' + b('arboles', 'Tus árboles', 0) + b('acciones', 'Acciones', S.acciones.mias.length) + b('novedades', 'Novedades', NAV === 'novedades' ? 0 : nuevas()) + '</div>';
+}
+function irBtn(x, cont) { return '<button type="button" class="paso" data-irarbol="' + esc(x.arbol) + '" data-irlugar="' + esc(x.ir || '') + '">' + cont + '<span class="flecha" aria-hidden="true">→</span></button>'; }
+function accionesHtml() {
+  var a = S.acciones, h = '';
+  h += '<section class="pasos"><h2>Lo que te toca</h2>' + (a.mias.length ? a.mias.map(function (x) { return irBtn(x, '<span><b>' + esc(x.t) + '</b><span class="small muted">' + esc(x.titulo) + '</span></span>'); }).join('') : '<p class="small muted">Está todo al día.</p>') + '</section>';
+  if (a.espera.length) h += '<section class="pasos"><h2>Se espera a</h2>' + a.espera.map(function (x) {
+    var q = x.quienes.map(function (n) { return n.indexOf('@') > 0 ? n : n.split(' ')[0]; });
+    return irBtn(x, '<span><b>' + esc(q.length > 1 ? juntar(q) : q[0]) + '</b><span class="small">' + esc(x.t) + '</span><span class="small muted">' + esc(x.titulo) + '</span></span>');
+  }).join('') + '</section>';
+  return h;
+}
+function cuando(f) {
+  var d = new Date(f), h = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }, dia = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); }, n = Math.round((dia(h) - dia(d)) / 864e5);
+  return n === 0 ? 'Hoy, ' + p(d.getHours()) + ':' + p(d.getMinutes()) : n === 1 ? 'Ayer' : p(d.getDate()) + '/' + p(d.getMonth() + 1);
+}
+function novedadesHtml() {
+  var l = S.novedades || [], desde = VISTAS === null ? S.correos.visto : VISTAS;
+  if (!l.length) return '<p class="small muted">Todavía no hay novedades en tus árboles.</p>';
+  return '<section class="pasos">' + l.map(function (x) { return irBtn(x, '<span' + (x.f > desde ? ' class="nueva"' : '') + '><span>' + (x.nombre ? '<b>' + esc(x.nombre) + '</b> ' : '') + esc(x.que) + '</span><span class="small muted">' + esc(x.titulo) + ' · ' + cuando(x.f) + '</span></span>'); }).join('') + '</section>';
+}
+function navA(k) {
+  if (k !== 'novedades') VISTAS = null;
+  else if (NAV !== 'novedades') { VISTAS = S.correos.visto; if (nuevas()) call('marcarVistas', TOKEN).catch(function () {}); S.correos.visto = Date.now(); }
+  NAV = k; PERFIL = false; ESC = null; render(); window.scrollTo(0, 0);
+}
+// Lleva al lugar exacto de una acción o una novedad.
+function irLugar(arbol, ir) {
+  NAV = 'arboles'; VISTAS = null; PERFIL = false;
+  var cambia = !S.arbol || S.arbol.id !== arbol; ESC = null; MSEL = null;
+  if (cambia) busy(true); else render();
+  (cambia ? switchTree(arbol) : Promise.resolve()).then(function () {
+    busy(false); if (!S.arbol || S.arbol.id !== arbol) return;
+    function a(q) { var e = $(q); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    if (ir === 'aporte') abrirAporte();
+    else if (ir === 'acuerdo') aycVer(true);
+    else if (ir === 'tema') a('.tema');
+    else if (ir === 'pedidos') a('.pedidos');
+    else if (ir.indexOf('t:') === 0) goUnion(ir.slice(2));
+    else if (ir.indexOf('p:') === 0) { goMap(ir.slice(2)); if (tieneAporte(pidOfSlot(ir.slice(2)))) aycVer(true); }
+    else a('#arbolSel');
+  });
+}
+function navBind() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (b) { b.onclick = function () { navA(b.getAttribute('data-nav')); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-irarbol]'), function (b) { b.onclick = function () { if (!BUSY) irLugar(b.getAttribute('data-irarbol'), b.getAttribute('data-irlugar')); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-correo]'), function (c) { c.onchange = function () {
+    var a = $('[data-correo="a"]').checked, r = $('[data-correo="r"]').checked;
+    call('guardarCorreos', TOKEN, a, r).then(function () { S.correos.a = a; S.correos.r = r; toast('Guardado'); }).catch(function (e) { c.checked = !c.checked; toast(errMsg(e), true); });
+  }; });
+}
+function correosHtml() {
+  function op(k, t) { return '<label class="tilde"><input type="checkbox" data-correo="' + k + '"' + (S.correos[k] ? ' checked' : '') + '><span>' + t + '</span></label>'; }
+  return '<div class="correos"><b class="small">Correos que querés recibir</b>' + op('a', 'Cuando se espera algo de mí') + op('r', 'Un resumen por día con las novedades') + '<p class="small muted">Los correos para entrar, las convocatorias y los avisos sobre tu lugar en un árbol llegan siempre.</p></div>';
 }
 // ---------- varios árboles ----------
 // La ficha del árbol que se está mirando: nombre (si no está arriba, en "Tus árboles").
@@ -1437,7 +1508,7 @@ function tcardHtml(t, compact) {
 // Arriba del todo, después de entrar: los árboles de la persona (hasta tres) y la opción de plantar.
 function misArboles() {
   var mios = S.arboles.filter(function (t) { return !t.ajeno; });
-  var h = '<section class="mis" aria-label="Tus árboles"><div class="mis-head"><h2>Tus árboles</h2><span class="small muted">' + mios.length + ' de ' + S.maxArboles + '</span></div>';
+  var h = '<section class="mis" aria-label="Tus árboles"><div class="mis-head"><span class="small muted">' + mios.length + ' de ' + S.maxArboles + ' árboles</span></div>';
   h += '<div class="tlist">' + mios.map(function (t) { return tcardHtml(t, true); }).join('') + '</div>';
   if (S.puedoPlantar) {
     if (PLANTAR) {
@@ -1570,8 +1641,12 @@ function render() {
       temasHtml() +
       ubicHtml() +
       '<p class="small muted" style="margin:0">Tu correo (' + esc(S.yo.correo) + ') no se muestra en la red.</p>' +
+      correosHtml() +
       '<div style="display:flex;gap:8px"><button type="submit">Guardar</button><button type="button" class="ghost" id="perfilCerrar">Cerrar</button></div></form></div>';
   }
+  if (S.yo) h += navHtml();
+  if (S.yo && NAV !== 'arboles') h += NAV === 'acciones' ? accionesHtml() : novedadesHtml();
+  else {
   if (S.yo) h += misArboles() + todosArboles();
   h += arbolInfo();
   h += subtituloHtml();
@@ -1589,6 +1664,7 @@ function render() {
   if (S.arbol) h += '<section class="card ayc" id="ayc"><h2>Aportes y Acuerdos</h2><div class="mcard" id="mcard" aria-live="polite"></div></section>';
   if (visita) h += '<div class="btns"><button type="button" class="ghost" data-ir="inicio">Volver al inicio</button><button type="button" data-ir="entrar">Entrar</button></div>';
   }
+  }
   // la tabla se redibuja en el mismo lugar donde estaba
   var oldW = $('.sheet-wrap'), keep = oldW ? [oldW.scrollTop, oldW.scrollLeft] : null, pageY = window.scrollY;
   $('#app').innerHTML = h;
@@ -1602,7 +1678,7 @@ function render() {
   bind();
 }
 function bind() {
-  escBind();
+  escBind(); navBind();
   var tb = $('#modo'); if (tb) tb.onclick = function () { MODO = modoOscuro() ? 'claro' : 'oscuro'; lsSet('wm_modo', MODO); aplicarModo(); var x = document.createElement('div'); x.innerHTML = modoBtn(); tb.replaceWith(x.firstChild); bind(); };
   var hl = $('#heroLogo'); if (hl) hl.onclick = function () { heroPlay(); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-ir]'), function (b) { b.onclick = function () { irA(b.getAttribute('data-ir')); }; });
@@ -1771,7 +1847,7 @@ function bind() {
   if (tf) tf.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return;
     busy(true);
-    call('anotarTema', TOKEN, ARBOL, $('#tTema').value, $('#tLugar').value).then(function (res) { busy(false); PROP = false; LAST_STATE = ''; toast(res.igual ? 'El tema y el lugar quedaron igual.' : res.corregido ? 'Cambio guardado. Las otras dos personas de la semilla reciben un correo.' : 'Tema y lugar guardados. Ya se puede convocar al alcance 2.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
+    call('anotarTema', TOKEN, ARBOL, $('#tTema').value, $('#tLugar').value).then(function (res) { busy(false); PROP = false; LAST_STATE = ''; toast(res.igual ? 'El tema y el lugar quedaron igual.' : res.corregido ? 'Cambio guardado.' : 'Tema y lugar guardados. Ya se puede convocar al alcance 2.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
   var tlb = $('#tLugarBuscar');
   if (tlb) tlb.onclick = function () {
