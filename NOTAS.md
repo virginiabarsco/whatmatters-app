@@ -81,6 +81,8 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - **Tríada incompleta (decidido):** espera a completarse para enviar su propuesta.
 - **Cuándo cambia el texto (decidido):** la «próxima versión» se actualiza siempre, a la vista, con cada propuesta que llega; las respuestas de todo el árbol se piden una vez por alcance, cuando están integradas todas.
 - **Pantalla:** Modificar el tema; Árbol | Lista; dibujo; leyenda; y la sección «Aportes y Acuerdos» (`#ayc`), donde también se ve lo que se toca en el dibujo. Las tríadas se nombran «Alcance N · nombres».
+- **Correcciones de Virginia a la versión 72 (24 dic, en `app/`, sin publicar):** los datos de lo que se toca y la convocatoria van pegados al dibujo (`#ficha`), después la leyenda y después Aportes y Acuerdos. «Irme de este árbol» sale del pie del árbol y queda en la ficha propia (tocándose a una misma), a confirmar. El pedido de ciudad queda solo con «Tu ciudad», el campo, Buscar y Guardar. **Nunca aclarar que algo lo puede ver cualquier persona**, en ningún texto.
+- La persona de la posición 1.2 de «Confianza que se construye» salió a pedido de Virginia (sin correo, desde la planilla).
 - **Técnico:** todo en la pestaña `Escritos` (tipos y estados al comienzo del bloque «escritura» de `Code.gs`). La tarea diaria también corre `revisarRespuestas_`; sus correos llevan a `WEB_ESCRITURA` («prueba»): **cambiarlo a «principal» al publicar ahí**. Ojo: la tarea diaria usa el código guardado en el editor, no la versión implementada.
 - Prueba: `test/regresion-escritura.js`.
 

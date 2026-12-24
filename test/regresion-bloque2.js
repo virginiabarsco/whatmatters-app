@@ -56,7 +56,9 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   await ev(() => { TOKEN = T['v@x.com']; lsSet('wm_red_token', TOKEN); ARBOL = 't1'; LAST_STATE = ''; return load(); }); await page.waitForTimeout(400);
   const h1 = await ev(() => (document.querySelector('#arbolSel') || {}).textContent + document.querySelector('.ficha').textContent);
   ok('subtítulo con lugar, cifras y posición', /Todo el planeta/.test(h1) && /Personas: \d/.test(h1) && /Posiciones: \d/.test(h1) && /Tu posición: 1/.test(h1), h1);
-  ok('hay botón Irme de este árbol', !!(await page.$('#irmeSi')));
+  ok('Irme no está al pie del árbol', !(await page.$('#irmeSi')));
+  await ev(() => goMap(M.me)); await page.waitForTimeout(500);
+  ok('hay botón Irme en la ficha propia', !!(await page.$('#irmeSi')));
   await page.screenshot({ path: SHOT('b2-arbol') });
   // --- pantalla: vencida
   await ev((k) => { TOKEN = ''; lsSet('wm_red_token', ''); INV = k; LAST_STATE = ''; VISTA = 'inicio'; return load(); }, inv); await page.waitForTimeout(400);
@@ -70,6 +72,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   await page.click('#ciudadForm button[type=submit]'); await page.waitForTimeout(500);
   ok('guardar la ciudad desbloquea la pantalla', !(await page.$('#ciudadForm')));
   // --- pantalla: irse
+  await ev(() => goMap(M.me)); await page.waitForTimeout(500);
   await page.click('#irmeSi'); await page.waitForTimeout(100); ok('pide confirmar', /Tu posición vuelve a Por convocar/.test(await ev(() => document.body.innerText)));
   await page.click('#irmeNo'); await page.waitForTimeout(100); ok('se puede no irse', !!(await page.$('#irmeSi')));
   // --- panel de prueba y árbol de ejemplo

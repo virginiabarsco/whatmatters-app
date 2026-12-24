@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
   await page.fill('#pTema2', ''); await page.click('#perfilForm button[type=submit]'); await w(600);
   ok('se puede quitar uno', await ev(() => S.yo.loQueImporta) === 'Confianza · Cine');
   const e = await ev(() => { const d = document.createElement('div'); d.innerHTML = ubicHtml(true); return { c: !!d.querySelector('#ubCiudad'), l: !!d.querySelector('#ubLugar'), t: d.innerText || d.textContent }; });
-  ok('al entrar: ciudad sin punto de encuentro', e.c && !e.l && /la puede ver cualquier persona/.test(e.t), JSON.stringify(e));
+  ok('al entrar: ciudad sin punto de encuentro', e.c && !e.l && !/cualquier persona|Hace falta/.test(e.t), JSON.stringify(e));
   await ev(() => { PERFIL = true; render(); }); await w(200);
   await page.setViewportSize({ width: 390, height: 900 }); await (await page.$('#perfilForm')).screenshot({ path: '/tmp/perfil.png' });
   console.log(mal || errs.length ? 'FALLA' : 'TODO BIEN', errs); await b.close(); process.exit(mal || errs.length ? 1 : 0);

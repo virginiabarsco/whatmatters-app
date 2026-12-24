@@ -154,6 +154,12 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.fill('#escTxt', 'Reunida'); await page.fill('#escNoInt', 'Lo de Seis: no entra en el tema.'); await page.click('#escForm button[type=submit]'); await page.waitForTimeout(250);
   await ev(() => ['a', 'b'].forEach(k => aceptarPropuesta(T[k], 't1', st(k).propuestas['1'].id)));
   ok('llega a la base', await ev(() => st('x').propuestas['1'].estado === 'Lista' && st('x').propuestas['1'].alcance === 3 && /Seis/.test(st('x').propuestas['1'].noInt)));
+  // --- convocar, pegado al dibujo
+  await ver('w'); await ev(() => goMap('2.1.2')); await page.waitForTimeout(600);
+  const po = await ev(() => ['#map', '#ficha form.inv', '.mlegend', '#ayc'].map(q => document.querySelector(q) ? document.querySelector(q).getBoundingClientRect().top : -1e6));
+  ok('convocar va pegado al dibujo, y después leyenda y Aportes y Acuerdos', po.every((y, i) => !i || y > po[i - 1]) && /El acuerdo/.test(await txt('#mcard')), po.join());
+  await page.screenshot({ path: SHOT('esc-convocar'), fullPage: true });
+  await ev(() => goMap(M.me)); await page.waitForTimeout(500); ok('Irme solo en la ficha propia', await page.locator('#ficha #irmeSi').count() === 1); await page.screenshot({ path: SHOT('esc-propia'), fullPage: true });
   // --- salir, volver, quitar, visitante, lista
   await ev(() => { responder(T.l, 't1', 'camino', 'No es lo mío.', ''); responder(T.l, 't1', 'quedo', '', ''); }); ok('quedarse retira el otro camino', await ev(() => !st('l').miCamino && st('x').caminos.length === 1));
   ok('quitar un aporte: solo administradora', /administradora/.test(await t("quitarAporte(T.w,'t1',st('w').aportes['3'].id)")));
