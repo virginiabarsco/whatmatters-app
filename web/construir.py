@@ -1,8 +1,9 @@
 # Arma la versión de la app que vive fuera de Google (GitHub Pages) a partir de app/Index.html.
-# Uso: python3 web/construir.py  → docs/prueba/index.html (consulta la implementación de prueba)
+# Uso: python3 web/construir.py  → docs/index.html (implementación principal) y docs/prueba/index.html (prueba)
 import os
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITIOS = {
+    'principal': 'https://script.google.com/macros/s/AKfycbz5JrZew87Yr1pVm9h6yWotEfMl3RbiGMLQRP4g3C7sBgfDi-0wMxtvPyOIA1--4N1dBQ/exec',
     'prueba': 'https://script.google.com/macros/s/AKfycbwkovsL_-gWgo74ZszytqWGzyP2nZioPtvNda-91HYio5Bz_A5So32rmm0iJWTyJEvO4A/exec',
 }
 # Los valores que dentro de Google pone la plantilla, leídos de la dirección y con la misma limpieza que doGet.
@@ -33,9 +34,9 @@ for web, api in SITIOS.items():
         s = cambiar(s, '<?!= JSON.stringify(%s) ?>' % var,
                     "(%s || '').replace(/[^%s]/g, '').slice(0, %d)" % (origen, letras, largo))
     s = cambiar(s, "var API_URL = '', WEB = '';", "var API_URL = '%s', WEB = '%s';" % (api, web))
-    s = cambiar(s, '<base target="_top">\n', '<meta name="robots" content="noindex">\n')
+    s = cambiar(s, '<base target="_top">\n', '' if web == 'principal' else '<meta name="robots" content="noindex">\n')
     assert '<?' not in s
-    destino = os.path.join(RAIZ, 'docs', web)
+    destino = os.path.join(RAIZ, 'docs') if web == 'principal' else os.path.join(RAIZ, 'docs', web)
     os.makedirs(destino, exist_ok=True)
     open(os.path.join(destino, 'index.html'), 'w', encoding='utf-8').write(s)
-    print('Listo: docs/%s/index.html' % web)
+    print('Listo:', os.path.relpath(os.path.join(destino, 'index.html'), RAIZ))
