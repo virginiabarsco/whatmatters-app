@@ -891,7 +891,7 @@ function mdraw() {
 }
 function mlegend() {
   function tri(fill, fo, stroke, so, dash, w) { return '<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true" style="vertical-align:middle;margin-right:5px"><polygon points="2,2 16,8 2,14" fill="' + fill + '" fill-opacity="' + fo + '" stroke="' + stroke + '" stroke-opacity="' + so + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="3 2.5"' : '') + ' stroke-linejoin="round"/></svg>'; }
-  var h = '<span class="ltxt">El tamaño muestra el alcance. El color muestra el estado de cada posición:</span><span class="lrow">';
+  var h = '<span class="lrow">';
   h += '<span>' + tri('var(--sap)', 1, 'var(--sap)', 1, false, 1) + 'Aceptada</span>';
   h += '<span>' + tri('var(--sap)', 0.22, 'var(--sap)', 1, true, 1.6) + 'Convocada</span>';
   h += '<span>' + tri('none', 0, 'var(--sap)', 0.45, false, 1.4) + 'Por convocar</span>';
