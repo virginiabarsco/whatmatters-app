@@ -388,9 +388,11 @@ html.claro .cambio { color: #9A4B00; }
 .noint { display: grid; gap: 2px; border-left: 2px dashed var(--line); padding-left: 10px; }
 .escf textarea.corta { min-height: 76px; }
 .tilde { display: flex; align-items: center; gap: 10px; font-weight: 400; } .tilde input { width: 22px; height: 22px; flex: none; }
-.nav { max-width: 100%; } .nav button { padding: 8px 14px; white-space: nowrap; }
+.nav { max-width: 100%; position: -webkit-sticky; position: sticky; top: calc(6px + env(safe-area-inset-top, 0px)); z-index: 30; background: color-mix(in srgb, var(--surface) 95%, transparent); }
+html:has(.nav) { scroll-padding-top: 62px; } /* que las pestañas fijas no tapen el lugar al que se lleva */
+.nav { min-width: 0; } .nav button { padding: 8px 14px; white-space: nowrap; }
 .cuenta { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--sap); color: var(--on-sap); font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; }
-@media (max-width: 480px) { .nav { display: flex; } .nav button { flex: 1 1 auto; padding: 8px 8px; font-size: 15px; } }
+@media (max-width: 480px) { .nav { display: flex; justify-self: stretch; } .nav button { flex: 1 1 auto; padding: 8px 8px; font-size: 15px; } }
 .pasos { display: grid; } .pasos h2 { margin: 6px 0 8px; }
 button.paso { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; clip-path: none; color: var(--ink); padding: 10px 2px; font-family: var(--body); font-weight: 400; letter-spacing: 0; text-transform: none; }
 .paso > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; } .paso .flecha { color: var(--accent); font-weight: 700; flex: none; }
@@ -1208,7 +1210,7 @@ function traerHist(id) { return HIST[id] ? Promise.resolve(HIST[id]) : call('ver
 // Lleva la vista a la sección. Al tocar el dibujo, solo si quedó fuera de la pantalla, y sin taparlo.
 function aycVer(arriba) {
   var a = arriba ? $('#ayc') : $('#ficha'); if (!a) return; var y = a.getBoundingClientRect().top;
-  if (arriba) window.scrollBy({ top: y - 12, behavior: 'smooth' });
+  if (arriba) { var n = $('.nav'); window.scrollBy({ top: y - (n ? n.offsetHeight + 18 : 12), behavior: 'smooth' }); }
   else if (y > window.innerHeight * 0.75) window.scrollBy({ top: y - window.innerHeight * 0.55, behavior: 'smooth' });
 }
 
@@ -1783,7 +1785,7 @@ function bind() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-cancel]'), function (b) {
     b.onclick = function () { if (BUSY) return; busy(true); call('cancelarInvitacion', TOKEN, ARBOL, b.getAttribute('data-cancel')).then(function () { busy(false); toast('Convocatoria cancelada'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); }); };
   });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-tree]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-tree'); OTROS = false; marcarAbriendo(b); switchTree(id).then(function () { if (ARBOL !== id) return; var m = $('#arbolSel') || $('.tabs'); if (m) m.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tree]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-tree'); OTROS = false; marcarAbriendo(b); switchTree(id).then(function () { if (ARBOL !== id) return; var m = $('#arbolSel') || $('.tabs:not(.nav)'); if (m) m.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }; });
   Array.prototype.forEach.call(document.querySelectorAll('details.otros'), function (od) { od.ontoggle = function () { OTROS = od.open; }; });
   var tq = $('#tq');
   if (tq) tq.oninput = function () {
