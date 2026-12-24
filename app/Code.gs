@@ -50,7 +50,7 @@ function doGet(e) {
 var API_PUBLICA = ['aceptarEnApp', 'aceptarInvitacion', 'aceptarPropuesta', 'anotarTema', 'asignarPedido', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'pedirCodigo', 'pedirRespuestas', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'retirarPropuesta', 'sigoEnElArbol', 'solicitarDesdeVencida', 'verEscrito', 'verificarCodigo'];
 var API_MAX = 150000; // caracteres por pedido
 // Direcciones de afuera a las que pueden llevar los enlaces de los correos (lista cerrada).
-// Solo valen para lo que se envía al usar esa página; los recordatorios automáticos siguen llevando a Google.
+// Valen para lo que se envía al usar esa página; los recordatorios automáticos llevan a la principal.
 var WEBS = { principal: 'https://whatmatters.pro/', prueba: 'https://whatmatters.pro/prueba/' };
 var WEB_ = '';
 // Recibe {"fn": "nombre", "args": [...], "web": "prueba"} como texto plano (así el navegador no hace la consulta previa, que Apps Script no contesta).
@@ -1832,7 +1832,11 @@ function quitarPersona(token, arbol, pos) {
 // Una convocatoria vence a los 7 días; al 5.º día sale un recordatorio (a quien fue convocada y a quien convocó) y ninguna vence sin aviso.
 // Al vencer se borra la fila: la posición vuelve a Por convocar y quien convocó puede volver a convocar, incluso a la misma persona.
 // La tarea diaria se instala ejecutando instalarTareaDiaria una vez desde el editor.
-function revisarConvocatorias() { try { procesarVencimientos_(); } finally { revisarRespuestas_(); } }
+// La tarea automática no sabe a qué página corresponde la app: sin WEB_, Google le daba una dirección que ya no existe.
+function revisarConvocatorias() {
+  WEB_ = WEBS.principal;
+  try { procesarVencimientos_(); } finally { revisarRespuestas_(); }
+}
 function instalarTareaDiaria() {
   soloAdministradora_();
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'revisarConvocatorias') ScriptApp.deleteTrigger(t); });

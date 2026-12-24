@@ -44,6 +44,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
     revisarConvocatorias();
   });
   const recs = await ev(() => mails().slice(-3));
+  ok('los recordatorios automáticos llevan a whatmatters.pro', await ev(n => __mails.slice(n).every(m => /https:\/\/whatmatters\.pro\/\?/.test(m.body) && !/script\.google/.test(m.body)), antes));
   ok('a los días se manda el recordatorio', await ev(() => __mails.length) > antes, JSON.stringify(recs));
   await ev(() => { var s = sheet_(), n = s.getLastRow() - 1; for (var i = 0; i < n; i++) { var c = s.getRange(i + 2, physCol_(s, HEAD, 14)).getValue(); if (c) s.getRange(i + 2, physCol_(s, HEAD, 14)).setValue(new Date(Date.now() - 3 * 864e5)); } revisarConvocatorias(); });
   const inv = await ev(() => { var k = Object.keys(__props).find(k => k.startsWith('inv_') && /n@x.com/.test(JSON.stringify(inviteFrom_(k.slice(4)) || {}))); return k ? k.slice(4) : ''; });
