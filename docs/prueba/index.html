@@ -388,9 +388,11 @@ html.claro .cambio { color: #9A4B00; }
 .noint { display: grid; gap: 2px; border-left: 2px dashed var(--line); padding-left: 10px; }
 .escf textarea.corta { min-height: 76px; }
 .tilde { display: flex; align-items: center; gap: 10px; font-weight: 400; } .tilde input { width: 22px; height: 22px; flex: none; }
-.nav { max-width: 100%; } .nav button { padding: 8px 14px; white-space: nowrap; }
+.nav { max-width: 100%; position: -webkit-sticky; position: sticky; top: calc(6px + env(safe-area-inset-top, 0px)); z-index: 30; background: color-mix(in srgb, var(--surface) 95%, transparent); }
+html:has(.nav) { scroll-padding-top: 62px; } /* que las pestañas fijas no tapen el lugar al que se lleva */
+.nav { min-width: 0; } .nav button { padding: 8px 14px; white-space: nowrap; }
 .cuenta { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--sap); color: var(--on-sap); font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; }
-@media (max-width: 480px) { .nav { display: flex; } .nav button { flex: 1 1 auto; padding: 8px 8px; font-size: 15px; } }
+@media (max-width: 480px) { .nav { display: flex; justify-self: stretch; } .nav button { flex: 1 1 auto; padding: 8px 8px; font-size: 15px; } }
 .pasos { display: grid; } .pasos h2 { margin: 6px 0 8px; }
 button.paso { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; clip-path: none; color: var(--ink); padding: 10px 2px; font-family: var(--body); font-weight: 400; letter-spacing: 0; text-transform: none; }
 .paso > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; } .paso .flecha { color: var(--accent); font-weight: 700; flex: none; }
@@ -562,7 +564,7 @@ var LO_QUE_IMPORTA_FIELD = '<label>Lo que importa <span class="small muted" styl
 var PERFIL = false;
 // ---- ciudad y lugar: buscador ----
 var UB = {};
-function ubSet(u) { u = u || {}; UB = { ciudad: u.ciudad || '', ciudadLat: '', ciudadLng: '', lugar: u.lugar || '', lugarLat: '', lugarLng: '' }; }
+function ubSet(u) { u = u || {}; UB = { base: u.ciudad || '', ciudad: u.ciudad || '', ciudadLat: '', ciudadLng: '', lugar: u.lugar || '', lugarLat: '', lugarLng: '' }; }
 // Mi perfil: hasta tres temas, guardados juntos y separados por un punto medio.
 function temasHtml() {
   var t = String((S.yo && S.yo.loQueImporta) || '').split(' · '), h = '<div style="display:grid;gap:8px"><div style="font-weight:600">Lo que importa <span class="small muted" style="display:block;font-weight:400">Los temas en los que querés participar, de uno a tres. Alcanza con una palabra y siempre se pueden cambiar.</span></div>';
@@ -583,11 +585,11 @@ function ubBind() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-ubbuscar]'), function (b) {
     b.onclick = function () {
       var modo = b.getAttribute('data-ubbuscar'), inp = $(modo === 'ciudad' ? '#ubCiudad' : '#ubLugar'), box = $(modo === 'ciudad' ? '#ubCiudadRes' : '#ubLugarRes');
-      if (!inp || !box) return; if (BUSY) return;
+      if (!inp || !box) return; if (BUSY) return; var falta = b.falta; b.falta = false;
       box.innerHTML = '<span class="small muted">Buscando…</span>';
       call('buscarLugar', inp.value, modo, modo === 'lugar' ? UB.ciudad : '').then(function (rs) {
-        if (!rs || !rs.length) { box.innerHTML = '<span class="small muted">No encontramos nada con ese texto. Se puede probar con otro, o dejarlo escrito así.</span>'; return; }
-        box.innerHTML = rs.map(function (r, i) { return '<button type="button" class="ubopt" data-ubi="' + i + '"><b>' + esc(r.nombre) + '</b>' + (r.dir ? '<span class="small muted"> · ' + esc(r.dir) + '</span>' : '') + '</button>'; }).join('');
+        if (!rs || !rs.length) { box.innerHTML = '<span class="small muted">' + (modo === 'ciudad' ? 'No encontramos esa ciudad. Se puede sumar el departamento, la provincia o el país. Por ejemplo: La Paloma, Rocha.' : 'No encontramos ese lugar. Se puede probar con otro nombre o sumar la calle.') + '</span>'; return; }
+        box.innerHTML = (falta ? '<span class="small"><b>Falta elegir la ciudad en esta lista:</b></span>' : '') + rs.map(function (r, i) { return '<button type="button" class="ubopt" data-ubi="' + i + '"><b>' + esc(r.nombre) + '</b>' + (r.dir ? '<span class="small muted"> · ' + esc(r.dir) + '</span>' : '') + '</button>'; }).join('');
         Array.prototype.forEach.call(box.querySelectorAll('[data-ubi]'), function (o) {
           o.onclick = function () {
             var r = rs[Number(o.getAttribute('data-ubi'))]; inp.value = r.nombre;
@@ -599,7 +601,10 @@ function ubBind() {
     };
   });
 }
-function ubOk() { var c = $('#ubCiudad'); if (c) UB.ciudad = c.value; var l = $('#ubLugar'); if (l) UB.lugar = l.value; if (!String(UB.ciudad || '').trim()) { toast('Falta tu ciudad.', true); return false; } return true; }
+function ubOk() { var c = $('#ubCiudad'); if (c) UB.ciudad = c.value; var l = $('#ubLugar'); if (l) UB.lugar = l.value; if (!String(UB.ciudad || '').trim()) { toast('Falta tu ciudad.', true); return false; }
+  // La ciudad se guarda solo si se eligió en la lista (o si es la que ya estaba): si falta elegir, se busca sola.
+  if (UB.ciudad !== UB.base && UB.ciudadLat === '') { var b = $('[data-ubbuscar="ciudad"]'); setTimeout(function () { if (b && b.isConnected) { b.falta = true; b.click(); } }, 0); return false; }
+  return true; }
 function ubTxt(u) { return u ? [u.ciudad, u.lugar].filter(Boolean).join(' · ') : ''; }
 function nPers(n) { return num(n) + (n === 1 ? ' persona' : ' personas'); }
 function nPos(n) { return num(n) + (n === 1 ? ' posición' : ' posiciones'); }
@@ -1216,7 +1221,7 @@ function traerHist(id) { return HIST[id] ? Promise.resolve(HIST[id]) : call('ver
 // Lleva la vista a la sección. Al tocar el dibujo, solo si quedó fuera de la pantalla, y sin taparlo.
 function aycVer(arriba) {
   var a = arriba ? $('#ayc') : $('#ficha'); if (!a) return; var y = a.getBoundingClientRect().top;
-  if (arriba) window.scrollBy({ top: y - 12, behavior: 'smooth' });
+  if (arriba) { var n = $('.nav'); window.scrollBy({ top: y - (n ? n.offsetHeight + 18 : 12), behavior: 'smooth' }); }
   else if (y > window.innerHeight * 0.75) window.scrollBy({ top: y - window.innerHeight * 0.55, behavior: 'smooth' });
 }
 
@@ -1791,7 +1796,7 @@ function bind() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-cancel]'), function (b) {
     b.onclick = function () { if (BUSY) return; busy(true); call('cancelarInvitacion', TOKEN, ARBOL, b.getAttribute('data-cancel')).then(function () { busy(false); toast('Convocatoria cancelada'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); }); };
   });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-tree]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-tree'); OTROS = false; marcarAbriendo(b); switchTree(id).then(function () { if (ARBOL !== id) return; var m = $('#arbolSel') || $('.tabs'); if (m) m.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tree]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-tree'); OTROS = false; marcarAbriendo(b); switchTree(id).then(function () { if (ARBOL !== id) return; var m = $('#arbolSel') || $('.tabs:not(.nav)'); if (m) m.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }; });
   Array.prototype.forEach.call(document.querySelectorAll('details.otros'), function (od) { od.ontoggle = function () { OTROS = od.open; }; });
   var tq = $('#tq');
   if (tq) tq.oninput = function () {
@@ -1853,7 +1858,7 @@ function bind() {
   if (tlb) tlb.onclick = function () {
     var box = $('#tLugarRes'), inp = $('#tLugar'); box.innerHTML = '<span class="small muted">Buscando…</span>';
     call('buscarLugar', inp.value, 'zona', '').then(function (rs) {
-      if (!rs || !rs.length) { box.innerHTML = '<span class="small muted">No encontramos nada con ese texto. Se puede probar con otro.</span>'; return; }
+      if (!rs || !rs.length) { box.innerHTML = '<span class="small muted">No encontramos ese lugar. Se puede sumar el departamento, la provincia o el país.</span>'; return; }
       box.innerHTML = rs.map(function (r, i) { return '<button type="button" class="ubopt" data-tzi="' + i + '"><b>' + esc(r.nombre) + '</b></button>'; }).join('');
       Array.prototype.forEach.call(box.querySelectorAll('[data-tzi]'), function (o) { o.onclick = function () { inp.value = rs[Number(o.getAttribute('data-tzi'))].nombre; box.innerHTML = '<span class="small muted">Elegido: ' + esc(inp.value) + '</span>'; }; });
     }).catch(function (e) { box.innerHTML = '<span class="small">' + esc(errMsg(e)) + '</span>'; });
