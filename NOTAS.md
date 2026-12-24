@@ -59,6 +59,9 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Pestaña nueva `Escritos` (se crea sola con el primer texto): una fila por versión. El acuerdo de una tríada espera al de la tríada de la que viene. Un acuerdo hecho queda fijo desde que otras personas se suman, escriben o acuerdan a partir de él. Correo a las otras dos cuando se escribe o se propone un cambio en el acuerdo.
 - **Al publicar en la prueba:** `web/construir.py` arma las dos páginas; subir solo `docs/prueba/index.html` y volver atrás `docs/index.html` (`git checkout docs/index.html`) hasta que Virginia pida la principal.
 
+**Correcciones de Virginia a la versión 71 (en `app/`, sin publicar; se suben todas juntas):**
+- Sin «Qué te importa de este tema y qué te gustaría que pase» ni «Lo puede leer cualquiera que vea la red»: el botón ya se entiende y ninguna red social aclara que lo publicado se ve. Que todo es público va en «Cómo funciona» (todavía en redacción).
+
 **Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
 
 ## Cómo trabajamos
