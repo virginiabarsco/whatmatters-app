@@ -76,6 +76,7 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - **El acuerdo espera (decidido)** a que cada tríada resuelva sus respuestas pendientes: cuando está hecho, es de todas las personas.
 - **Persona que no se logra ubicar (decidido):** las otras dos de su tríada, de común acuerdo, liberan la posición; antes le llega un correo y tiene 7 días para decir que sigue.
 - Las opciones de seguir, irse o hacer un fork ante una objeción aparecen cuando la persona marca «Ya lo conversamos» (propuesto, sin comentarios de Virginia).
+- **La idea, en palabras de Virginia (encabeza la regla; sirve también para «Cómo funciona»):** «El objetivo de WhatMatters es llegar a los mayores y mejores acuerdos posibles, con los aportes de personas que se organizan en grupos de tres, interconectados exponencialmente.»
 - Regla completa enviada para su lectura el 24 dic. Por cerrar: si una tríada incompleta puede enviar su propuesta y cuándo se escribe una versión nueva. No programar antes de su visto bueno.
 
 **Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
