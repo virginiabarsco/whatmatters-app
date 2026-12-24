@@ -46,6 +46,14 @@ No pasar nada a la principal ni conectar el dominio sin su pedido explícito.
 
 Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide" (https://claude.ai/artifact/M23v9skuGWTJodWadzrLT1), sección "Acuerdos del 23 de diciembre de 2026". Resumen: cada persona escribe un **aporte** por árbol, al entrar; cada tríada tiene un **acuerdo**, que una persona escribe y las otras dos aceptan. En el dibujo, el aporte va en el triángulo de la persona y el acuerdo en la unión. Las pantallas se diseñan después de la mudanza, con Opus.
 
+**Decidido por Virginia el 24 dic 2026 (diseño, sin implementar):**
+- El aporte se escribe ya adentro del árbol, en una tarjeta arriba del dibujo, y se puede dejar para después. Antes del campo se ve el acuerdo de la tríada de la que viene.
+- Aportes y acuerdos los puede leer cualquiera que vea la red.
+- El aporte se puede modificar siempre. Se muestra el historial y si cambió después de haber acordado.
+- El acuerdo lo escribe cualquiera de las tres, la primera que empieza; queda hecho cuando las otras dos lo aceptan. Se ve al tocar la unión, que se ilumina cuando está hecho.
+- Sin límite de largo, con un aviso que recomienda la mayor brevedad y concreción posible. Hay un espacio para material complementario (enlaces a documentos, videos, etc.).
+- La primera versión no permite cambiar un acuerdo al que ya se sumaron otras personas.
+
 **Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
 
 ## Cómo trabajamos
