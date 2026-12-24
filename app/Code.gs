@@ -49,7 +49,11 @@ function doGet(e) {
 // Lista cerrada: solo estas funciones, las mismas que usa la app, se pueden pedir desde afuera de Google.
 var API_PUBLICA = ['aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarPersona', 'reenviarInvitacion', 'solicitarDesdeVencida', 'verificarCodigo'];
 var API_MAX = 20000; // caracteres por pedido
-// Recibe {"fn": "nombre", "args": [...]} como texto plano (así el navegador no hace la consulta previa, que Apps Script no contesta).
+// Direcciones de afuera a las que pueden llevar los enlaces de los correos (lista cerrada).
+// Solo valen para lo que se envía al usar esa página; los recordatorios automáticos siguen llevando a Google.
+var WEBS = { prueba: 'https://virginiabarsco.github.io/whatmatters-app/prueba/' };
+var WEB_ = '';
+// Recibe {"fn": "nombre", "args": [...], "web": "prueba"} como texto plano (así el navegador no hace la consulta previa, que Apps Script no contesta).
 function doPost(e) {
   var res;
   try {
@@ -58,6 +62,7 @@ function doPost(e) {
     var q = null;
     try { q = JSON.parse(body); } catch (x) {}
     if (!q || API_PUBLICA.indexOf(q.fn) < 0 || !Array.isArray(q.args)) fail_('Pedido no válido.');
+    WEB_ = Object.prototype.hasOwnProperty.call(WEBS, q.web) ? WEBS[q.web] : '';
     var data = globalThis[q.fn].apply(null, q.args);
     res = { ok: true, data: data === undefined ? null : data };
   } catch (err) {
@@ -500,7 +505,7 @@ function buildState_(correo, arbolPedido) {
 
 // ---------- correo y sesiones ----------
 var APP_NAME = 'WhatMatters';
-function appUrl_() { try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; } }
+function appUrl_() { if (WEB_) return WEB_; try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; } }
 function escHtml_(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 // ctaAfter: cuántas líneas van antes del botón (por defecto, todas). El enlace de respaldo va siempre al final.
 function sendMail_(to, subject, lines, cta, link, ctaAfter) {
