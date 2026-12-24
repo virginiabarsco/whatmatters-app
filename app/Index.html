@@ -1126,10 +1126,9 @@ function escritoHtml(x, versiones, etiqueta) {
 }
 function escForm() {
   var ap = ESC.tipo === 'aporte', id = ap ? 'aporte' : 'acuerdo';
-  return '<form id="escForm" class="escf"><label>' + (ap ? 'Tu aporte' : 'El acuerdo') + ' <span class="small muted" style="font-weight:400">' +
-    (ap ? '' : 'Lo que las tres personas comparten después de leer los tres aportes. ') + 'Se recomienda la mayor brevedad y concreción posible.</span>' +
+  return '<form id="escForm" class="escf"><label>' + (ap ? 'Tu aporte' : 'El acuerdo') +
     '<textarea id="escTxt" rows="6" required>' + esc(ESC.texto) + '</textarea></label>' +
-    '<div class="enlf"><span class="small" style="font-weight:700">Material complementario <span class="muted" style="font-weight:400">Opcional: enlaces a documentos, videos, etc. Para que se puedan abrir tienen que estar compartidos.</span></span>' +
+    '<div class="enlf"><span class="small" style="font-weight:700">Material complementario <span class="muted" style="font-weight:400">Opcional: enlaces a documentos, videos, etc.</span></span>' +
     ESC.enlaces.map(function (e, i) { return '<div class="enlr"><input data-enlt="' + i + '" placeholder="Título" aria-label="Título del enlace ' + (i + 1) + '" maxlength="120" value="' + esc(e.titulo) + '"><input data-enlu="' + i + '" placeholder="https://" aria-label="Dirección del enlace ' + (i + 1) + '" inputmode="url" autocapitalize="off" value="' + esc(e.url) + '"><button type="button" class="ghost" data-enlx="' + i + '" aria-label="Quitar el enlace ' + (i + 1) + '">×</button></div>'; }).join('') +
     (ESC.enlaces.length < 20 ? '<button type="button" class="xlink" id="enlMas">+ Sumar un enlace</button>' : '') + '</div>' +
     (ap ? '' : '<p class="small muted">Queda hecho cuando lo aceptan las otras dos personas.</p>') +
