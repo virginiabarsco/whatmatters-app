@@ -15,6 +15,11 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 23 d
 - Decidido: los correos enviados al usar la página nueva llevan a ella (`WEBS` en `Code.gs`); los recordatorios automáticos y la app de Google siguen igual. La portada aparece sin esperar datos. Las claves de los enlaces se borran de la barra de direcciones.
 - Al conectar el dominio: actualizar `WEBS` y agregar la principal en `web/construir.py` cuando Virginia lo pida.
 
+**Paso 3, dominio conectado (24 dic 2026):** https://whatmatters.pro (principal) y https://whatmatters.pro/prueba funcionan con https ("Enforce HTTPS" activado). La implementación principal pasó a la versión **69** (la misma de la prueba; antes 56).
+- DNS en DonDominio, solo dos registros cambiados: `whatmatters.pro` ANAME (antes `hostingsrv114.dondominio.com`) y `www` CNAME (antes `hostingsrv114.dondominio.com.`), los dos ahora a `virginiabarsco.github.io`. Para volver atrás, restaurar esos valores y quitar `docs/CNAME`. El correo y el resto no se tocaron.
+- **Pendiente de publicar (falta el sí de Virginia):** `WEBS` en `app/Code.gs` ya apunta a whatmatters.pro en el repositorio, pero Apps Script sigue en la 69. Hasta publicarlo, los correos enviados desde la principal llevan a la app de Google y los de la prueba a github.io (que redirige).
+- Después: mejoras de detalle que Virginia va anotando; luego paso 4.
+
 **Qué se decidió**
 - Las pantallas se mudan a **whatmatters.pro** (la app completa, no solo una landing; reemplaza la idea de noviembre). La planilla, los correos y las reglas siguen en Apps Script.
 - Alojamiento propuesto: GitHub Pages desde este repositorio público. Dominio comprado en **DonDominio**.

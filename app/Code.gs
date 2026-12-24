@@ -51,7 +51,7 @@ var API_PUBLICA = ['aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPe
 var API_MAX = 20000; // caracteres por pedido
 // Direcciones de afuera a las que pueden llevar los enlaces de los correos (lista cerrada).
 // Solo valen para lo que se envía al usar esa página; los recordatorios automáticos siguen llevando a Google.
-var WEBS = { prueba: 'https://virginiabarsco.github.io/whatmatters-app/prueba/' };
+var WEBS = { principal: 'https://whatmatters.pro/', prueba: 'https://whatmatters.pro/prueba/' };
 var WEB_ = '';
 // Recibe {"fn": "nombre", "args": [...], "web": "prueba"} como texto plano (así el navegador no hace la consulta previa, que Apps Script no contesta).
 function doPost(e) {

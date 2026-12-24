@@ -2,7 +2,7 @@
 // Antes: python3 test/mkharness.py && python3 web/construir.py
 const { chromium } = require('playwright');
 const fs = require('fs');
-const BASE = 'https://virginiabarsco.github.io/whatmatters-app/prueba/';
+const BASE = 'https://whatmatters.pro/prueba/';
 const SHOT = (n) => __dirname + '/capturas/' + n + '.png';
 let fallas = 0;
 const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? 'OK   ' : 'FALLA') + ' ' + nombre + (cond ? '' : '  → ' + extra)); };
