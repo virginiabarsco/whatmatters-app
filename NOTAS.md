@@ -73,7 +73,10 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - **Quien no responde (decidido):** no cuenta como consentimiento. Las otras personas de la tríada lo hablan con ella y deciden juntas si sigue o si la posición vuelve a Por convocar. Principio de Virginia: son acuerdos entre seres humanos que hablan cara a cara y están porque les importa algo; por eso hay cupos, para mantener la cercanía y el diálogo.
 - **Objeciones (decidido):** no se votan. Quien tiene una objeción que le impide seguir la deja escrita y puede irse o hacer un fork.
 - **Dos tercios:** a revisar, Virginia no está segura de que cierre con esta dinámica. Venía del documento de reglas, para decisiones estructurales como unir árboles. No usarlo en los acuerdos.
-- Por cerrar: si el acuerdo espera a las tríadas que tienen a alguien sin responder y cómo se libera la posición de alguien a quien no se logra ubicar.
+- **El acuerdo espera (decidido)** a que cada tríada resuelva sus respuestas pendientes: cuando está hecho, es de todas las personas.
+- **Persona que no se logra ubicar (decidido):** las otras dos de su tríada, de común acuerdo, liberan la posición; antes le llega un correo y tiene 7 días para decir que sigue.
+- Las opciones de seguir, irse o hacer un fork ante una objeción aparecen cuando la persona marca «Ya lo conversamos» (propuesto, sin comentarios de Virginia).
+- Regla completa enviada para su lectura el 24 dic. Por cerrar: si una tríada incompleta puede enviar su propuesta y cuándo se escribe una versión nueva. No programar antes de su visto bueno.
 
 **Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
 
