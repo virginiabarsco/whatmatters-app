@@ -10,6 +10,11 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 23 d
 
 **Avance del paso 1 (23 dic 2026):** `doPost` con lista cerrada publicado en la **prueba como versión 68**; la principal sigue en la 56. Probado desde afuera de Google (example.com): `getState` responde en unos 3 segundos y una función fuera de la lista queda rechazada. La página de prueba está en `docs/conexion.html`. **Paso 1 hecho:** GitHub Pages activado (rama `main`, carpeta `/docs`); https://virginiabarsco.github.io/whatmatters-app/conexion.html funciona (4 árboles en 3,3 s). Sigue el paso 2, con el sí de Virginia.
 
+**Paso 2 publicado en la prueba (23 dic 2026):** versión **69** en Apps Script y la página nueva en https://virginiabarsco.github.io/whatmatters-app/prueba/. La principal sigue en la 56. **Falta la revisión de Virginia.**
+- La página se arma desde `app/Index.html` con `python3 web/construir.py` (deja `docs/prueba/index.html`; subirlo a `main` es publicarlo). Prueba automática: `test/regresion-web.js`.
+- Decidido: los correos enviados al usar la página nueva llevan a ella (`WEBS` en `Code.gs`); los recordatorios automáticos y la app de Google siguen igual. La portada aparece sin esperar datos. Las claves de los enlaces se borran de la barra de direcciones.
+- Al conectar el dominio: actualizar `WEBS` y agregar la principal en `web/construir.py` cuando Virginia lo pida.
+
 **Qué se decidió**
 - Las pantallas se mudan a **whatmatters.pro** (la app completa, no solo una landing; reemplaza la idea de noviembre). La planilla, los correos y las reglas siguen en Apps Script.
 - Alojamiento propuesto: GitHub Pages desde este repositorio público. Dominio comprado en **DonDominio**.
