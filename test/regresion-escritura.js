@@ -60,7 +60,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   n = await ev(() => { pausa(); return nm(); });
   await ev(() => { guardarAporte(T.m, 't1', 'Que se cumpla.', []); guardarAporte(T.m, 't1', 'Que se cumpla todo.', []); });
   ms = await ev(x => desde(x), n);
-  ok('avisa una sola vez a su tríada', ms.length === 2 && !/m@x/.test(ms.join()), ms.join('|'));
+  ok('va a las novedades de su tríada, una sola vez y sin correos', ms.length === 0 && await ev(() => novedadesDe_('v@x.com', readAll_(), readTrees_(), 0).filter(x => /modificó su aporte después/.test(x.que)).length) === 1 && await ev(() => !novedadesDe_('m@x.com', readAll_(), readTrees_(), 0).some(x => /modificó/.test(x.que))), ms.join('|'));
   ok('marca de modificado', await ev(() => st('x').aportes['3'].cambio && !st('x').aportes['1'].cambio));
   // --- alcance 2
   ok('tríada incompleta espera', /completa/.test(await t("guardarPropuesta(T.w,'t1','2','x',[],'','')")));

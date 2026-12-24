@@ -89,7 +89,10 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - **Técnico:** todo en la pestaña `Escritos` (tipos y estados al comienzo del bloque «escritura» de `Code.gs`). La tarea diaria también corre `revisarRespuestas_`; sus correos llevan a `WEB_ESCRITURA` («prueba»): **cambiarlo a «principal» al publicar ahí**. Ojo: la tarea diaria usa el código guardado en el editor, no la versión implementada.
 - Prueba: `test/regresion-escritura.js`.
 
-**Idea de Virginia (24 dic 2026), en conversación, sin programar:** para cada persona, una lista de novedades de sus árboles y una lista de pendientes, los propios y los de las personas vinculadas. Propuesto: «Lo que te toca» y «Se espera a…» (sus tríadas) arriba de Tus árboles, y Novedades aparte. Por decidir: dónde van, quiénes son las personas vinculadas y en qué orden se hace.
+**Acciones, Novedades y correos (decidido con Virginia el 24 dic 2026; programado en `app/`, SIN PUBLICAR; prueba: `test/regresion-acciones.js`):**
+- Tres pestañas al mismo nivel: **Tus árboles · Acciones · Novedades**. Nada de «Pendientes». Acciones: «Lo que te toca» y «Se espera a» (las personas de las propias tríadas). Novedades: lo de las propias tríadas y lo del acuerdo de cada árbol propio; 30 días en la app, 90 en la planilla.
+- Correos: enseguida los que esperan algo de la persona; un resumen por día con las novedades, si las hay y no las vio en la app. Cada persona elige las dos cosas en Mi perfil. Llegan siempre: entrar, convocatorias y avisos sobre el lugar en un árbol.
+- Técnico: pestaña `Novedades` en la planilla (se crea sola; antes de existir se arma con entradas y aportes). Preferencias en las propiedades `pref_<correo>`. El resumen sale con la tarea diaria, **que usa el código guardado en el editor: al guardar empieza para todas las personas**, con enlaces a `WEB_ESCRITURA`.
 
 **Forma de publicar acordada (24 dic):** los arreglos chicos se juntan y suben a la prueba cuando Virginia dice «pasalo», con una lista corta de cambios; lo que frena el recorrido va enseguida; los cambios de reglas o de pantallas se conversan antes y van solos.
 
