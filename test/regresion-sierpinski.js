@@ -28,6 +28,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
     window.T = {}; window.login = function (mail) { __clearWait(); pedirCodigo(mail); var m = __mails[__mails.length - 1]; return (T[mail] = entrarConEnlace(m.body.match(/acc=([a-f0-9]{40})/)[1]).token); };
     login('v@x.com'); login('w@x.com'); login('m@x.com');
     anotarTema(T['v@x.com'], 't1', 'Confianza', 'Todo el planeta');
+    appendEsc_({ arbol: 't1', tipo: 'Acuerdo', clave: '', v: 1, nombre: 'V', correo: 'v@x.com', texto: 'Hola', estado: 'Hecho', alc: 1 }); // la convocatoria va un alcance por delante del acuerdo
     invitar(T['v@x.com'], 't1', '1.2', 'a1@x.com'); invitar(T['v@x.com'], 't1', '1.1.2', 'a2@x.com');
     TOKEN = T['v@x.com']; lsSet('wm_red_token', TOKEN); ARBOL = 't1'; LAST_STATE = ''; TAB = 'mapa'; MV.z = 0; return load();
   });
