@@ -1,0 +1,111 @@
+// Prueba de aportes y acuerdos: reglas en el servidor, historial, avisos, permisos y pantalla. Antes: python3 test/mkharness.py
+const { chromium } = require('playwright');
+const SHOT = (n) => __dirname + '/capturas/' + n + '.png';
+let fallas = 0;
+const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') + ' ' + n + (c ? '' : '  → ' + x)); };
+(async () => {
+  const b = await chromium.launch();
+  const page = await b.newPage({ viewport: { width: 390, height: 900 } });
+  page.on('pageerror', e => { fallas++; console.log('PAGEERR', e.message); });
+  await page.goto('file://' + __dirname + '/harness.html'); await page.waitForTimeout(500);
+  const ev = (f, a) => page.evaluate(f, a);
+  await ev(() => {
+    window.T = {};
+    window.login = m => { __clearWait(); pedirCodigo(m); return (T[m[0]] = entrarConEnlace(__mails[__mails.length - 1].body.match(/acc=([a-f0-9]{40})/)[1]).token); };
+    window.t = f => { try { return JSON.stringify(f()) || 'ok'; } catch (e) { return 'ERR: ' + e.message; } };
+    window.st = k => getState(T[k] || '', '', 't1').escritos;
+    window.pausa = () => { const f = Date.now(); while (Date.now() - f < 5); };
+    ['v@x.com', 'w@x.com', 'm@x.com', 'i3@x.com'].forEach(login);
+  });
+  const t = f => ev('t(() => ' + f + ')');
+  ok('sin tema no se escribe', /tenga tema/.test(await t("guardarAporte(T.v,'t1','Hola',[])")));
+  await ev(() => anotarTema(T.v, 't1', 'Confianza', 'Todo el planeta'));
+  ok('sin sesión no se escribe', /ERR/.test(await t("guardarAporte('','t1','Hola',[])")));
+  ok('vacío no', /Falta el texto/.test(await t("guardarAporte(T.v,'t1','  \\n ',[])")));
+  ok('enlace peligroso no', /no parece/.test(await t("guardarAporte(T.v,'t1','x',[{titulo:'a',url:'javascript:alert(1)'}])")));
+  ok('enlace con comillas no', /no parece/.test(await t("guardarAporte(T.v,'t1','x',[{titulo:'a',url:'https://a.com/\"onx'}])")));
+  ok('demasiado largo avisa y no recorta', /demasiado largo/.test(await t("guardarAporte(T.v,'t1','x'.repeat(45001),[])")));
+  ok('acuerdo sin aportes no', /tres aportes/.test(await t("guardarAcuerdo(T.v,'t1','','Acuerdo',[],'')")));
+  const n0 = await ev(() => __mails.length);
+  await ev(() => { guardarAporte(T.v, 't1', '=Quiero <b>más</b>\n\nconfianza ' + 'larga '.repeat(150), [{ titulo: 'Un video', url: 'youtube.com/abc' }]); guardarAporte(T.w, 't1', 'Que nos encontremos.', []); });
+  ok('con dos aportes todavía no', /tres aportes/.test(await t("guardarAcuerdo(T.v,'t1','','Acuerdo',[],'')")));
+  await ev(() => guardarAporte(T.m, 't1', 'Que se cumpla lo que se dice.', []));
+  ok('el primer aporte no manda correos', await ev(() => __mails.length) === n0);
+  const cel = await ev(() => __book.getSheetByName('Escritos').rows[1][8]);
+  ok('una fórmula se guarda como texto', cel[0] === '\u200B', cel.slice(0, 5));
+  let e = await ev(() => st('x'));
+  ok('quien no entró lee los aportes, sin correos', e.aportes['1'].t[0] === '=' && !/@/.test(JSON.stringify(e)), JSON.stringify(e).slice(0, 200));
+  ok('enlace con https', e.aportes['1'].enlaces[0].url === 'https://youtube.com/abc');
+  ok('largo recortado y completo a pedido', e.aportes['1'].mas && await ev(() => verEscrito('t1', st('x').aportes['1'].id)[0].texto.length > 900));
+  ok('verEscrito sin correos', !/@/.test(await ev(() => t(() => verEscrito('t1', st('x').aportes['1'].id)))));
+  ok('mismo texto no crea versión', /"igual":true/.test(await t("guardarAporte(T.m,'t1','Que se cumpla lo que se dice.',[])")));
+  ok('quien no es de la tríada no escribe', /personas de la tríada/.test(await t("guardarAcuerdo(T.i,'t1','','x',[],'')")));
+  ok('tríada inexistente', /No encontramos/.test(await t("guardarAcuerdo(T.v,'t1','9','x',[],'')")));
+  ok('tríada incompleta', /completa/.test(await t("guardarAcuerdo(T.w,'t1','2','x',[],'')")));
+  await ev(() => guardarAcuerdo(T.v, 't1', '', 'Primero, la palabra.', [], ''));
+  const ms = await ev(n => __mails.slice(n).map(m => m.to + ' ' + m.subject), n0);
+  ok('la propuesta avisa a las otras dos', ms.length === 2 && ms.every(x => /escribió el acuerdo de la semilla/.test(x)) && !/v@x/.test(ms.join()), ms.join('|'));
+  ok('choque de versiones', /Mientras tanto/.test(await t("guardarAcuerdo(T.w,'t1','','Otro',[],'')")));
+  ok('otra persona propone un cambio', !/ERR/.test(await t("guardarAcuerdo(T.w,'t1','','Primero, la palabra dada.',[],st('w').acuerdos.semilla.prop.id)")));
+  ok('ajena no acepta', /ERR/.test(await t("aceptarAcuerdo(T.i,'t1',st('i').acuerdos.semilla.prop.id)")));
+  ok('quien propuso espera', await ev(() => !st('w').acuerdos.semilla.prop.espero && st('v').acuerdos.semilla.prop.espero && st('m').acuerdos.semilla.prop.espero));
+  ok('acepta una: falta', /"hecho":false/.test(await t("aceptarAcuerdo(T.v,'t1',st('v').acuerdos.semilla.prop.id)")));
+  ok('aceptan dos: hecho', /"hecho":true/.test(await t("aceptarAcuerdo(T.m,'t1',st('m').acuerdos.semilla.prop.id)")));
+  e = await ev(() => st('x').acuerdos.semilla);
+  ok('acuerdo hecho con tres firmas', e.hecho && !e.prop && e.hecho.firmas.length === 3 && e.hecho.t === 'Primero, la palabra dada.' && !e.hecho.fijo, JSON.stringify(e));
+  // modificar el aporte después
+  const n1 = await ev(() => { pausa(); return __mails.length; });
+  await ev(() => { guardarAporte(T.m, 't1', 'Que se cumpla.', []); guardarAporte(T.m, 't1', 'Que se cumpla todo.', []); });
+  const m1 = await ev(n => __mails.slice(n).map(m => m.to + ' ' + m.subject), n1);
+  ok('modificar después del acuerdo avisa una vez a las otras dos', m1.length === 2 && !/m@x/.test(m1.join()), m1.join('|'));
+  e = await ev(() => st('x'));
+  ok('marca de modificado e historial', e.aportes['3'].cambio && !e.aportes['1'].cambio && e.aportes['3'].versiones === 3 && e.acuerdos.semilla.hecho.firmas.filter(f => f.cambio).length === 1);
+  // cambio con acuerdo vigente: el anterior sigue hasta que se acepta; se puede retirar
+  await ev(() => guardarAcuerdo(T.v, 't1', '', 'Versión tres', [], st('v').acuerdos.semilla.hecho.id));
+  e = await ev(() => st('x').acuerdos.semilla);
+  ok('el vigente sigue mientras se conversa', e.hecho.t === 'Primero, la palabra dada.' && e.prop.t === 'Versión tres');
+  ok('solo retira quien propuso', /ERR/.test(await t("retirarAcuerdo(T.w,'t1',st('w').acuerdos.semilla.prop.id)")) && !/ERR/.test(await t("retirarAcuerdo(T.v,'t1',st('v').acuerdos.semilla.prop.id)")));
+  // la tríada siguiente: su aporte fija el acuerdo de la semilla
+  await ev(() => { pausa(); guardarAporte(T.i, 't1', 'Desde la palabra, el clima.', []); });
+  ok('queda fijo cuando otras escriben a partir de él', await ev(() => st('v').acuerdos.semilla.hecho.fijo) && /ya se sumaron/.test(await t("guardarAcuerdo(T.v,'t1','','x',[],st('v').acuerdos.semilla.hecho.id)")));
+  // pantalla
+  await ev(() => { TOKEN = T.v; ARBOL = 't1'; PROPIO = false; LAST_STATE = ''; return load(); }); await page.waitForTimeout(300);
+  const txt = s => ev(q => document.querySelector(q).innerText, s);
+  ok('tarjeta con aporte y acuerdo', /Tu aporte/.test(await txt('.escri')) && /Hecho el/.test(await txt('.escri')), await txt('.escri'));
+  ok('la unión se enciende', await page.locator('.luz').count() === 1);
+  await page.click('[data-goac=""]'); await page.waitForTimeout(700);
+  const mc = await txt('#mcard');
+  ok('ficha de la unión', /Aporte de Virginia/.test(mc) && /Bruno modificó su aporte después/.test(mc) && /<b>más<\/b>/.test(mc), mc);
+  await page.screenshot({ path: SHOT('esc-union'), fullPage: true });
+  await page.click('#mcard [data-vertodo]'); await page.waitForTimeout(200);
+  ok('leer más', /Leer menos/.test(await txt('#mcard')));
+  await page.click('#mcard .acuerdo [data-hist]'); await page.waitForTimeout(200);
+  ok('historial del acuerdo', /Propuesta retirada/.test(await txt('#mcard .acuerdo')) && /Propuesta anterior/.test(await txt('#mcard .acuerdo')), await txt('#mcard .acuerdo'));
+  // escribir desde la pantalla, con borrador
+  await page.click('.escri [data-apmod]'); await page.waitForTimeout(200);
+  ok('modificar trae el texto completo', await ev(() => document.querySelector('#escTxt').value.length > 900));
+  await page.fill('#escTxt', 'Aporte nuevo de Virginia'); await page.click('#enlMas');
+  await page.fill('[data-enlt="1"]', 'Mi documento'); await page.fill('[data-enlu="1"]', 'https://docs.google.com/document/d/x');
+  await ev(() => render());
+  ok('el borrador no se pierde al redibujar', await ev(() => document.querySelector('#escTxt').value) === 'Aporte nuevo de Virginia' && await ev(() => document.querySelector('[data-enlu="1"]').value.includes('docs.google')));
+  await page.screenshot({ path: SHOT('esc-form'), fullPage: true });
+  await page.click('#escForm button[type=submit]'); await page.waitForTimeout(400);
+  ok('guardado', await ev(() => st('x').aportes['1'].t) === 'Aporte nuevo de Virginia' && await page.locator('#escForm').count() === 0);
+  await ev(() => goMap('3')); await page.waitForTimeout(600);
+  ok('ficha de persona con marca', /Modificado después del acuerdo/.test(await txt('#mcard')) && await page.locator('#mcard [data-qap]').count() === 1, await txt('#mcard'));
+  // irse: el aporte queda; quitarlo solo la administradora
+  ok('quitar: solo administradora', /administradora/.test(await t("quitarAporte(T.w,'t1',st('w').aportes['3'].id)")));
+  await ev(() => irseDelArbol(T.m, 't1'));
+  e = await ev(() => st('x'));
+  ok('al irse queda con su nombre', e.idos.length === 1 && e.idos[0].nombre === 'Bruno Díaz' && e.idos[0].pos === '3' && e.acuerdos.semilla.hecho.firmas.some(f => f.ido), JSON.stringify(e.idos));
+  await ev(() => { LAST_STATE = ''; return load().then(() => goMap('3')); }); await page.waitForTimeout(600);
+  ok('se ve en la posición', /Ya no está en el árbol/.test(await txt('#mcard')), await txt('#mcard'));
+  await ev(() => quitarAporte(T.v, 't1', st('v').idos[0].id));
+  ok('quitado con historial', await ev(() => st('x').idos.length === 0 && __book.getSheetByName('Escritos').rows.every(r => !/se cumpla/.test(r[8]))));
+  // persona sin aporte
+  await ev(() => { const s = __book.getSheetByName('Escritos'); s.rows.splice(1); localStorage.clear(); TOKEN = T.i; LAST_STATE = ''; return load(); }); await page.waitForTimeout(300);
+  ok('invita a escribir', /Escribir mi aporte/.test(await txt('.escri')) && /Más tarde/.test(await txt('.escri')) && /punto de partida/.test(await txt('.escri')), await txt('.escri'));
+  await page.screenshot({ path: SHOT('esc-nuevo'), fullPage: true });
+  await page.click('#apLuego'); ok('más tarde lo deja a mano', /Todavía no lo escribiste/.test(await txt('.escri')));
+  await b.close(); console.log(fallas ? fallas + ' FALLAS' : 'TODO BIEN');
+})();

@@ -54,6 +54,11 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Sin límite de largo, con un aviso que recomienda la mayor brevedad y concreción posible. Hay un espacio para material complementario (enlaces a documentos, videos, etc.).
 - La primera versión no permite cambiar un acuerdo al que ya se sumaron otras personas.
 
+**Programado el 24 dic 2026, sin publicar** (en `app/`; prueba: `test/regresion-escritura.js`):
+- También decidido: se lee sin haber entrado; si alguien modifica su aporte después del acuerdo, las otras dos reciben un correo (uno por hora como máximo); al irse, el aporte queda con su nombre y «Ya no está en el árbol», y la administradora puede quitarlo con su historial.
+- Pestaña nueva `Escritos` (se crea sola con el primer texto): una fila por versión. El acuerdo de una tríada espera al de la tríada de la que viene. Un acuerdo hecho queda fijo desde que otras personas se suman, escriben o acuerdan a partir de él. Correo a las otras dos cuando se escribe o se propone un cambio en el acuerdo.
+- **Al publicar en la prueba:** `web/construir.py` arma las dos páginas; subir solo `docs/prueba/index.html` y volver atrás `docs/index.html` (`git checkout docs/index.html`) hasta que Virginia pida la principal.
+
 **Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
 
 ## Cómo trabajamos

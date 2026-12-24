@@ -360,6 +360,26 @@ html.claro:not(.inicio) input::placeholder, html.claro:not(.inicio) textarea::pl
 @media (max-width: 699px) {
   html.claro:not(.inicio) { --grad: linear-gradient(180deg, #DDEDED 0%, #FBF4E8 40%, #FCEBD6 80%, #DDEBEA 100%); }
 }
+/* Aportes y acuerdos */
+.esct { white-space: pre-wrap; overflow-wrap: anywhere; }
+.aporte, .partida, .hist > div { display: grid; gap: 4px; border-left: 3px solid var(--sap); padding: 2px 0 2px 12px; margin-top: 6px; min-width: 0; }
+.partida { border-left-color: var(--accent); }
+.hist { display: grid; gap: 8px; }
+.hist > div { border-left-color: var(--line); }
+.acuerdo { display: grid; gap: 8px; margin-top: 10px; padding: 12px; border: 1.5px solid var(--line); min-width: 0; }
+.acuerdo.hecho { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.acuerdo .prop { display: grid; gap: 4px; }
+.acuerdo.hecho .prop { border-top: 1px dashed var(--accent); padding-top: 8px; }
+.cambio { color: var(--sap); font-weight: 700; }
+html.claro .cambio { color: #9A4B00; }
+.enl { display: grid; gap: 2px; font-size: 15px; } .enl a { color: var(--accent); overflow-wrap: anywhere; }
+.escf { display: grid; gap: 12px; } .escf textarea { resize: vertical; min-height: 140px; }
+.enlf { display: grid; gap: 8px; justify-items: start; }
+.enlr { display: grid; grid-template-columns: 2fr 3fr auto; gap: 6px; width: 100%; } .enlr button { min-width: 44px; padding: 0; }
+@media (max-width: 480px) { .enlr { grid-template-columns: 1fr auto; } .enlr input:first-child { grid-column: 1 / -1; } }
+.escl { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.escl > span:first-child { display: grid; min-width: 0; } .escl .acts { flex: none; }
+.escl.llama { border-left: 3px solid var(--accent); padding-left: 10px; }
 /* Al cambiar de modo nada se mueve: mismo margen arriba y botón de ancho fijo (el del texto más largo). */
 @media (min-width: 700px) { html:not(.inicio) .wrap { margin: 18px auto; } }
 #modo .tl::after { content: "Modo oscuro"; display: block; height: 0; overflow: hidden; visibility: hidden; }
@@ -805,6 +825,8 @@ function mdraw() {
   function union(b, P) {
     var U = unionTri(P).map(mscr), op = !!M.open[b], compl = op && slotsOf(b).every(function (x) { return !!M.people[pidOfSlot(x)]; });
     var sel = !!(MSEL && MSEL.type === 't' && MSEL.b === b), uside = Math.hypot(U[0][0] - U[1][0], U[0][1] - U[1][1]);
+    // Una unión con su acuerdo hecho se enciende.
+    if (acDe(b).hecho) base += '<polygon class="luz" points="' + str(U) + '" fill="var(--accent)" fill-opacity=".34" stroke="var(--accent)" stroke-width="1.5" stroke-linejoin="round"/>';
     if (compl || sel) base += '<polygon points="' + str(U) + '" fill="none" stroke="' + (sel ? 'var(--accent)' : 'var(--ink)') + '" stroke-opacity="' + (sel ? 1 : 0.4) + '" stroke-width="' + (sel ? 3 : 1) + '" stroke-linejoin="round"/>';
     hits.unions.push({ b: b, pts: U });
     // rótulo: la unión central dice "A1 de N · X personas"; al acercarse a una persona, su unión dice por ejemplo "A2 de 4"
@@ -866,6 +888,7 @@ function mlegend() {
   h += '<span>' + tri('var(--sap)', 0.22, 'var(--sap)', 1, true, 1.6) + 'Convocada</span>';
   h += '<span>' + tri('none', 0, 'var(--sap)', 0.45, false, 1.4) + 'Por convocar</span>';
   h += '<span>' + tri('none', 0, 'var(--accent)', 1, false, 2.4) + 'Tus posiciones</span></span>';
+  if (Object.keys(E_().acuerdos).some(function (b) { return E_().acuerdos[b].hecho; })) h += '<span><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true" style="vertical-align:middle;margin-right:5px"><polygon points="16,2 2,8 16,14" fill="var(--accent)" fill-opacity=".34" stroke="var(--accent)" stroke-width="1.4" stroke-linejoin="round"/></svg>Acuerdo hecho</span>';
   if (M.invitables) h += '<span><b style="color:var(--accent);font-size:16px;margin-right:5px">+</b>Podés convocar</span>';
   return '<div class="legend mlegend">' + h + '</div>';
 }
@@ -873,7 +896,7 @@ function triName(b) { return b === '' ? ((S.alcanzado || 0) >= 2 ? 'Tríada base
 function mcard() {
   var c = $('#mcard'); if (!c) return;
   if (!MSEL) {
-    c.innerHTML = '<span class="small muted">' + (M.invitables ? 'Tenés ' + M.invitables + (M.invitables === 1 ? ' posición por convocar' : ' posiciones por convocar') + '. Podés hacerlo tocando los triángulos con +.' : 'Al tocar a una persona se muestran sus posiciones. Al tocar una unión se muestra quiénes la forman.') + '</span>';
+    c.innerHTML = '<span class="small muted">' + (M.invitables ? 'Tenés ' + M.invitables + (M.invitables === 1 ? ' posición por convocar' : ' posiciones por convocar') + '. Podés hacerlo tocando los triángulos con +.' : 'Al tocar a una persona se muestran sus posiciones. Al tocar una unión se muestran los tres aportes y su acuerdo.') + '</span>';
     bind(); return;
   }
   var h = '';
@@ -887,6 +910,7 @@ function mcard() {
       h += '<span class="small muted">Está en ' + pos.join(' · ') + '. ' + (pid === '1' ? 'Plantó la semilla' : 'Entró ' + where) + '.</span>' +
         (S.loQueImporta && S.loQueImporta[pid] ? '<span class="small">Lo que importa: <b>' + esc(S.loQueImporta[pid]) + '</b></span>' : '') +
         (S.ubic && S.ubic[pid] && ubTxt(S.ubic[pid]) ? '<span class="small muted">' + esc(ubTxt(S.ubic[pid])) + '</span>' : '');
+      h += aporteHtml(pid);
       h += '<div class="acts"><button type="button" class="xlink" data-golist="' + pid + '">Ver en la lista →</button>' +
         (pid === M.me ? '<button type="button" class="xlink" data-perfil="1">Mi perfil</button>' : (ADMIN() ? '<button type="button" class="xlink" data-rename="' + pid + '">Corregir nombre</button>' : '')) +
         (ADMIN() && pid !== M.me ? (QCONF === pid ? '<span class="small">¿Quitar a ' + esc(M.people[pid]) + ' de este árbol? <button type="button" class="link" data-quitar-ok="' + pid + '">Sí, quitar</button> · <button type="button" class="link" style="color:var(--ink)" data-quitar-no="1">No</button></span>' : '<button type="button" class="link" data-quitar="' + pid + '">Quitar del árbol</button>') : '') + '</div>';
@@ -899,10 +923,11 @@ function mcard() {
       if (l.bloqueo) h += '<span class="small muted">' + esc(l.bloqueo) + '</span>';
       if (l.puedoInvitar) h += '<form class="inv" data-inv="' + pid + '"><input type="email" placeholder="Correo para convocar" aria-label="Correo para la posición ' + pid + '" required><button type="submit">Convocar</button></form>';
     }
+    if (!act) h += aporteHtml(pid);
   } else {
     var tb = MSEL.b, TOP = Math.max(1, S.arbol ? Math.max(S.arbol.completo || 0, S.arbol.enProceso || 0) : 1), m = Math.max(0, TOP - mlen(tb)), op = !!M.open[tb], compl = op && slotsOf(tb).every(function (x) { return !!M.people[pidOfSlot(x)]; });
     h += '<b class="name">' + esc(triName(tb)) + ' · A' + (mlen(tb) + 1) + '</b><span class="small muted">Sus posiciones están en el alcance ' + (mlen(tb) + 1) + '. De ella cuelgan ' + num(Math.pow(3, m)) + ' posiciones hasta el alcance ' + TOP + ' del árbol · ' + (!op ? 'todavía sin abrir' : compl ? 'completa' : 'a medias') + '</span>';
-    h += '<div class="chips">' + slotsOf(tb).map(function (sl) { var p = pidOfSlot(sl), a = !!M.people[p]; return '<span class="chipt" style="--c:' + (a ? 'var(--sap)' : 'var(--line)') + '">' + sl + ' · ' + esc(a ? M.people[p] : M.invited[p] ? 'Convocada' : 'P' + sl) + '</span>'; }).join('') + '</div>';
+    h += '<div class="chips">' + slotsOf(tb).map(function (sl) { var p = pidOfSlot(sl), a = !!M.people[p]; return '<span class="chipt" style="--c:' + (a ? 'var(--sap)' : 'var(--line)') + '">' + sl + ' · ' + esc(a ? M.people[p] : M.invited[p] ? 'Convocada' : 'P' + sl) + '</span>'; }).join('') + '</div>' + acuerdoHtml(tb);
   }
   c.innerHTML = h; bind();
 }
@@ -912,6 +937,7 @@ function minTri(px, py, s) {
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
 }
 function mtap(px, py) {
+  if (ESC && ESC.tipo === 'acuerdo') ESC = null; // el borrador queda guardado
   var leaf = null, uni = null, blob = null;
   MHITS.leaves.forEach(function (l) { if (!leaf && minTri(px, py, l.pts)) leaf = l; });
   if (!leaf) MHITS.unions.forEach(function (u) { if (!uni && minTri(px, py, u.pts)) uni = u; });
@@ -1068,6 +1094,204 @@ function bindSearch() {
   };
   q.onkeydown = function (e) { if (e.key === 'Enter') { var f = box.querySelector('[data-gopid]'); if (f) { e.preventDefault(); f.click(); } } if (e.key === 'Escape') { q.value = ''; box.hidden = true; } };
 }
+// ---------- escritura: el aporte de cada persona y el acuerdo de cada tríada ----------
+// ESC: lo que se está escribiendo; el borrador queda guardado en este navegador hasta guardarlo o cancelar.
+var ESC = null, HIST = {}, VER = {}, QAP = null;
+function E_() { return S.escritos || { aportes: {}, idos: [], acuerdos: {} }; }
+function acDe(b) { return E_().acuerdos[b === '' ? 'semilla' : b] || {}; }
+function borrKey(tipo, b) { return 'wm_borr_' + (S.arbol ? S.arbol.id : '') + '_' + tipo + '_' + b; }
+function juntar(l) { l = l.map(function (n) { return String(n || '').split(' ')[0]; }); if (l.length < 2) return l[0] || ''; var u = l.pop(); return l.join(', ') + (/^h?i(?![aeou])/i.test(u) ? ' e ' : ' y ') + u; }
+function pidsDe(b) { return slotsOf(b).map(pidOfSlot).filter(function (p) { return !!M.people[p]; }); }
+function triMin(b) { var t = triName(b); return b === '' ? (t === 'Semilla' ? 'la semilla' : 'la tríada base del tronco') : 'la ' + t.charAt(0).toLowerCase() + t.slice(1); }
+function enlacesHtml(l) {
+  if (!l || !l.length) return '';
+  return '<div class="enl"><span class="small muted">Material complementario</span>' + l.map(function (e) {
+    var dom = e.url.replace(/^https?:\/\/(www\.)?/i, '').split(/[\/?#]/)[0];
+    return /^https?:\/\//i.test(e.url) ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(e.titulo || dom) + (e.titulo ? ' <span class="muted">' + esc(dom) + '</span>' : '') + '</a>' : '';
+  }).join('') + '</div>';
+}
+// Un texto con «Leer más», sus enlaces y su historial.
+function escritoHtml(x, versiones, etiqueta) {
+  var full = VER[x.id] === 'todo' && HIST[x.id], v0 = full ? HIST[x.id].filter(function (v) { return v.id === x.id; })[0] : null;
+  var h = '<div class="esct">' + esc(v0 ? v0.texto : x.t + (x.mas ? '…' : '')) + '</div>', l = [];
+  if (x.mas) l.push('<button type="button" class="xlink" data-vertodo="' + esc(x.id) + '">' + (v0 ? 'Leer menos' : 'Leer más') + '</button>');
+  h += enlacesHtml(x.enlaces);
+  if (versiones > 1) l.push('<button type="button" class="xlink" data-hist="' + esc(x.id) + '">' + (VER[x.id] === 'hist' ? 'Ocultar el historial' : 'Ver versiones anteriores') + '</button>');
+  h += '<div class="acts"><span class="small muted">' + etiqueta + '</span>' + l.join('') + '</div>';
+  if (VER[x.id] === 'hist' && HIST[x.id]) h += '<div class="hist">' + HIST[x.id].filter(function (v) { return v.id !== x.id; }).map(function (v) {
+    var est = v.estado === 'Hecho' ? 'Acordado el ' + v.acordado : v.estado === 'Propuesto' ? 'En propuesta' : v.estado === 'Retirado' ? 'Propuesta retirada' : v.estado === 'Reemplazado' ? 'Propuesta anterior' : '';
+    return '<div><span class="small muted">Versión ' + v.v + ' · ' + esc(v.fecha) + (v.estado ? ' · Escribió ' + esc(v.nombre) + ' · ' + esc(est) : '') + '</span><div class="esct">' + esc(v.texto) + '</div>' + enlacesHtml(v.enlaces) + '</div>';
+  }).join('') + '</div>';
+  return h;
+}
+function escForm() {
+  var ap = ESC.tipo === 'aporte', id = ap ? 'aporte' : 'acuerdo';
+  return '<form id="escForm" class="escf"><label>' + (ap ? 'Tu aporte' : 'El acuerdo') + ' <span class="small muted" style="font-weight:400">' +
+    (ap ? 'Qué te importa de este tema y qué te gustaría que pase.' : 'Lo que las tres personas comparten después de leer los tres aportes.') + ' Se recomienda la mayor brevedad y concreción posible.</span>' +
+    '<textarea id="escTxt" rows="6" required>' + esc(ESC.texto) + '</textarea></label>' +
+    '<div class="enlf"><span class="small" style="font-weight:700">Material complementario <span class="muted" style="font-weight:400">Opcional: enlaces a documentos, videos, etc. Para que se puedan abrir tienen que estar compartidos.</span></span>' +
+    ESC.enlaces.map(function (e, i) { return '<div class="enlr"><input data-enlt="' + i + '" placeholder="Título" aria-label="Título del enlace ' + (i + 1) + '" maxlength="120" value="' + esc(e.titulo) + '"><input data-enlu="' + i + '" placeholder="https://" aria-label="Dirección del enlace ' + (i + 1) + '" inputmode="url" autocapitalize="off" value="' + esc(e.url) + '"><button type="button" class="ghost" data-enlx="' + i + '" aria-label="Quitar el enlace ' + (i + 1) + '">×</button></div>'; }).join('') +
+    (ESC.enlaces.length < 20 ? '<button type="button" class="xlink" id="enlMas">+ Sumar un enlace</button>' : '') + '</div>' +
+    '<p class="small muted">Lo puede leer cualquiera que vea la red.' + (ap ? '' : ' Queda hecho cuando lo aceptan las otras dos personas.') + '</p>' +
+    '<div class="btns"><button type="submit">Guardar ' + (ap ? 'mi aporte' : 'el acuerdo') + '</button><button type="button" class="ghost" id="escNo">Cancelar</button></div></form>';
+}
+function escAbrir(tipo, b, x, texto) {
+  var g = null; try { g = JSON.parse(lsGet(borrKey(tipo, b)) || 'null'); } catch (e) {}
+  ESC = { tipo: tipo, base: b, desde: x ? x.id : '', texto: g ? String(g.texto || '') : texto || '', enlaces: g && Array.isArray(g.enlaces) ? g.enlaces : (x ? x.enlaces : []).map(function (e) { return { titulo: e.titulo, url: e.url }; }) };
+  if (tipo === 'aporte') render(); else mcard();
+  var t = $('#escTxt'); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); }
+}
+function escBorrador() { if (ESC) lsSet(borrKey(ESC.tipo, ESC.base), JSON.stringify({ texto: ESC.texto, enlaces: ESC.enlaces })); }
+function escCerrar() { if (ESC) lsSet(borrKey(ESC.tipo, ESC.base), ''); ESC = null; }
+function borrarBorradores() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('wm_borr_') === 0) localStorage.removeItem(k); }); } catch (e) {} ESC = null; }
+function escDibujar() { if (ESC && ESC.tipo === 'aporte') render(); else mcard(); }
+// Trae el texto completo y las versiones de un escrito (una sola vez).
+function traerHist(id) { return HIST[id] ? Promise.resolve(HIST[id]) : call('verEscrito', ARBOL, id).then(function (l) { HIST[id] = l; return l; }); }
+// En qué está el acuerdo de una tríada completa.
+function estadoAcuerdo(b) {
+  var a = acDe(b), falta = pidsDe(b).filter(function (p) { var x = E_().aportes[p]; return !x || x.quitado; });
+  if (a.prop && a.prop.espero) return { t: a.prop.nombre + (a.hecho ? ' propuso un cambio' : ' escribió el acuerdo') + ' y espera tu respuesta.', llama: true };
+  if (a.prop) return { t: a.prop.faltan.length ? 'Falta que lo acepte' + (a.prop.faltan.length > 1 ? 'n ' : ' ') + juntar(a.prop.faltan) + '.' : 'En propuesta.' };
+  if (a.hecho) return { t: 'Hecho el ' + a.hecho.fecha + '.', hecho: true };
+  if (b !== '' && !acDe(mparent(b)).hecho) return { t: 'Espera al acuerdo de ' + triMin(mparent(b)) + '.' };
+  if (falta.length) return { t: 'Falta' + (falta.length > 1 ? 'n los aportes de ' : ' el aporte de ') + juntar(falta.map(function (p) { return M.people[p]; })) + '.' };
+  return { t: 'Están los tres aportes: ya se puede escribir.', listo: true, llama: true };
+}
+function misTriadas() { return Object.keys(M.open).filter(function (b) { var p = pidsDe(b); return p.length === 3 && p.indexOf(M.me) >= 0; }).sort(function (a, b) { return mlen(a) - mlen(b); }); }
+// Arriba del dibujo: tu aporte y los acuerdos de tus tríadas.
+function escrituraCard() {
+  if (!M.me || !S.arbol || !S.arbol.acordado) return '';
+  var x = E_().aportes[M.me], tiene = x && !x.quitado, luego = lsGet('wm_luego_' + S.arbol.id), ed = ESC && ESC.tipo === 'aporte', h = '<div class="card escri">';
+  if (ed || (!tiene && !luego)) {
+    var prev = mlen(M.me) > 1 ? mparent(mparent(M.me)) : null, bases = prev === null ? [] : prev === '' ? [''] : [prev, ''];
+    h += '<h2>' + (tiene ? 'Modificar tu aporte' : 'Tu aporte') + '</h2>';
+    if (!ed) h += '<p class="small">Qué te importa de este tema y qué te gustaría que pase. Lo puede leer cualquiera que vea la red.</p>';
+    if (bases.length) h += '<p class="small muted">El punto de partida es lo que ya se acordó:</p>' + bases.map(function (b) {
+      var a = acDe(b).hecho;
+      return '<div class="partida"><b class="small">' + esc(triName(b)) + '</b>' + (a ? escritoHtml(a, 0, 'Acordado el ' + esc(a.fecha)) : '<span class="small muted">Todavía no tiene acuerdo. El aporte se puede escribir a partir del tema: ' + esc(S.arbol.tema) + '.</span>') + '</div>';
+    }).join('');
+    h += ed ? escForm() : '<div class="btns"><button type="button" id="apEscribir">Escribir mi aporte</button><button type="button" class="ghost" id="apLuego">Más tarde</button></div>';
+  } else {
+    h += '<h2>Aportes y acuerdos</h2><div class="escl"><span><b>Tu aporte</b><span class="small muted">' + (tiene ? (x.versiones > 1 ? 'Modificado el ' : 'Escrito el ') + esc(x.fecha) + '.' : 'Todavía no lo escribiste.') + '</span></span>' +
+      '<span class="acts">' + (tiene ? '<button type="button" class="xlink" data-gomap="' + M.me + '">Ver</button><button type="button" class="xlink" data-apmod="1">Modificar</button>' : '<button type="button" class="xlink" id="apEscribir">Escribir</button>') + '</span></div>';
+  }
+  misTriadas().forEach(function (b) {
+    var e = estadoAcuerdo(b);
+    h += '<div class="escl' + (e.llama ? ' llama' : '') + '"><span><b>Acuerdo · ' + esc(triName(b)) + '</b><span class="small muted">' + esc(e.t) + '</span></span><span class="acts"><button type="button" class="xlink" data-goac="' + b + '">Ver</button></span></div>';
+  });
+  return h + '</div>';
+}
+// En la ficha de una persona (o de una posición donde alguien dejó su aporte antes de irse).
+function aporteHtml(pid) {
+  var x = E_().aportes[pid], h = '';
+  if (M.people[pid] && S.arbol && S.arbol.acordado) {
+    h += '<div class="aporte"><b class="small">Aporte</b>';
+    if (!x || x.quitado) h += '<span class="small muted">Todavía no lo escribió.</span>'.replace('lo escribió', pid === M.me ? 'lo escribiste' : 'lo escribió');
+    else {
+      h += escritoHtml(x, x.versiones, (x.versiones > 1 ? 'Modificado el ' : 'Escrito el ') + esc(x.fecha)) + (x.cambio ? '<span class="small cambio">Modificado después del acuerdo</span>' : '');
+      if (pid === M.me) h += '<div class="acts"><button type="button" class="xlink" data-apmod="1">Modificar</button></div>';
+      else h += quitarApHtml(x);
+    }
+    h += '</div>';
+  }
+  return h + idosHtml(function (o) { return o.pos === pid; });
+}
+function quitarApHtml(x) {
+  if (!ADMIN()) return '';
+  return '<div class="acts">' + (QAP === x.id ? '<span class="small">¿Quitar este aporte y su historial? <button type="button" class="link" data-qapok="' + esc(x.id) + '">Sí, quitar</button> · <button type="button" class="link" style="color:var(--ink)" data-qapno="1">No</button></span>' : '<button type="button" class="link" data-qap="' + esc(x.id) + '">Quitar el aporte</button>') + '</div>';
+}
+function idosHtml(f) {
+  return E_().idos.filter(f).map(function (o) {
+    return '<div class="aporte"><b class="small">Aporte de ' + esc(o.nombre) + ' <span class="muted" style="font-weight:400">· Ya no está en el árbol</span></b>' + escritoHtml(o, o.versiones, (o.versiones > 1 ? 'Modificado el ' : 'Escrito el ') + esc(o.fecha)) + quitarApHtml(o) + '</div>';
+  }).join('');
+}
+// En la ficha de una unión: los tres aportes y, debajo, el acuerdo.
+function acuerdoHtml(b) {
+  if (!S.arbol || !S.arbol.acordado || !M.open[b]) return '';
+  var pids = pidsDe(b), a = acDe(b), mio = pids.indexOf(M.me) >= 0, h = '';
+  pids.forEach(function (p) {
+    var x = E_().aportes[p];
+    h += '<div class="aporte"><b class="small">Aporte de ' + esc(M.people[p]) + (p === M.me ? ' (vos)' : '') + '</b>' + (x && !x.quitado ? escritoHtml(x, x.versiones, (x.versiones > 1 ? 'Modificado el ' : 'Escrito el ') + esc(x.fecha)) + (x.cambio ? '<span class="small cambio">Modificado después del acuerdo</span>' : '') : '<span class="small muted">Todavía no está.</span>') + '</div>';
+  });
+  var sl = slotsOf(b).map(pidOfSlot); h += idosHtml(function (o) { return sl.indexOf(o.pos) >= 0; });
+  h += '<div class="acuerdo' + (a.hecho ? ' hecho' : '') + '"><b class="name">Acuerdo</b>';
+  if (a.hecho) {
+    var camb = a.hecho.firmas.filter(function (f) { return f.cambio; }).map(function (f) { return f.nombre; });
+    h += escritoHtml(a.hecho, a.versiones, 'Acordado el ' + esc(a.hecho.fecha)) + '<span class="small">' + a.hecho.firmas.map(function (f) { return esc(f.nombre) + (f.ido ? ' (ya no está en el árbol)' : ''); }).join(' · ') + '</span>';
+    if (camb.length) h += '<span class="small cambio">' + esc(juntar(camb)) + (camb.length > 1 ? ' modificaron sus aportes' : ' modificó su aporte') + ' después de este acuerdo</span>';
+  }
+  if (a.prop) h += '<div class="prop"><b class="small">' + (a.hecho ? 'Cambio propuesto por ' : 'Lo escribió ') + esc(a.prop.nombre) + '</b>' + escritoHtml(a.prop, a.hecho ? 0 : a.versiones, esc(a.prop.fecha)) + '<span class="small muted">' + 'Aceptado por ' + (2 - Math.min(2, a.prop.faltan.length)) + ' de 2.' + (a.prop.faltan.length ? ' Falta ' + esc(juntar(a.prop.faltan)) + '.' : '') + '</span></div>';
+  var editando = ESC && ESC.tipo === 'acuerdo' && ESC.base === b, e = pids.length === 3 ? estadoAcuerdo(b) : { t: 'Se puede escribir cuando la tríada esté completa.' };
+  if (editando) h += escForm();
+  else {
+    if (!a.hecho && !a.prop) h += '<span class="small muted">' + esc(e.t) + '</span>';
+    if (mio && pids.length === 3) {
+      if (a.prop) h += '<div class="btns">' + (a.prop.espero ? '<button type="button" data-acok="' + esc(a.prop.id) + '">Aceptar</button>' : '') + '<button type="button" class="ghost" data-acmod="' + b + '">' + (a.prop.mia ? 'Modificar' : 'Proponer un cambio') + '</button>' + (a.prop.mia ? '<button type="button" class="ghost" data-acret="' + esc(a.prop.id) + '">Retirar la propuesta</button>' : '') + '</div>';
+      else if (a.hecho && !a.hecho.fijo) h += '<div class="btns"><button type="button" class="ghost" data-acmod="' + b + '">Proponer un cambio</button></div>';
+      else if (a.hecho) h += '<span class="small muted">Otras personas ya se sumaron a partir de este acuerdo: por ahora no se puede modificar.</span>';
+      else if (e.listo) h += '<div class="btns"><button type="button" data-acmod="' + b + '">Escribir el acuerdo</button></div>';
+    }
+  }
+  return h + '</div>';
+}
+function goUnion(b) {
+  if (TAB !== 'mapa') { TAB = 'mapa'; lsSet('wm_tab', TAB); render(); }
+  MSEL = { type: 't', b: b }; if (b === '') { mfit(); mdraw(); } else mfocus(b); mcard();
+  var c = $('#mcard .acuerdo') || $('#mcard'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function escBind() {
+  function each(sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); }
+  function falla(err) { busy(false); toast(errMsg(err), true); }
+  function ver(attr, modo) { each('[' + attr + ']', function (b) { b.onclick = function () {
+    var id = b.getAttribute(attr), enF = !!b.closest('#mcard');
+    var pinta = function () { if (enF) mcard(); else render(); };
+    if (VER[id] === modo) { delete VER[id]; pinta(); return; }
+    traerHist(id).then(function () { VER[id] = modo; pinta(); }).catch(falla);
+  }; }); }
+  ver('data-vertodo', 'todo'); ver('data-hist', 'hist');
+  each('[data-goac]', function (b) { b.onclick = function () { goUnion(b.getAttribute('data-goac')); }; });
+  var ae = $('#apEscribir'); if (ae) ae.onclick = function () { escAbrir('aporte', '', null, ''); };
+  var al = $('#apLuego'); if (al) al.onclick = function () { lsSet('wm_luego_' + S.arbol.id, '1'); render(); };
+  function conTexto(x, f) { if (!x) return f(''); if (!x.mas) return f(x.t); traerHist(x.id).then(function (l) { f(l.filter(function (v) { return v.id === x.id; })[0].texto); }).catch(falla); }
+  each('[data-apmod]', function (b) { b.onclick = function () { var x = E_().aportes[M.me]; conTexto(x, function (t) { escAbrir('aporte', '', x, t); }); }; });
+  each('[data-acmod]', function (b) { b.onclick = function () { var k = b.getAttribute('data-acmod'), a = acDe(k), x = a.prop || a.hecho; conTexto(x, function (t) { escAbrir('acuerdo', k, x, t); }); }; });
+  var f = $('#escForm');
+  if (f && ESC) {
+    $('#escTxt').oninput = function () { ESC.texto = this.value; escBorrador(); };
+    each('[data-enlt]', function (i) { i.oninput = function () { ESC.enlaces[+i.getAttribute('data-enlt')].titulo = i.value; escBorrador(); }; });
+    each('[data-enlu]', function (i) { i.oninput = function () { ESC.enlaces[+i.getAttribute('data-enlu')].url = i.value; escBorrador(); }; });
+    each('[data-enlx]', function (b) { b.onclick = function () { ESC.enlaces.splice(+b.getAttribute('data-enlx'), 1); escBorrador(); escDibujar(); }; });
+    var em = $('#enlMas'); if (em) em.onclick = function () { ESC.enlaces.push({ titulo: '', url: '' }); escDibujar(); var l = document.querySelectorAll('[data-enlt]'); if (l.length) l[l.length - 1].focus(); };
+    $('#escNo').onclick = function () { var ap = ESC.tipo === 'aporte'; escCerrar(); if (ap) render(); else mcard(); };
+    f.onsubmit = function (ev) {
+      ev.preventDefault(); if (BUSY || !ESC) return; busy(true);
+      var ap = ESC.tipo === 'aporte', p = ap ? call('guardarAporte', TOKEN, ARBOL, ESC.texto, ESC.enlaces) : call('guardarAcuerdo', TOKEN, ARBOL, ESC.base, ESC.texto, ESC.enlaces, ESC.desde);
+      p.then(function (r) {
+        busy(false); escCerrar(); LAST_STATE = '';
+        toast(r.igual ? 'El texto quedó igual.' : ap ? (r.avisadas ? 'Aporte guardado. Quienes acordaron con vos reciben un correo.' : 'Aporte guardado.') : 'Guardado. Las otras dos personas reciben un correo para responder.');
+        return load();
+      }).catch(function (err) {
+        falla(err);
+        // Otra persona guardó una versión mientras tanto: se muestra, con lo escrito a salvo en el formulario.
+        if (!ap && /^Mientras tanto/.test(errMsg(err))) { LAST_STATE = ''; load().then(function () { if (!ESC) return; var a = acDe(ESC.base), x = a.prop || a.hecho; ESC.desde = x ? x.id : ''; }); }
+      });
+    };
+  }
+  each('[data-acok]', function (b) { b.onclick = function () {
+    if (BUSY) return; busy(true);
+    call('aceptarAcuerdo', TOKEN, ARBOL, b.getAttribute('data-acok')).then(function (r) { busy(false); LAST_STATE = ''; toast(r.hecho ? 'El acuerdo está hecho.' : 'Aceptado. Falta una persona.'); return load(); }).catch(function (e) { falla(e); LAST_STATE = ''; load(); });
+  }; });
+  each('[data-acret]', function (b) { b.onclick = function () {
+    if (BUSY) return; busy(true);
+    call('retirarAcuerdo', TOKEN, ARBOL, b.getAttribute('data-acret')).then(function () { busy(false); LAST_STATE = ''; toast('Propuesta retirada.'); return load(); }).catch(falla);
+  }; });
+  each('[data-qap]', function (b) { b.onclick = function () { QAP = b.getAttribute('data-qap'); mcard(); }; });
+  each('[data-qapno]', function (b) { b.onclick = function () { QAP = null; mcard(); }; });
+  each('[data-qapok]', function (b) { b.onclick = function () {
+    if (BUSY) return; busy(true);
+    call('quitarAporte', TOKEN, ARBOL, b.getAttribute('data-qapok')).then(function () { busy(false); QAP = null; HIST = {}; LAST_STATE = ''; toast('Aporte quitado.'); return load(); }).catch(falla);
+  }; });
+}
 // ---------- varios árboles ----------
 // La ficha del árbol que se está mirando: nombre (si no está arriba, en "Tus árboles").
 function arbolInfo() {
@@ -1174,7 +1398,7 @@ function marcarAbriendo(b) {
   var i = b.querySelector('.row .small'); if (i) i.textContent = 'Abriendo el árbol…';
 }
 function switchTree(id) {
-  ARBOL = id; lsSet('wm_arbol', id); MSEL = null; QCONF = null; PLANTAR = false; SUMAR = false; PROP = false; RENAME = null; MV.z = 0; FOLD = {}; LAST_STATE = '';
+  ARBOL = id; lsSet('wm_arbol', id); MSEL = null; QCONF = null; ESC = null; QAP = null; PLANTAR = false; SUMAR = false; PROP = false; RENAME = null; MV.z = 0; FOLD = {}; LAST_STATE = '';
   return load();
 }
 // La ficha del árbol, debajo del título y el lugar: el alcance, las cifras y la posición, un tema por renglón.
@@ -1198,7 +1422,7 @@ function ciudadCard() {
 function irmeHtml() {
   if (!S.me || S.me.estado !== 'Aceptada') return '';
   if (!IRME) return '<div class="btns"><button type="button" class="link" style="color:var(--muted)" id="irmeSi">Irme de este árbol</button></div>';
-  return '<div class="card"><p class="small">¿Irte de este árbol? Tu posición vuelve a Por convocar.</p><div class="btns"><button type="button" id="irmeOk">Sí, irme</button><button type="button" class="ghost" id="irmeNo">No</button></div></div>';
+  return '<div class="card"><p class="small">¿Irte de este árbol? Tu posición vuelve a Por convocar.' + (E_().aportes[M.me] && !E_().aportes[M.me].quitado ? ' Tu aporte queda a la vista, con tu nombre. Si preferís que se borre, se puede pedir a whatmatters.pro@gmail.com.' : '') + '</p><div class="btns"><button type="button" id="irmeOk">Sí, irme</button><button type="button" class="ghost" id="irmeNo">No</button></div></div>';
 }
 var IRME = false;
 function render() {
@@ -1235,6 +1459,7 @@ function render() {
     h += '<div class="card"><h2>Cambiar ' + who + '</h2><form id="renameForm" class="inv" style="grid-template-columns:1fr auto auto"><input id="renameIn" value="' + esc(M.people[RENAME] || '') + '" aria-label="Nombre" required maxlength="60"><button type="submit">Guardar</button><button type="button" class="ghost" id="renameCancel">Cancelar</button></form></div>';
   }
   h += temaCard();
+  h += escrituraCard();
   h += pedidosCard();
   h += '<div class="tabs" role="tablist" aria-label="Cómo ver la red"><button type="button" role="tab" data-tab="mapa" aria-selected="' + (TAB === 'mapa') + '">Árbol</button><button type="button" role="tab" data-tab="lista" aria-selected="' + (TAB === 'lista') + '">Lista</button></div>';
   h += searchHtml();
@@ -1255,12 +1480,13 @@ function render() {
   bind();
 }
 function bind() {
+  escBind();
   var tb = $('#modo'); if (tb) tb.onclick = function () { MODO = modoOscuro() ? 'claro' : 'oscuro'; lsSet('wm_modo', MODO); aplicarModo(); var x = document.createElement('div'); x.innerHTML = modoBtn(); tb.replaceWith(x.firstChild); bind(); };
   var hl = $('#heroLogo'); if (hl) hl.onclick = function () { heroPlay(); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-ir]'), function (b) { b.onclick = function () { irA(b.getAttribute('data-ir')); }; });
   var ii = $('#irInicio'); if (ii) ii.onclick = function () { irA('inicio'); };
-  var lo = $('#logout'); if (lo) lo.onclick = function () { var t = TOKEN; TOKEN = ''; lsSet('wm_red_token', ''); LOGIN = null; VISTA = 'inicio'; call('cerrarSesion', t).catch(function () {}); load(); };
-  var su = $('#switchUser'); if (su) su.onclick = function () { var t = TOKEN; TOKEN = ''; lsSet('wm_red_token', ''); LOGIN = null; call('cerrarSesion', t).catch(function () {}); load(); };
+  var lo = $('#logout'); if (lo) lo.onclick = function () { var t = TOKEN; TOKEN = ''; lsSet('wm_red_token', ''); LOGIN = null; borrarBorradores(); VISTA = 'inicio'; call('cerrarSesion', t).catch(function () {}); load(); };
+  var su = $('#switchUser'); if (su) su.onclick = function () { var t = TOKEN; TOKEN = ''; lsSet('wm_red_token', ''); LOGIN = null; borrarBorradores(); call('cerrarSesion', t).catch(function () {}); load(); };
   var om = $('#otherMail'); if (om) om.onclick = function () { LOGIN = null; render(); };
   var af = $('#acceptForm');
   if (af) af.onsubmit = function (e) {
@@ -1467,7 +1693,7 @@ function start() {
   return load();
 }
 start();
-setInterval(function () { if (!BUSY && !MDRAG && !document.hidden && !(document.activeElement && document.activeElement.tagName === 'INPUT')) load(); }, 20000);
+setInterval(function () { if (!BUSY && !MDRAG && !ESC && !document.hidden && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) load(); }, 20000);
 </script>
 </body>
 </html>
