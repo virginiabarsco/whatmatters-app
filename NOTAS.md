@@ -18,6 +18,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 23 d
 **Paso 3, dominio conectado (24 dic 2026):** https://whatmatters.pro (principal) y https://whatmatters.pro/prueba funcionan con https ("Enforce HTTPS" activado). La implementación principal pasó a la versión **69** (la misma de la prueba; antes 56).
 - DNS en DonDominio, solo dos registros cambiados: `whatmatters.pro` ANAME (antes `hostingsrv114.dondominio.com`) y `www` CNAME (antes `hostingsrv114.dondominio.com.`), los dos ahora a `virginiabarsco.github.io`. Para volver atrás, restaurar esos valores y quitar `docs/CNAME`. El correo y el resto no se tocaron.
 - **Versión 70 en la prueba y en la principal (24 dic 2026):** los correos enviados desde whatmatters.pro llevan a whatmatters.pro, y los de la prueba a /prueba. Paso 3 terminado.
+- **Postergado por Virginia (24 dic 2026): que los correos no salgan de su Gmail personal ni dependan de ella.** Propuesto, sin decidir: enviar con Resend desde una dirección @whatmatters.pro, con la cuenta de Google del proyecto como dueña y receptora de respuestas; más adelante pasar a esa cuenta la planilla, la app, GitHub y DonDominio. No avanzar hasta que ella lo retome.
 - Después: mejoras de detalle que Virginia va anotando; luego paso 4.
 
 **Qué se decidió**
