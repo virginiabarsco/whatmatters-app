@@ -25,6 +25,12 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('Ana espera también a Carla', /Carla Ruiz/.test(await J('esp', 'w')), await J('esp', 'w'));
   ok('sin correos de otras personas en el estado', await ev(() => !/[wm]@x\.com/.test(JSON.stringify(st('v').acciones) + JSON.stringify(st('v').novedades))));
   ok('quien no entró no recibe nada de esto', await ev(() => { const s = getState('', '', 't1'); return s.acciones === null && s.novedades === null && s.correos === null; }));
+  // solicitudes: le toca a quien coordina y su tríada lo ve
+  await ev(() => { __clearWait(); pedirSumarme('', 't1', 'Nora', 'nora@x.com', 'Clima', ''); confirmarPedido(readPedidos_().filter(q => q.correo === 'nora@x.com')[0].clave); });
+  ok('solicitud: le toca a quien coordina y no se repite en lo que espera', /Responder a la solicitud de Nora/.test(await J('mias', 'v')) && !/Nora/.test(await J('esp', 'v')), await J('mias', 'v'));
+  ok('solicitud: su tríada ve de quién depende', /Virginia Barsco: Responder a la solicitud de Nora/.test(await J('esp', 'w')) && !/Nora/.test(await J('mias', 'w')), await J('esp', 'w'));
+  ok('solicitud: quien no está en esa tríada no la ve', !/Nora/.test(await J('esp', 'i')), await J('esp', 'i'));
+  await ev(() => setPedido_(readPedidos_().filter(q => q.correo === 'nora@x.com')[0], { estado: 'Convocada' }));
   await ev(() => ['v', 'w', 'm'].forEach(k => guardarAporte(T[k], 't1', 'Aporte ' + k, [])));
   ok('las tres pueden escribir el acuerdo', /Escribir el primer acuerdo/.test(await J('mias', 'v')) && /Escribir el primer acuerdo/.test(await J('mias', 'm')) && !/acuerdo/.test(await J('mias', 'i')));
   ok('novedades: las de la tríada y no la propia', /Ana Torres escribió su aporte/.test(await J('nov', 'v')) && !/Virginia Barsco escribió/.test(await J('nov', 'v')), await J('nov', 'v'));

@@ -1464,7 +1464,7 @@ function accionesDe_(c, p) {
     }
     companierasDe_(c.map, p.pos).forEach(function (o) { var lo = liberarDe_(c.esc, o.correo); if (lo && lo.estado === 'Propuesta' && lo.aceptaron.indexOf(p.correo) < 0) add('Responder sobre la posición de ' + o.nombre, 'p:' + o.pos); });
   }
-  c.pedidos.forEach(function (q) { if (q.estado === 'Asignada' ? q.asignado === p.pos : coordina_(c.people, p)) add('Responder a la solicitud de ' + q.nombre, 'pedidos'); });
+  c.pedidos.forEach(function (q) { if (q.estado === 'Asignada' ? q.asignado === p.pos : coordina_(c.people, p)) add('Responder a la solicitud de ' + q.nombre, 'pedidos', 'solicitud:' + q.nombre); });
   // Convocar, solo lo que hace falta para el alcance que se está pensando.
   var lib = c.libres.filter(function (f) { return f.dueno === p.pos && depth_(f.pos) <= R; });
   if (lib.length) add(lib.length === 1 ? 'Convocar a una persona para la posición ' + lib[0].pos : 'Convocar a ' + lib.length + ' personas para tu tríada', 'p:' + lib[0].pos);
@@ -1476,13 +1476,16 @@ function accionesState_(correo, all, trees) {
   rowsOf_(all, correo).forEach(function (yo) {
     var c = contextoArbol_(all, trees, yo.arbol, pedidos); if (!c.tree) return;
     if (yo.estado !== 'Aceptada') { out.mias.push({ arbol: yo.arbol, titulo: c.titulo, t: 'Responder la convocatoria', ir: '' }); return; }
-    accionesDe_(c, yo).forEach(function (a) { out.mias.push({ arbol: yo.arbol, titulo: c.titulo, t: a.t, ir: a.ir }); });
+    var propias = accionesDe_(c, yo); propias.forEach(function (a) { out.mias.push({ arbol: yo.arbol, titulo: c.titulo, t: a.t, ir: a.ir }); });
     var g = {}, orden = [], v = posVinculadas_(c.people, yo.pos), sumar = function (k, quien, ir) { if (!g[k]) { g[k] = { arbol: yo.arbol, titulo: c.titulo, quienes: [], k: k, ir: ir }; orden.push(k); } g[k].quienes.push(quien); };
     c.people.forEach(function (p) {
-      if (p.estado === 'Aceptada') { if (v[p.pos]) accionesDe_(c, p).forEach(function (a) { if (a.e) sumar(a.e, p.nombre, 'p:' + p.pos); }); }
+      if (p.estado === 'Aceptada') { if (v[p.pos]) accionesDe_(c, p).forEach(function (a) {
+        var sol = a.e.indexOf('solicitud:') === 0;
+        if (a.e && !(sol && propias.some(function (m) { return m.e === a.e; }))) sumar(a.e, p.nombre, sol ? 'pedidos' : 'p:' + p.pos); // la solicitud que también le toca a ella ya está en lo suyo
+      }); }
       else if (p.invito === yo.pos) sumar('convocatoria', p.correo, 'p:' + p.pos);
     });
-    orden.forEach(function (k) { var e = g[k]; e.quienes = e.quienes.filter(function (q, i, l) { return l.indexOf(q) === i; }); out.espera.push({ arbol: e.arbol, titulo: e.titulo, quienes: e.quienes, t: ESPERA_[k][e.quienes.length > 1 ? 1 : 0], ir: k === 'acuerdo' ? 'acuerdo' : e.ir }); });
+    orden.forEach(function (k) { var e = g[k]; e.quienes = e.quienes.filter(function (q, i, l) { return l.indexOf(q) === i; }); out.espera.push({ arbol: e.arbol, titulo: e.titulo, quienes: e.quienes, t: k.indexOf('solicitud:') === 0 ? 'Responder a la solicitud de ' + k.slice(10) : ESPERA_[k][e.quienes.length > 1 ? 1 : 0], ir: k === 'acuerdo' ? 'acuerdo' : e.ir }); });
   });
   return out;
 }

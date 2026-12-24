@@ -91,6 +91,7 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 
 **Acciones, Novedades y correos (decidido con Virginia el 24 dic 2026; programado y en la prueba desde la versión 74; prueba automática: `test/regresion-acciones.js`):**
 - Tres pestañas al mismo nivel: **Tus árboles · Acciones · Novedades**. Nada de «Pendientes». Acciones: «Lo que te toca» y «Se espera a» (las personas de las propias tríadas). Novedades: lo de las propias tríadas y lo del acuerdo de cada árbol propio; 30 días en la app, 90 en la planilla.
+- «Se espera a» incluye las solicitudes que tiene que responder otra persona de la propia tríada (decidido el 24 dic; en `app/`, sin publicar: va junto con los próximos detalles).
 - Correos: enseguida los que esperan algo de la persona; un resumen por día con las novedades, si las hay y no las vio en la app. Cada persona elige las dos cosas en Mi perfil. Llegan siempre: entrar, convocatorias y avisos sobre el lugar en un árbol.
 - Técnico: pestaña `Novedades` en la planilla (se crea sola; antes de existir se arma con entradas y aportes). Preferencias en las propiedades `pref_<correo>`. El resumen sale con la tarea diaria, **que usa el código guardado en el editor: al guardar empieza para todas las personas**, con enlaces a `WEB_ESCRITURA`.
 
