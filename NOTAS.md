@@ -75,7 +75,7 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - **Dos tercios:** a revisar, Virginia no está segura de que cierre con esta dinámica. Venía del documento de reglas, para decisiones estructurales como unir árboles. No usarlo en los acuerdos.
 - **El acuerdo espera (decidido)** a que cada tríada resuelva sus respuestas pendientes: cuando está hecho, es de todas las personas.
 - **Persona que no se logra ubicar (decidido):** las otras dos de su tríada, de común acuerdo, liberan la posición; antes le llega un correo y tiene 7 días para decir que sigue.
-- Las opciones de seguir, irse o hacer un fork ante una objeción aparecen cuando la persona marca «Ya lo conversamos» (propuesto, sin comentarios de Virginia).
+- **Punto 7, reformulado por Virginia:** cada árbol tiene un espacio de objeciones de dos tipos: las de quien sigue a pesar de su objeción y las de quien no sigue, que se va sin más o se va y hace un fork. Nombres por definir (propuestos: «Reservas» y «Otros caminos»). Reemplaza lo de «Ya lo conversamos».
 - **La idea, en palabras de Virginia (encabeza la regla; sirve también para «Cómo funciona»):** «El objetivo de WhatMatters es llegar a los mayores y mejores acuerdos posibles, con los aportes de personas que se organizan en grupos de tres, interconectados exponencialmente.»
 - Regla completa enviada para su lectura el 24 dic. Por cerrar: si una tríada incompleta puede enviar su propuesta y cuándo se escribe una versión nueva. No programar antes de su visto bueno.
 
