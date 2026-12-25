@@ -126,6 +126,18 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Cuando faltan más de seis personas (sin contar a quien mira), los cinco nombres que aparecen son primero los de sus tríadas y después los demás; el resto, «y N más».
 - «Tu tríada» / «Tus tríadas»: ya cambia sola según haya una o más; queda así.
 
+**Retoques de Aportes y Acuerdos (decidido por Virginia el 25 dic, después de ver la versión 78; SIN PROGRAMAR, cuando ella lo pida):**
+- Leyenda: sale «Ya acordaron». El color en el árbol queda.
+- Tocar el centro del árbol lleva directo a la sección, sin vista aparte ni «Volver» (con eso desaparece «9 personas» debajo de «El acuerdo del árbol»). Al tocar una persona u otra tríada, el enlace dice solo «← Volver».
+- Centro del árbol: solo «A1 de 2», sin la cantidad de personas.
+- «Acuerdo del alcance 1 logrado el 25/12/2026» (en lugar de «, hecho el»); «logrado» también en novedades y avisos.
+- Recuadro del acuerdo en dos partes separadas por una línea: el texto y, solo si hay, «Enlaces a material complementario» (enlaces con título, sin texto adicional).
+- «El acuerdo» y «La próxima versión»: del mismo tamaño entre sí, un poco más chicos que «Aportes y Acuerdos».
+- Aporte pendiente: «Escribir mi aporte» y «Me sumo al acuerdo» van dentro de «La próxima versión», debajo de «Se escribe con las propuestas del alcance…», y no se repiten en «Tu aporte».
+- Líneas finas de los recuadros: más gruesas y con más contraste, en modo claro y oscuro.
+- «Mi perfil», arriba: botón como los otros, no enlace.
+- Acciones: «Escribir tu aporte en el árbol» y «Su aporte en el árbol» (plural «Sus aportes en el árbol»); debajo sigue el nombre del árbol.
+
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
 - Cuenta como su parte: la tríada puede escribir su propuesta. Al tocar a la persona se lee «Se sumó al acuerdo del alcance N». Puede escribir un aporte más adelante y lo reemplaza.
