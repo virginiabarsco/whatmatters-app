@@ -104,7 +104,7 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 
 **Encabezado del árbol (diseño de Virginia, 25 dic; publicado en la prueba el 25 dic; falta su revisión):** renglón 1: tema · lugar y Modificar; renglón 2: Alcance; renglón 3: «Personas: 9 de 9 | Posiciones: 12 de 12 | Tu posición: 1». El total de posiciones es 3 + 9 + 27… hasta el alcance más alto con alguien. Al publicar: `python3 web/construir.py` y volver atrás `docs/index.html`.
 
-**Responder, aportar y modificar (decidido por Virginia el 25 dic, conversado con Opus; SIN PROGRAMAR; con Sonnet, cuando ella lo pida):**
+**Responder, aportar y modificar (decidido por Virginia el 25 dic, conversado con Opus; PROGRAMADO y PUBLICADO EN LA PRUEBA, versión 77, 25 dic; falta que Virginia lo revise; la principal sin tocar; con Sonnet, cuando ella lo pida):**
 - **Quien escribió no responde:** ve «Escribiste el acuerdo el …» y el botón «Modificar» (no «Modificar el texto»). Sin «Respondiste que estás de acuerdo», sin reserva ni otro camino, y no se cuenta entre quienes respondieron.
 - **Solo modifica quien escribió** (primer acuerdo y propuestas de las tríadas). Si ya había respuestas o aceptaciones, se piden de nuevo. Si quien escribió se fue del árbol, puede modificar cualquiera de las otras dos. La próxima versión, mientras se suman propuestas, la sigue actualizando cualquiera de la semilla.
 - **Quienes no escribieron, cuatro botones en dos renglones:** «De acuerdo» | «Aportar» / «Sigo, con una reserva» | «Tomo otro camino». Iguales en el primer acuerdo y en las versiones siguientes. En las propuestas de las tríadas: «Aceptar» y «Aportar» (sale «Proponer un cambio»).
