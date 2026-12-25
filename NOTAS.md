@@ -102,14 +102,15 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - **Centro del árbol (idea de Virginia):** al tocarlo se lee «El acuerdo del árbol», que es el de todas las personas, sin los nombres de la semilla ni los aportes. Al tocar el centro de otra tríada, primero su propuesta y después los aportes.
 - Atrás y adelante: bloque «atrás y adelante» al final de `Index.html` (`paso`, `irALugar`). Solo funciona en la web de afuera. Prueba: `test/regresion-historial.js`.
 
-**Encabezado del árbol (diseño de Virginia, 25 dic; en `app/`, SIN PUBLICAR: espera su «pasalo»):** renglón 1: tema · lugar y Modificar; renglón 2: Alcance; renglón 3: «Personas: 9 de 9 | Posiciones: 12 de 12 | Tu posición: 1». El total de posiciones es 3 + 9 + 27… hasta el alcance más alto con alguien. Al publicar: `python3 web/construir.py` y volver atrás `docs/index.html`.
+**Encabezado del árbol (diseño de Virginia, 25 dic; publicado en la prueba el 25 dic; falta su revisión):** renglón 1: tema · lugar y Modificar; renglón 2: Alcance; renglón 3: «Personas: 9 de 9 | Posiciones: 12 de 12 | Tu posición: 1». El total de posiciones es 3 + 9 + 27… hasta el alcance más alto con alguien. Al publicar: `python3 web/construir.py` y volver atrás `docs/index.html`.
 
-**«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; SIN PROGRAMAR; con Sonnet, cuando ella lo pida):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
+**«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
 - Cuenta como su parte: la tríada puede escribir su propuesta. Al tocar a la persona se lee «Se sumó al acuerdo del alcance N». Puede escribir un aporte más adelante y lo reemplaza.
 - Vale para el acuerdo que leyó: ante una versión nueva se le pide su respuesta como a todas.
 - Si las tres personas de una tríada se suman y ninguna aporta, la propuesta **se envía sola** como «De acuerdo, sin cambios», y no pide aceptaciones.
-- Técnico: toca `Code.gs` (hay que publicar en Apps Script, solo la implementación de prueba): `guardarPropuesta` y todo lo que usa `hayAporte_`; tipo nuevo en la pestaña `Escritos`; función nueva en `API_PUBLICA`; acciones, novedades y avisos de quien no responde (`liberar`); en `Index.html`, `tieneAporte`, `aporteHtml`, `panelHtml`, `estadoProp`, `escVista`. La integración en la base tiene que aceptar una propuesta «sin cambios». Sumar casos a `test/regresion-escritura.js`.
+- Cómo quedó: fila de tipo `Adhesión` en `Escritos`; `sumarseAlAcuerdo` y `revisarSinCambios_` en `Code.gs`; pruebas en `test/regresion-sumarme.js`. Como cada tríada del alcance 2 incluye a una persona de la semilla (que siempre aporta), el envío solo «sin cambios» puede darse recién desde el alcance 3.
+- Ojo: la principal (versión 70) todavía no conoce las adhesiones; en ella quien se sumó figura sin aporte.
 - Para cuando haya recompensas: si quien solo se suma cobra lo mismo que quien aporta.
 
 **Próxima tanda de cambios (25 dic 2026; decidido por Virginia, sin programar; se hace todo junto con otras correcciones, con Sonnet, cuando ella lo pida):**
