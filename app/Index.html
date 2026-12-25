@@ -223,7 +223,7 @@ html.claro .asel { border-top-color: var(--sap); }
 .asel h2 { font-size: 24px; }
 .atit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .atit h2 { overflow-wrap: anywhere; } .atit .apunto { color: var(--muted); font-weight: 700; } .atit .link { min-height: 32px; }
 .ficha span { white-space: nowrap; }
-@media (max-width: 480px) { .atit .apunto { display: none; } .ficha i { margin: 0 7px; } }
+@media (max-width: 480px) { .atit .apunto { display: none; } }
 .mis-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .tbar.ajeno { border-style: dashed; }
 
@@ -279,7 +279,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 #modo, #logout, .tool, .tabs, .lfilt { border: 2px solid var(--accent); }
 .ficha { display: grid; gap: 4px; margin-top: -6px; font-size: 16px; color: var(--muted); }
 .ficha b { color: var(--ink); font-weight: 700; }
-.ficha i { font-style: normal; margin: 0 10px; opacity: .5; }
+/* La barra va a la izquierda de cada dato y la del primero de cada renglón queda oculta: al bajar de renglón no sobra ninguna. */
+.ren { overflow: hidden; } .ren > div { display: flex; flex-wrap: wrap; gap: 4px 0; margin-left: -11px; } .ren span { padding: 0 10px; border-left: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); line-height: 1.25; }
 .alug { display: block; font-family: var(--display); font-size: 18px; font-weight: 500; color: var(--ink); }
 .tcard.abriendo { opacity: .75; cursor: progress; }
 .tcard.cur { border: 2px solid var(--accent); box-shadow: var(--glow); }
@@ -1594,7 +1595,7 @@ function subtituloHtml() {
   var a = S.arbol;
   if (!a) return '<div><h1>' + nPers(S.activos || 0) + '</h1></div>';
   function dato(k, v) { return '<span>' + k + ': <b>' + v + '</b></span>'; }
-  function ren(l) { return '<div>' + l.join('<i aria-hidden="true">|</i><wbr>') + '</div>'; }
+  function ren(l) { return '<div class="ren"><div>' + l.join('') + '</div></div>'; }
   var h = '<div class="ficha">';
   // Los alcances que todavía no se completaron, hasta el más alto con alguien Aceptado; si no falta ninguno, el más alto.
   var top = a.enProceso || 0, faltan = [];
