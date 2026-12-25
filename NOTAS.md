@@ -98,6 +98,16 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Correos: enseguida los que esperan algo de la persona; un resumen por día con las novedades, si las hay y no las vio en la app. Cada persona elige las dos cosas en Mi perfil. Llegan siempre: entrar, convocatorias y avisos sobre el lugar en un árbol.
 - Técnico: pestaña `Novedades` en la planilla (se crea sola; antes de existir se arma con entradas y aportes). Preferencias en las propiedades `pref_<correo>`. El resumen sale con la tarea diaria, **que usa el código guardado en el editor: al guardar empieza para todas las personas**, con enlaces a `WEB_ESCRITURA`.
 
+**Próxima tanda de cambios (25 dic 2026; decidido por Virginia, sin programar; se hace todo junto con otras correcciones, con Sonnet, cuando ella lo pida):**
+- **Código de los árboles:** «Árbol 1», «Árbol 2»… en lugar de t1, t2… (después, igual para «Bosque 1»). Cambiarlo en todas las pestañas de la planilla y en el código (`nextTreeId_`, los `'t1'` por defecto, la limpieza del parámetro `arbol`, las convocatorias guardadas en las propiedades). Los enlaces ya enviados con `arbol=t1` tienen que seguir funcionando.
+- **Pestaña Árboles:** borrar las cuatro columnas sin uso (Propuesta: tema, Propuesta: lugar, Propuso, De acuerdo). «Fecha del acuerdo» y «Por convocar por salida» se siguen usando. Ojo: si la app no encuentra una cabecera, usa el número de orden; ajustar `AHEAD`, `ACOLS` y los índices antes de borrar.
+- **Pestaña Personas:** la columna «Un lugar que te guste» pasa a «Un posible punto de encuentro» (agregar el nombre viejo a `COL_ALT`).
+- **Nombre del archivo de la planilla:** «WhatMatters» (hoy «Tablero del árbol de prueba»).
+- La prueba y la principal comparten la planilla: el código de los árboles y las columnas borradas van cuando las dos pasen a la misma versión. Antes, copia de seguridad.
+- **«Cómo se juega»** se escribe junto con «Cómo funciona», como un solo texto (corto en la app, largo en la planilla). Con Opus, conversado con Virginia. La versión de `ordenarPlanilla` también está atrasada: no ejecutarla.
+- **Logo de la pantalla de carga** (`pantallaCarga`): usa el simple agrandado; tiene que ser el de barras de tubo de la bienvenida. Falta que Virginia decida si va quieto (recomendado) o animado.
+- Para revisar: en las filas de Virginia, el punto del mapa guardado es el de Plaza Independencia y no el de la dirección que figura como lugar.
+
 **Forma de publicar acordada (24 dic):** los arreglos chicos se juntan y suben a la prueba cuando Virginia dice «pasalo», con una lista corta de cambios; lo que frena el recorrido va enseguida; los cambios de reglas o de pantallas se conversan antes y van solos.
 
 **Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
