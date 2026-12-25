@@ -171,6 +171,13 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Tres recuadros: «Tu aporte», «Propuestas de las tríadas» y «Reservas y otros caminos»; «La próxima versión» va separada con una línea dentro de Propuestas.
 - En Propuestas: «Tu tríada: …» y «Todo el árbol: N de M tríadas ya enviaron su propuesta».
 
+**Revisión de la versión 81 (decidido por Virginia el 25 dic; SIN PROGRAMAR):**
+- Convocar en la propia tríada: sale «Está en la tríada de…». En las de otras personas sigue.
+- Centro de una tríada de un alcance que todavía no tiene a nadie: «A2», no «A2 de 1».
+- Propuestas, «Tu tríada» incompleta: «falta convocar a dos personas» con el botón «Convocar» (a la primera posición libre) si le toca; «falta que Amanda convoque a una persona» o «falta que una persona acepte la convocatoria», sin botón.
+- Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil (contenido por acordar).
+- «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
+
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
 - Cuenta como su parte: la tríada puede escribir su propuesta. Al tocar a la persona se lee «Se sumó al acuerdo del alcance N». Puede escribir un aporte más adelante y lo reemplaza.
