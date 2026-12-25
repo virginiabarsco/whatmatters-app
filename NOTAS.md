@@ -119,6 +119,13 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 
 **Varias reservas (decidido por Virginia el 25 dic, después de ver la versión 77; SIN PROGRAMAR, cuando ella lo pida):** «Dejar una reserva» suma una nueva y no reemplaza las anteriores; cada una se modifica o borra por separado. El conteo es de personas, no de reservas, y dice «1 sigue con reservas» (en plural siempre). El aviso «Al borrar tu reserva, pasás a estar de acuerdo» sale solo al borrar la última. Si, mientras se juntan las respuestas, quien tiene reservas elige «De acuerdo», se borran todas (queda la constancia), con aviso antes: «Al pasar a estar de acuerdo, se borran tus reservas».
 
+**Textos del acuerdo (decidido por Virginia el 25 dic; SIN PROGRAMAR, va junto con «Varias reservas», cuando ella lo pida):**
+- Sacar «Respondieron 0 de 2.»; queda solo la frase de quiénes faltan.
+- «El primer acuerdo» pasa a «El acuerdo» en todos lados: título, botón («Escribir el acuerdo»), acciones, novedades, correos y mensajes de error.
+- «La propuesta se escribe cuando esté hecho el primer acuerdo» pasa a «La propuesta se escribe cuando estén todas las respuestas al acuerdo.»; en los alcances siguientes, «…al acuerdo del alcance 2.» Motivo: «hecho» se entendía como «escrito».
+- Cuando faltan más de seis personas (sin contar a quien mira), los cinco nombres que aparecen son primero los de sus tríadas y después los demás; el resto, «y N más».
+- «Tu tríada» / «Tus tríadas»: ya cambia sola según haya una o más; queda así.
+
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
 - Cuenta como su parte: la tríada puede escribir su propuesta. Al tocar a la persona se lee «Se sumó al acuerdo del alcance N». Puede escribir un aporte más adelante y lo reemplaza.
