@@ -115,7 +115,7 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - **Un aporte se puede modificar o borrar siempre;** solo queda constancia de que fue modificado o borrado, con la fecha. Nadie tiene que mantener algo en su historial si no quiere.
 - **La reserva** es para cuando ya se conversó y se decidió no incluir algo: la persona acepta para no frenar y deja constancia de su matiz.
 - **Textos de la reserva:** título «Tu reserva», pregunta «¿Qué convendría tener en cuenta más adelante?». La sección «Objeciones» pasa a llamarse **«Reservas y otros caminos»** (una reserva no frena).
-- **La reserva se puede modificar o borrar siempre,** como los aportes. Si se borra con el acuerdo ya hecho, se va el texto y se sigue contando que esa persona siguió con una reserva.
+- **La reserva se puede modificar o borrar siempre,** como los aportes. Al borrarla, la persona **puede elegir pasar a «De acuerdo»**, también con el acuerdo ya hecho, y el recuento cambia (por ejemplo, de «2 de acuerdo · 1 sigue con una reserva» a «3 de acuerdo»). Si solo la borra, se va el texto, queda constancia de que fue borrada y sigue contando como reserva.
 
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
