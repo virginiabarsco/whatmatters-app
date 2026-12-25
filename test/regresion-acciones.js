@@ -32,14 +32,14 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('solicitud: quien no está en esa tríada no la ve', !/Nora/.test(await J('esp', 'i')), await J('esp', 'i'));
   await ev(() => setPedido_(readPedidos_().filter(q => q.correo === 'nora@x.com')[0], { estado: 'Convocada' }));
   await ev(() => ['v', 'w', 'm'].forEach(k => guardarAporte(T[k], 't1', 'Aporte ' + k, [])));
-  ok('las tres pueden escribir el acuerdo', /Escribir el primer acuerdo/.test(await J('mias', 'v')) && /Escribir el primer acuerdo/.test(await J('mias', 'm')) && !/acuerdo/.test(await J('mias', 'i')));
+  ok('las tres pueden escribir el acuerdo', /Escribir el acuerdo/.test(await J('mias', 'v')) && /Escribir el acuerdo/.test(await J('mias', 'm')) && !/acuerdo/.test(await J('mias', 'i')));
   ok('novedades: las de la tríada y no la propia', /Ana Torres escribió su aporte/.test(await J('nov', 'v')) && !/Virginia Barsco escribió/.test(await J('nov', 'v')), await J('nov', 'v'));
   ok('Carla ve lo de su tríada y no lo de Bruno', /Ana Torres escribió/.test(await J('nov', 'i')) && !/Bruno Díaz escribió/.test(await J('nov', 'i')), await J('nov', 'i'));
   let n = await ev(() => __mails.length);
   await ev(() => { guardarCorreos(T.m, false, true); guardarAcuerdo(T.v, 't1', 'Primer texto', [], '', [], ''); });
   ok('quien no quiere avisos no los recibe', await ev(n => __mails.slice(n).map(m => m.to).join(), n) === 'w@x.com' && /Mi perfil/.test(await ev(() => __mails[__mails.length - 1].htmlBody)));
   ok('igual lo ve en Acciones', /Responder al acuerdo/.test(await J('mias', 'm')) && /Ana Torres\+Bruno Díaz: Sus respuestas al acuerdo/.test(await J('esp', 'v')), await J('esp', 'v'));
-  ok('el acuerdo es novedad para todo el árbol', /Virginia Barsco escribió el primer acuerdo/.test(await J('nov', 'i')));
+  ok('el acuerdo es novedad para todo el árbol', /Virginia Barsco escribió el acuerdo/.test(await J('nov', 'i')));
   await ev(() => { __clearWait(); pedirCodigo('m@x.com'); }); ok('el correo para entrar llega siempre', await ev(() => __mails[__mails.length - 1].to) === 'm@x.com');
   await ev(() => { responder(T.w, 't1', 'si', '', getState(T.w, '', 't1').escritos.prox.id); responder(T.m, 't1', 'reserva', 'Plazos', getState(T.m, '', 't1').escritos.prox.id); });
   ok('acuerdo hecho', /El acuerdo del alcance 1 está hecho/.test(await J('nov', 'i')) && /dejó una reserva/.test(await J('nov', 'i')));
@@ -72,7 +72,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.screenshot({ path: SHOT('nav-novedades') });
   await ev(() => { LAST_STATE = ''; return load(); }); await page.waitForTimeout(200); ok('sigue destacado mientras se mira', await page.locator('.nueva').count() > 0);
   await page.click('[data-nav="acciones"]'); await page.click('[data-nav="novedades"]'); await page.waitForTimeout(100); ok('al volver ya no', await page.locator('.nueva').count() === 0);
-  await page.click('.paso:has-text("primer acuerdo"), .paso:has-text("acuerdo del alcance")'); await page.waitForTimeout(600); ok('una novedad del acuerdo lleva a la sección', await ev(() => NAV) === 'arboles' && /El acuerdo/.test(await txt('#ayc')) && await ev(() => document.querySelector('#ayc').getBoundingClientRect().top >= document.querySelector('.nav').getBoundingClientRect().bottom - 1 || window.scrollY === 0), await ev(() => document.querySelector('#ayc').getBoundingClientRect().top + ' ' + document.querySelector('.nav').getBoundingClientRect().bottom));
+  await page.click('.paso:has-text("escribió el acuerdo"), .paso:has-text("acuerdo del alcance")'); await page.waitForTimeout(600); ok('una novedad del acuerdo lleva a la sección', await ev(() => NAV) === 'arboles' && /El acuerdo/.test(await txt('#ayc')) && await ev(() => document.querySelector('#ayc').getBoundingClientRect().top >= document.querySelector('.nav').getBoundingClientRect().bottom - 1 || window.scrollY === 0), await ev(() => document.querySelector('#ayc').getBoundingClientRect().top + ' ' + document.querySelector('.nav').getBoundingClientRect().bottom));
   await page.click('[data-perfil]'); await page.waitForTimeout(150); ok('Mi perfil: dos opciones de correo', await page.locator('[data-correo]:checked').count() === 2);
   await page.uncheck('[data-correo="r"]'); await page.waitForTimeout(200); ok('se guarda al tocar', await ev(() => { const p = pref_('v@x.com'); return p.a && !p.r; })); await page.screenshot({ path: SHOT('nav-perfil'), fullPage: true });
   // carla escribe desde Acciones

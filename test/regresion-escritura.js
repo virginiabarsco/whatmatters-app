@@ -41,7 +41,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => cancelarInvitacion(T.v, 't1', '1.2'));
   // --- primer acuerdo
   ok('lo escriben las tres primeras', /tres primeras/.test(await t("guardarAcuerdo(T.i,'t1','x',[],'',[],'')")));
-  ok('propuesta antes del acuerdo no', /esté hecho el acuerdo del alcance 1/.test(await t("guardarPropuesta(T.w,'t1','2','x',[],'','')")));
+  ok('propuesta antes del acuerdo no', /todas las respuestas al acuerdo\./.test(await t("guardarPropuesta(T.w,'t1','2','x',[],'','')")));
   n = await ev(() => nm());
   await ev(() => guardarAcuerdo(T.v, 't1', 'Primero, la palabra.', [], '', [], ''));
   let ms = await ev(x => desde(x), n);
@@ -111,7 +111,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('pide las respuestas a las otras ocho', (await ev(x => desde(x), n)).length === 8, (await ev(x => desde(x), n)).join('|'));
   ok('el texto ya no se mueve', /Ya se pidieron/.test(await t("guardarAcuerdo(T.w,'t1','x',[],'',[],st('w').prox.id)")));
   // --- respuestas desde la pantalla
-  await ver('a'); ok('le toca responder', /Respondieron 0 de 8\. Faltan tu respuesta y las de/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
+  await ver('a'); ok('le toca responder', /Faltan tu respuesta y las de/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
   await page.screenshot({ path: SHOT('esc-responder'), fullPage: true });
   await page.click('[data-resp="si"]'); await page.waitForTimeout(250);
   ok('respondió', /estás de acuerdo/.test(await txt('#ayc')));
