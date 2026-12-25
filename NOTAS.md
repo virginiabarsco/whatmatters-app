@@ -116,7 +116,10 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
   - «Alcance: A2 En proceso · Personas: 4 de 9» si falta gente; los alcances ya completos no se nombran.
   - «Alcance: A2 y A3 En proceso · Personas: 14 de 27» si hay más de uno sin completar: se nombran todos los incompletos hasta el más alto con gente.
   - «Posiciones» y «Tu posición» quedan igual. Reemplaza la regla 4 del 4 nov.
-- **Qué va cuándo:** el logo de carga, atrás/adelante y la ficha del árbol no tocan la planilla y pueden ir antes a la prueba.
+- **Frase de Aportes y Acuerdos (decidido el 25 dic; `panelHtml`, variable `pista`):** «Al tocar a una persona en el árbol se lee su aporte. Al tocar el centro de una tríada, los de las tres.» Solo en la vista Árbol y cuando ya hay algún aporte. En los textos de la app se dice «árbol», no «dibujo».
+- **Leyenda (decidido el 25 dic):** siempre pegada abajo del árbol, antes de los datos de lo que se toca. Orden: árbol, leyenda, `#ficha`, Aportes y Acuerdos. Reemplaza el orden del 24 dic. Hoy `#ficha` está dentro de `mapHtml` y `mlegend` va después.
+- **Datos al tocar una tríada (`fichaHtml`):** sacar «De ella cuelgan…» y «a medias». Falta que Virginia elija el texto (propuesto: solo «Completa» o «En proceso»).
+- **Qué va cuándo:** el logo de carga, atrás/adelante y los textos y el orden de la pantalla no tocan la planilla y pueden ir antes a la prueba.
 - Para revisar: en las filas de Virginia, el punto del mapa guardado es el de Plaza Independencia y no el de la dirección que figura como lugar.
 
 **Forma de publicar acordada (24 dic):** los arreglos chicos se juntan y suben a la prueba cuando Virginia dice «pasalo», con una lista corta de cambios; lo que frena el recorrido va enseguida; los cambios de reglas o de pantallas se conversan antes y van solos.
