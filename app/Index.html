@@ -389,6 +389,8 @@ html.claro .cambio { color: #9A4B00; }
 .mcard > *, .acuerdo > * { min-width: 0; }
 .ayc h3 { margin: 6px 0 0; font-family: var(--display); font-size: 18px; }
 .ayc .acuerdo b.name { font-size: 17px; }
+.compl .enl .muted { color: var(--ink); font-weight: 700; }
+.lista.mio, .triadap { display: grid; gap: 8px; }
 .compl { display: grid; gap: 4px; border-top: 2px solid var(--line); padding-top: 8px; }
 .opc { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; } .opc input { width: 22px; height: 22px; flex: none; margin-top: 2px; } .opc span { display: grid; }
 .lista.prop { gap: 8px; }
@@ -927,7 +929,7 @@ function mcard() {
 function elegidoHtml() {
   if (!MSEL) return '';
   var h = MSEL.type === 'p' ? aporteHtml(MSEL.pid) : unionHtml(MSEL.b);
-  return h ? '<button type="button" class="xlink" id="aycVolver">← Volver</button>' + (MSEL.type === 't' && TAB !== 'mapa' ? (MSEL.b ? '<h3>' + esc(triNom(MSEL.b)) + '</h3>' : '') : '') + h : '';
+  return h ? (MSEL.type === 't' && TAB !== 'mapa' && MSEL.b ? '<h3>' + esc(triNom(MSEL.b)) + '</h3>' : '') + h + '<div class="acts"><button type="button" class="xlink" id="aycVolver">Ver el acuerdo del árbol</button></div>' : '';
 }
 function fichaHtml() {
   if (!MSEL) return M.invitables ? '<span class="small muted">Tenés ' + M.invitables + (M.invitables === 1 ? ' posición por convocar' : ' posiciones por convocar') + '. Se puede hacer tocando los triángulos con +.</span>' : '';
@@ -1025,7 +1027,7 @@ window.addEventListener('resize', function () { if ($('#map')) { MV.z = 0; mbind
 // La posición más corta aparece solo en la primera fila de su grupo, como en la hoja "27 nombres".
 function sheetName(slot) {
   var pid = pidOfSlot(slot), l = M.lug[slot];
-  if (M.people[pid]) return '<button type="button" class="pname" data-gomap="' + pid + '" title="Ver en el árbol"><span class="sdot" style="background:' + colorOf(pid) + '"></span>' + esc(M.people[pid]) + (pid === M.me ? ' <span class="muted">(vos)</span>' : '') + '</button>';
+  if (M.people[pid]) return '<button type="button" class="pname" data-lp="' + pid + '" title="Ver su aporte"><span class="sdot" style="background:' + colorOf(pid) + '"></span>' + esc(M.people[pid]) + (pid === M.me ? ' <span class="muted">(vos)</span>' : '') + '</button>';
   if (slot === pid && M.invited[pid]) {
     var iv = M.invited[pid];
     return '<span class="sinv">Convocada' + (iv.mia && iv.correo ? ': ' + esc(iv.correo) : '') + '</span>' +
@@ -1153,7 +1155,7 @@ function yaAcordo(b) { return b === '' ? !!E_().hecho : enviada(propDe(b)); }
 function noIntHtml(t) { return t ? '<div class="noint"><span class="small muted">Qué no se integró y por qué</span><div class="esct small">' + esc(t) + '</div></div>' : ''; }
 function enlacesHtml(l) {
   if (!l || !l.length) return '';
-  return '<div class="enl"><span class="small muted">Material complementario</span>' + l.map(function (e) {
+  return '<div class="enl"><span class="small muted">Enlaces a material complementario</span>' + l.map(function (e) {
     var dom = e.url.replace(/^https?:\/\/(www\.)?/i, '').split(/[\/?#]/)[0];
     return /^https?:\/\//i.test(e.url) ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(e.titulo || dom) + (e.titulo ? ' <span class="muted">' + esc(dom) + '</span>' : '') + '</a>' : '';
   }).join('') + '</div>';
@@ -1166,7 +1168,7 @@ function escritoHtml(x, versiones, etiqueta, compl) {
   h += (compl ? '' : enlacesHtml(x.enlaces)) + noIntHtml(x.noInt);
   if (versiones > 1) l.push('<button type="button" class="xlink" data-hist="' + esc(x.id) + '">' + (VER[x.id] === 'hist' ? 'Ocultar el historial' : 'Ver versiones anteriores') + '</button>');
   h += '<div class="acts"><span class="small muted">' + etiqueta + '</span>' + l.join('') + '</div>';
-  if (compl && x.enlaces && x.enlaces.length) h += '<div class="compl"><b class="small">Enlaces a material complementario</b>' + enlacesHtml(x.enlaces) + '</div>';
+  if (compl && x.enlaces && x.enlaces.length) h += '<div class="compl">' + enlacesHtml(x.enlaces) + '</div>';
   if (VER[x.id] === 'hist' && HIST[x.id]) h += '<div class="hist">' + HIST[x.id].filter(function (v) { return v.id !== x.id; }).map(function (v) {
     var est = { Hecho: 'Acordado el ' + v.acordado, 'Próxima': 'Próxima versión', 'En respuesta': 'Esperando respuestas', Retirado: 'Retirada', Integrada: 'Integrada', Lista: 'Enviada', Propuesto: 'En la tríada', Anterior: 'Versión anterior' }[v.estado] || '';
     return '<div><span class="small muted">Versión ' + v.v + ' · ' + esc(v.fecha) + (v.estado ? (v.alcance ? ' · Alcance ' + v.alcance : '') + ' · ' + (v.sola ? 'Se sumaron ' : 'Escribió ') + esc(v.nombre) + ' · ' + esc(est) : '') + '</span><div class="esct">' + esc(v.texto) + '</div>' + enlacesHtml(v.enlaces) + noIntHtml(v.noInt) + '</div>';
@@ -1179,7 +1181,7 @@ function listaDe(x) { return x ? x.lista || (x.quitado ? [] : [x]) : []; }
 function entradasHtml(x, propios) {
   return listaDe(x).map(function (a) {
     if (a.borrado) return '<div class="ent"><span class="small muted">' + aporteEt(a) + '</span></div>';
-    return '<div class="ent">' + escritoHtml(a, 0, aporteEt(a)) + (a.cambio ? '<span class="small cambio">Modificado después del acuerdo</span>' : '') + (propios ? (BORRAR === a.id ?
+    return '<div class="ent">' + escritoHtml(a, 0, aporteEt(a), true) + (a.cambio ? '<span class="small cambio">Modificado después del acuerdo</span>' : '') + (propios ? (BORRAR === a.id ?
       '<div class="acts"><span class="small">¿Borrar este aporte? Queda constancia de que fue borrado.</span><button type="button" class="link" data-apbok="' + esc(a.id) + '">Sí, borrar</button><button type="button" class="link" style="color:var(--ink)" data-bno="1">No</button></div>' :
       '<div class="acts"><button type="button" class="xlink" data-apmod="' + esc(a.id) + '">Modificar</button><button type="button" class="xlink" data-borrar="' + esc(a.id) + '">Borrar</button></div>') : '') + '</div>';
   }).join('');
@@ -1271,15 +1273,53 @@ function panelHtml() {
   if (e.miLugar) h += '<div class="acuerdo hecho"><b>¿Seguís en este árbol?</b><span class="small">Tu tríada no logró ubicarte. ' + (e.prox && e.prox.pide ? 'Para conservar tu posición hace falta responder al acuerdo antes del ' + esc(e.miLugar) + '.</span></div>' : 'Si no se confirma, tu posición vuelve a Por convocar el ' + esc(e.miLugar) + '.</span><div class="btns"><button type="button" id="sigoBtn">Sigo en el árbol</button></div></div>');
   var ac = acuerdoPanel();
   h += ac.arriba;
-  if (M.me) { var x = E_().aportes[M.me], ti = tieneAporte(M.me); h += '<div class="lista">' + linea(ti && listaDe(x).length > 1 ? 'Tus aportes' : 'Tu aporte', ti ? aporteEt(x) + '.' : seSumo(M.me) ? sumadaTxt(M.me) : 'Todavía no lo escribiste.', ti ? '<button type="button" class="xlink" data-verp="' + M.me + '">Ver</button><button type="button" class="xlink" data-aportar="1">Aportar</button>' : seSumo(M.me) ? '<button type="button" class="xlink" data-aportar="1">Escribir mi aporte</button>' : (botonSumarme(M.me) ? '<span class="dosac"><button type="button" id="apEscribir">Escribir mi aporte</button>' + botonSumarme(M.me) + '</span>' : '<button type="button" id="apEscribir">Escribir mi aporte</button>'), !suParte(M.me)) + '</div>'; }
+  if (M.me) h += miAporteHtml();
   if (e.ronda > 1) h += propuestasHtml(ac.abajo);
   h += liberarHtml(function () { return true; }) + objeciones();
   return h + pista;
 }
+var ANTERIORES = false;
+function miAporteHtml() {
+  var x = E_().aportes[M.me], ti = tieneAporte(M.me), l = ti ? listaDe(x) : [], h;
+  if (ti) {
+    var vivos = l.filter(function (a) { return !a.borrado; }), ult = vivos[0] || l[0], resto = l.filter(function (a) { return a !== ult; });
+    h = entradasHtml({ lista: ANTERIORES ? [ult].concat(resto) : [ult] }, true) +
+      (resto.length ? '<div class="acts"><button type="button" class="xlink" id="verAnt">' + (ANTERIORES ? 'Ocultar los anteriores' : 'Ver los anteriores') + '</button></div>' : '') +
+      '<div class="btns"><button type="button" class="ghost" data-aportar="1">Sumar otro aporte</button></div>';
+  } else h = '<span class="small muted">' + (seSumo(M.me) ? sumadaTxt(M.me) : 'Todavía no lo escribiste.') + '</span>' +
+    (seSumo(M.me) ? '<div class="acts"><button type="button" class="xlink" data-aportar="1">Escribir mi aporte</button></div>' :
+      '<div class="btns"><button type="button" id="apEscribir">Escribir mi aporte</button>' + botonSumarme(M.me) + '</div>');
+  return '<div class="lista mio"><h3>' + (ti && l.length > 1 ? 'Tus aportes personales' : 'Tu aporte personal') + '</h3>' + h + '</div>';
+}
+// La tríada de una persona en el alcance en curso (la base de sus tres lugares).
+function triadaDe(pid) { var R = E_().ronda, b = pid; if (R < 2 || mlen(b) > R) return null; if (mlen(b) === R) return mparent(b); while (mlen(b) < R - 1) b += '.1'; return b; }
+function faltanDeTriada(b) {
+  var f = pidsDe(b).filter(function (p) { return !suParte(p); }), yo = f.indexOf(M.me) >= 0, otros = f.filter(function (p) { return p !== M.me; }).map(function (p) { return M.people[p]; });
+  if (!f.length) return '';
+  if (yo) return !otros.length ? 'falta tu aporte' : 'faltan tu aporte y ' + (otros.length === 1 ? 'el de ' : 'los de ') + juntar(otros);
+  return (otros.length === 1 ? 'falta el aporte de ' : 'faltan los aportes de ') + juntar(otros);
+}
+function miTriadaTxt() {
+  var b = triadaDe(M.me); if (b === null) return '';
+  if (pidsDe(b).length < 3) return 'Tu tríada todavía no está completa.';
+  var p = propAhora(b); if (enviada(p)) return 'La propuesta de tu tríada ya llegó.';
+  if (p || alcTri(b) < E_().ronda) return estadoProp(b).t;
+  var f = faltanDeTriada(b); if (f) return 'En tu tríada ' + f + '.';
+  return pidsDe(b).every(tieneAporte) ? 'En tu tríada ya están los tres aportes.' : 'Tu tríada ya puede escribir la propuesta.';
+}
+// Debajo del aporte de una persona: la propuesta de su tríada.
+function propDeSuTriada(pid) {
+  var b = triadaDe(pid); if (b === null) return '';
+  var ps = pidsDe(b), mia = M.me && ps.indexOf(M.me) >= 0 && pid === M.me, p = propDe(b);
+  var h = '<div class="aporte triadap"><b class="small">Propuesta de ' + (mia ? 'tu' : 'su') + ' tríada <span class="muted" style="font-weight:400">(' + esc(juntar(ps.map(function (x) { return M.people[x]; }))) + ')</span></b>';
+  if (p && p.actual) return h + escritoHtml(p, p.versiones, esc(p.fecha)) + '<span class="small muted">' + esc(estadoProp(b).t) + '</span></div>';
+  var f = ps.length < 3 ? '' : faltanDeTriada(b);
+  return h + '<span class="small muted">' + esc(ps.length < 3 ? 'Todavía no está: la tríada no está completa.' : f ? 'Todavía no está: ' + f + '.' : 'Todavía no está escrita.') + '</span></div>';
+}
 // arriba: el acuerdo logrado y, si espera respuestas, la versión nueva. abajo: la próxima versión mientras se arma (va con las propuestas).
 function acuerdoPanel() {
   var nom = '<b class="name">El acuerdo</b>', e = E_(), a = e.hecho, p = e.prox, R = e.ronda, base = pidsDe(''), h = '', abajo = '';
-  if (a) h += '<div class="acuerdo hecho">' + nom + escritoHtml(a, e.versiones, 'Acuerdo del alcance ' + a.alcance + ' logrado el ' + esc(a.fecha), true) + '<span class="small muted">' + a.si + ' de acuerdo' + (a.reservas ? ' · ' + a.reservas + (a.reservas === 1 ? ' sigue con reservas' : ' siguen con reservas') : '') + '</span></div>';
+  if (a) h += '<div class="acuerdo hecho">' + nom + escritoHtml(a, e.versiones, 'Acuerdo del alcance ' + a.alcance + ' logrado el ' + esc(a.fecha) + (a.reservas ? ' · ' + a.reservas + ' con reservas' : ''), true) + '</div>';
   if (R === 1 && !p) {
     var falta = base.filter(function (x) { return !tieneAporte(x); }), listo = base.length === 3 && !falta.length;
     return { arriba: h + '<div class="acuerdo">' + nom + '<span class="small">' + (base.length < 3 ? 'Lo empiezan las tres primeras personas, cuando estén.' : falta.length ? 'Lo empiezan las tres primeras personas. Falta' + (falta.length > 1 ? 'n los aportes de ' : ' el aporte de ') + esc(juntar(falta.map(function (x) { return M.people[x]; }))) + '.' : 'Están los tres aportes: ' + esc(juntar(base.map(function (x) { return M.people[x]; }))) + ' ya pueden escribir el acuerdo.') + '</span>' +
@@ -1310,7 +1350,7 @@ function propuestasHtml(abajo) {
     var s = estadoProp(b), p = propDe(b), t = p && p.actual && p.espero ? 'Responder a la propuesta de tu tríada' : s.listo && s.llama ? (alcTri(b) < R ? 'Reunir las tres propuestas que llegaron' : 'Escribir la propuesta de tu tríada') : '';
     return t ? '<div class="btns"><button type="button" data-goac="' + b + '">' + t + '</button></div>' : '';
   }).join('');
-  return '<div class="lista prop"><h3>Propuestas para enriquecerlo</h3><span class="small muted">' + (llegaron === 1 ? 'Llegó 1 de ' : 'Llegaron ' + llegaron + ' de ') + num(tri.length) + ' propuestas del alcance ' + R + '.</span>' + mias + (abajo || '') + '</div>';
+  return '<div class="lista prop"><h3>Propuestas de las tríadas</h3><span class="small">Cada tríada reúne los aportes de sus tres personas en una propuesta para enriquecer el acuerdo.</span><span class="small muted">' + (llegaron === 1 ? 'Llegó 1 de ' : 'Llegaron ' + llegaron + ' de ') + num(tri.length) + ' propuestas del alcance ' + R + '.</span>' + (M.me && miTriadaTxt() ? '<span class="small">' + esc(miTriadaTxt()) + '</span>' : '') + mias + (abajo || '') + '</div>';
 }
 function faltanTxt(f) {
   if (!f.length) return '';
@@ -1379,9 +1419,10 @@ function aporteHtml(pid) {
     h += '<div class="aporte"><b class="small">' + tituloAp(pid) + esc(M.people[pid]) + (pid === M.me ? ' (vos)' : '') + '</b>';
     var propio = pid === M.me;
     if (!tieneAporte(pid)) h += '<span class="small muted">' + (seSumo(pid) ? sumadaTxt(pid) : 'Todavía no lo ' + (propio ? 'escribiste' : 'escribió') + '.') + '</span>' + (propio ? '<div class="acts"><button type="button" class="xlink" data-aportar="1">Escribir mi aporte</button>' + botonSumarme(pid) + '</div>' : '') + entradasHtml(x, false);
-    else h += (propio ? '<div class="acts"><button type="button" class="xlink" data-aportar="1">Aportar</button></div>' : '') + entradasHtml(x, propio) + (propio ? '' : quitarApHtml(x));
+    else h += (propio ? '<div class="acts"><button type="button" class="xlink" data-aportar="1">Sumar otro aporte</button></div>' : '') + entradasHtml(x, propio) + (propio ? '' : quitarApHtml(x));
     h += '</div>' + liberarHtml(function (l) { return l.pos === pid; });
   }
+  if (M.people[pid] && S.arbol && S.arbol.acordado) h += propDeSuTriada(pid) + (TAB === 'lista' ? '<div class="acts"><button type="button" class="xlink" data-gomap="' + pid + '">Ver en el árbol</button></div>' : '');
   return h + idosHtml(function (o) { return o.pos === pid; });
 }
 function quitarApHtml(x) {
@@ -1434,6 +1475,8 @@ function escBind() {
   ver('data-vertodo', 'todo'); ver('data-hist', 'hist');
   each('details[data-obj]', function (d) { d.ontoggle = function () { OBJ[d.getAttribute('data-obj')] = d.open; }; });
   each('[data-goac]', function (b) { b.onclick = function () { goUnion(b.getAttribute('data-goac')); }; });
+  var va = $('#verAnt'); if (va) va.onclick = function () { ANTERIORES = !ANTERIORES; mcard(); };
+  each('[data-lp]', function (b) { b.onclick = function () { MSEL = { type: 'p', pid: b.getAttribute('data-lp') }; mcard(); aycVer(true); }; });
   each('[data-verp]', function (b) { b.onclick = function () { MSEL = { type: 'p', pid: b.getAttribute('data-verp') }; mdraw(); mcard(); aycVer(true); }; });
   var vo = $('#aycVolver'); if (vo) vo.onclick = function () { MSEL = null; QCONF = null; mdraw(); mcard(); };
   var conTexto = textoDe;

@@ -72,7 +72,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('avisa antes de borrar', /Al borrar tu reserva, pasás a estar de acuerdo\./.test(await txt('.lista.obj')));
   await page.screenshot({ path: SHOT('resp-reserva'), fullPage: true });
   await clic('[data-resbok]'); e = await ev(() => st('v')); a = await txt('#ayc');
-  ok('borrar la reserva es estar de acuerdo', e.hecho.si === 3 && e.hecho.reservas === 0 && !!e.reservas[0].borrada && !/Los plazos de cada/.test(await ev(() => hoja())) && /3 de acuerdo/.test(a) && /Reserva borrada el/.test(a), JSON.stringify(e.hecho) + a);
+  ok('borrar la reserva es estar de acuerdo', e.hecho.si === 3 && e.hecho.reservas === 0 && !!e.reservas[0].borrada && !/Los plazos de cada/.test(await ev(() => hoja())) && /logrado el [^\n]*(\n|$)/.test(a) && !/con reservas|de acuerdo ·/.test(a) && /Reserva borrada el/.test(a), JSON.stringify(e.hecho) + a);
   // --- varias reservas
   ok('después de hecho se suman reservas', (await ev(() => { responder(T.v, 't1', 'reserva', 'Primera', ''); responder(T.v, 't1', 'reserva', 'Segunda', ''); return st('v').reservas.filter(r => r.mio && !r.borrada).map(r => r.t).join(); })) === 'Segunda,Primera');
   await ver('v'); await clic('.lista.obj [data-borrar]'); ok('si quedan otras, no habla de estar de acuerdo', /¿Borrar esta reserva\?/.test(await txt('.lista.obj')));
