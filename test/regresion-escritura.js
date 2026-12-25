@@ -94,7 +94,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('orden: pestañas, dibujo, leyenda, Aportes y Acuerdos', orden.every((y, i) => !i || y > orden[i - 1]), orden.join());
   ok('nada nuevo entre el tema y las pestañas', await page.locator('.escri').count() === 0);
   const pan = await txt('#ayc');
-  ok('panel', /Aportes y Acuerdos/.test(pan) && /El acuerdo\n/.test(pan) && /La próxima versión/.test(pan) && /2 propuestas que todavía/.test(pan) && /Propuestas de las tríadas\s+Cada tríada reúne los aportes de sus tres personas[^\n]*\s+Llegaron \d de 3 propuestas del alcance 2\./.test(pan) && !/Alcance 2 · Virginia|Tus tríadas/.test(pan) && /Que no sea siempre de noche/.test(pan), pan);
+  ok('panel', /Aportes y Acuerdos/.test(pan) && /Al tocar a una persona en el árbol se lee su aporte\. Al tocar el triángulo del centro/.test(pan) && /El acuerdo\n/.test(pan) && /La próxima versión/.test(pan) && /2 propuestas que todavía/.test(pan) && /Propuestas de las tríadas\s+Cada tríada reúne los aportes de sus tres personas[^\n]*\s+Tu tríada: [^\n]*\s+Todo el árbol: 3 de 3 tríadas ya enviaron su propuesta\./.test(pan) && !/Alcance 2 · Virginia|Tus tríadas/.test(pan) && /Que no sea siempre de noche/.test(pan), pan);
   ok('sin los textos que se sacaron', !/cualquiera que vea|brevedad|compartidos|te gustaría que pase/i.test(await ev(() => document.body.innerText)));
   ok('uniones encendidas: centro y tres tríadas', await page.locator('.luz').count() === 4, await page.locator('.luz').count());
   await page.screenshot({ path: SHOT('esc-panel'), fullPage: true });
@@ -162,7 +162,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { [['1.1.2', 'Uno', 'f@x.com', '1'], ['1.1.3', 'Dos', 'g@x.com', '1'], ['1.2.2', 'Tres', 'h@x.com', '1.2'], ['1.2.3', 'Cuatro', 'j@x.com', '1.2'], ['1.3.2', 'Cinco', 'k@x.com', '1.3'], ['1.3.3', 'Seis', 'l@x.com', '1.3']].forEach(p => { sumar(p[0], p[1], p[2], p[3]); login(p[2][0], p[2]); guardarAporte(T[p[2][0]], 't1', 'Aporte ' + p[1], []); }); });
   ok('la intermedia espera las tres', /tres propuestas/.test(await t("guardarPropuesta(T.v,'t1','1','x',[],'',''  )")), await t("guardarPropuesta(T.v,'t1','1','x',[],'','')"));
   await ev(() => { [['1.1', 'v', 'fg'], ['1.2', 'a', 'hj'], ['1.3', 'b', 'kl']].forEach(x => { guardarPropuesta(T[x[1]], 't1', x[0], 'De ' + x[0], [], '', ''); x[2].split('').forEach(k => aceptarPropuesta(T[k], 't1', st(k).propuestas[x[0]].id)); }); });
-  await ver('v'); ok('sus tríadas y la de reunir', /Llegaron 3 de 9 propuestas del alcance 3\./.test(await txt('#ayc')) && /Reunir las tres propuestas que llegaron/.test(await txt('#ayc')), await txt('#ayc'));
+  await ver('v'); ok('sus tríadas y la de reunir', /Todo el árbol: 3 de 9 tríadas ya enviaron su propuesta\./.test(await txt('#ayc')) && /Reunir las tres propuestas que llegaron/.test(await txt('#ayc')), await txt('#ayc'));
   await ev(() => goUnion('1')); await page.waitForTimeout(700);
   ok('la unión muestra las tres propuestas recibidas', /De 1\.1/.test(await txt('#mcard')) && /De 1\.3/.test(await txt('#mcard')) && /Reunir las propuestas/.test(await txt('#mcard')), await txt('#mcard'));
   await page.screenshot({ path: SHOT('esc-union'), fullPage: true });
@@ -178,7 +178,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => goMap(M.me)); await page.waitForTimeout(500); ok('Irme solo en la ficha propia', await page.locator('#ficha #irmeSi').count() === 1); await page.screenshot({ path: SHOT('esc-propia'), fullPage: true });
   // --- tocar los centros
   await ver('v'); const fr = await txt('#mcard');
-  ok('frase con tríadas de alcance 2', /se lee el acuerdo\. Al tocar el triángulo que une a una tríada/.test(fr), fr);
+  ok('frase con tríadas de alcance 2', /se lee el acuerdo del árbol\. Al tocar el triángulo que une a tres personas \(tríada\)/.test(fr), fr);
   await ev(() => goUnion('')); await page.waitForTimeout(500);
   ok('centro del árbol: va directo a la sección', await ev(() => !MSEL && !document.querySelector('#aycVolver')) && /La palabra dada, con un encuentro/.test(await txt('#mcard')));
   await page.screenshot({ path: SHOT('esc-centro'), fullPage: true });
@@ -196,7 +196,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.screenshot({ path: SHOT('esc-lista'), fullPage: true });
   await page.click('#mcard [data-gomap]'); await page.waitForTimeout(500); ok('Ver en el árbol lleva al árbol', await ev(() => TAB === 'mapa' && !!MSEL && MSEL.type === 'p'));
   await page.click('#aycVolver'); await page.waitForTimeout(200);
-  const mio = await txt('#mcard'); ok('tu aporte se lee en la sección, sin Ver ni Aportar', /Tus? aportes? personal(es)?/.test(mio) && /Modificar/.test(mio) && /Sumar otro aporte/.test(mio) && await page.locator('#mcard .lista.mio [data-verp]').count() === 0 && !/\d de acuerdo/.test(mio), mio);
+  const mio = await txt('#mcard'); ok('tu aporte se lee en la sección, sin Ver ni Aportar', /Tus? aportes?\n/.test(mio) && /Modificar/.test(mio) && /Sumar otro aporte/.test(mio) && await page.locator('#mcard .lista.mio [data-verp]').count() === 0 && !/\d de acuerdo/.test(mio), mio);
   await ver(''); ok('quien no entró lo lee sin botones', /El acuerdo/.test(await txt('#ayc')) && await page.locator('#ayc [data-resp], #ayc [data-acmod], #apEscribir').count() === 0, await txt('#ayc'));
   await page.click('#ayc .acuerdo [data-hist]'); await page.waitForTimeout(200); ok('historial del acuerdo', /Acordado el/.test(await txt('.hist')) && /Primero, la palabra dada/.test(await txt('.hist')), await txt('.hist'));
   // --- los borradores no chocan y otro árbol empieza vacío
