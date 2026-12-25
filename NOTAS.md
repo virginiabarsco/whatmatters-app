@@ -163,6 +163,14 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al final de lo que se toca, «Ver el acuerdo del árbol».
 - En la Lista, tocar un nombre lee su aporte ahí mismo (con «Ver en el árbol»). Debajo del aporte de cada persona, la propuesta de su tríada del alcance en curso.
 
+**Retoques a la versión 80 (decidido por Virginia el 25 dic; PUBLICADO EN LA PRUEBA, versión 81; la principal no se toca):**
+- Bajo «Aportes y Acuerdos», el texto de cómo se lee cada cosa, con cada frase solo cuando ya hay algo para leer; en la Lista, «Al tocar un nombre en la lista se leen su aporte y la propuesta de su tríada».
+- En la propia posición no se muestran «Lo que importa» ni la ubicación (están en el perfil). En la de otra persona, sí.
+- «Sumar otro aporte» junto a «Modificar» y «Borrar», en el aporte más nuevo.
+- «Ver el acuerdo del árbol» lleva al comienzo de la sección.
+- Tres recuadros: «Tu aporte», «Propuestas de las tríadas» y «Reservas y otros caminos»; «La próxima versión» va separada con una línea dentro de Propuestas.
+- En Propuestas: «Tu tríada: …» y «Todo el árbol: N de M tríadas ya enviaron su propuesta».
+
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
 - Cuenta como su parte: la tríada puede escribir su propuesta. Al tocar a la persona se lee «Se sumó al acuerdo del alcance N». Puede escribir un aporte más adelante y lo reemplaza.
