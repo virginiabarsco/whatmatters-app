@@ -1,0 +1,49 @@
+// Prueba del perfil de otra persona y de los mensajes. Antes: python3 test/mkharness.py
+const { chromium } = require('playwright');
+const SHOT = (n) => __dirname + '/capturas/' + n + '.png';
+let fallas = 0;
+const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') + ' ' + n + (c ? '' : '  → ' + x)); };
+(async () => {
+  const b = await chromium.launch();
+  const page = await b.newPage({ viewport: { width: 390, height: 900 } });
+  page.on('pageerror', e => { fallas++; console.log('PAGEERR', e.message); });
+  await page.goto('file://' + __dirname + '/harness.html'); await page.waitForTimeout(500);
+  const ev = (f, a) => page.evaluate(f, a);
+  await ev(() => {
+    window.T = {};
+    window.login = (k, m) => { __clearWait(); pedirCodigo(m); return (T[k] = entrarConEnlace(__mails[__mails.length - 1].body.match(/acc=([a-f0-9]{40})/)[1]).token); };
+    window.t = f => { try { return JSON.stringify(f()) || 'ok'; } catch (e) { return 'ERR: ' + e.message; } };
+    login('v', 'v@x.com'); login('w', 'w@x.com'); login('m', 'm@x.com');
+    anotarTema(T.v, 't1', 'Confianza', 'Todo el planeta');
+  });
+  const t = f => ev('t(() => ' + f + ')');
+  const txt = s => ev(q => (document.querySelector(q) || {}).innerText || '', s);
+  const ver = async k => { await ev(k => { escCache_ = null; TOKEN = T[k]; localStorage.setItem('wm_tok', T[k]); MSEL = null; ESC = null; VP = ''; LAST_STATE = ''; return load(); }, k); await page.waitForTimeout(500); };
+  const pos = await ev(() => getState(T.w, '', 't1').me.pos);
+  // --- servidor
+  const p = await t("perfilDe(T.v,'t1','" + pos + "')");
+  ok('el perfil no lleva el correo', !/w@x/.test(p) && /"contactable":true/.test(p) && /"comun":true/.test(p), p);
+  ok('el propio no se contacta', /"contactable":false/.test(await t("perfilDe(T.w,'t1','" + pos + "')")) && /propio/.test(await t("contactar(T.w,'t1','" + pos + "','hola')")));
+  ok('sin entrar no se contacta', /"contactable":false/.test(await t("perfilDe('','t1','" + pos + "')")) && /ERR/.test(await t("contactar('','t1','" + pos + "','hola')")));
+  // --- pantalla
+  await ver('v'); await ev(p => goMap(p), pos); await page.waitForTimeout(500);
+  ok('al tocar a otra persona: enlace al perfil', /Ver perfil/.test(await txt('#ficha')) && !/Lo que importa/.test(await txt('#ficha')), await txt('#ficha'));
+  await page.click('#ficha [data-vp]'); await page.waitForTimeout(600);
+  let v = await txt('.perfil'); ok('pantalla del perfil', /Árboles que compartimos/.test(v) && /Contactar/.test(v) && !/w@x/.test(v) && !(await page.$('#map')), v);
+  await page.click('#msgAbrir'); ok('avisa que se ve el correo propio', /va a ver tu correo/.test(await txt('.perfil')));
+  await page.fill('#msgTxt', 'Hola <b>ahí</b>\nsegundo renglón'); await page.screenshot({ path: SHOT('perfil-otra'), fullPage: true });
+  const n = await ev(() => __mails.length); await page.click('#msgForm button[type=submit]'); await page.waitForTimeout(500);
+  const m = await ev(n => __mails.slice(n), n);
+  ok('sale un correo, con respuesta a quien escribe y sin enlace para entrar', m.length === 1 && m[0].to === 'w@x.com' && m[0].replyTo === 'v@x.com' && !/acc=/.test(m[0].htmlBody + m[0].body) && !/<b>ahí/.test(m[0].htmlBody) && /segundo/.test(m[0].body), JSON.stringify(m));
+  ok('uno por día a la misma persona', /Hoy ya salió/.test(await t("contactar(T.v,'t1','" + pos + "','otra vez')")));
+  await page.click('#vpVolver'); await page.waitForTimeout(600); ok('volver deja en el árbol con la persona elegida', !!(await page.$('#map')) && await ev(p => !!MSEL && MSEL.pid === p, pos));
+  await ev(() => guardarCorreos(T.w, true, true, false));
+  ok('quien no quiere mensajes no se contacta', /"contactable":false/.test(await t("perfilDe(T.m,'t1','" + pos + "')")) && /prefiere no recibir/.test(await t("contactar(T.m,'t1','" + pos + "','hola')")));
+  await ev(() => guardarCorreos(T.w, true, true)); ok('una pantalla anterior no cambia esa elección', /"contactable":false/.test(await t("perfilDe(T.m,'t1','" + pos + "')")));
+  // --- propia tríada
+  await ver('v'); await ev(() => goMap('1.2')); await page.waitForTimeout(600);
+  ok('en la propia tríada no dice de quién es', !/tríada de/.test(await txt('#ficha')), await txt('#ficha'));
+  await ver('v'); console.log('tríada propia:', await ev(() => miTriadaTxt()), '| falta:', await ev(() => JSON.stringify(faltaGente(triadaDe(M.me)))));
+  console.log(fallas ? 'FALLAS ' + fallas : 'TODO BIEN');
+  await b.close();
+})();

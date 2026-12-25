@@ -73,6 +73,15 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   await p.evaluate(id => switchTree(id), otro); await esperar();
   ok('abre el otro árbol', (await L()).a === otro, await lugar());
   await atras(); ok('atrás: el árbol anterior con la persona elegida', (await L()).a === a0 && (await L()).s && (await L()).s.pid === pids[1], await lugar());
+  // Perfil de otra persona
+  await p.click('#ficha [data-vp]'); await esperar(); ok('abre el perfil', !!(await L()).q && await p.locator('#vpVolver').count() === 1, await lugar());
+  await p.waitForTimeout(500);
+  await atras(); ok('atrás: del perfil al árbol', !(await L()).q && await p.locator('#msvg').count() === 1 && (await L()).s.pid === pids[1], await lugar());
+  await adelante(); ok('adelante: el perfil', (await L()).q === pids[1] && await p.locator('#vpVolver').count() === 1, await lugar());
+  await p.evaluate(id => switchTree(id), otro); await esperar(); await atras(); await p.waitForTimeout(500);
+  ok('de otro árbol, atrás vuelve al perfil', (await L()).a === a0 && (await L()).q === pids[1] && await p.locator('#vpVolver').count() === 1, await lugar());
+  await p.click('#vpVolver'); await esperar(); ok('Volver al árbol', !(await L()).q && await p.locator('#msvg').count() === 1, await lugar());
+  await p.evaluate(id => switchTree(id), otro); await esperar(); await atras(); // deja adelante el otro árbol, como sigue la prueba
   await adelante(); ok('adelante: el otro árbol', (await L()).a === otro, await lugar());
   await p.evaluate(() => { history.back(); setTimeout(() => history.back(), 20); }); await p.waitForTimeout(900);
   ok('dos veces atrás, seguidas', (await L()).a === a0 && !(await L()).s, await lugar());

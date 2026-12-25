@@ -47,7 +47,7 @@ function doGet(e) {
 
 // ---------- puerta para la web de afuera (whatmatters.pro) ----------
 // Lista cerrada: solo estas funciones, las mismas que usa la app, se pueden pedir desde afuera de Google.
-var API_PUBLICA = ['tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'aceptarPropuesta', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirRespuestas', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'retirarPropuesta', 'sigoEnElArbol', 'solicitarDesdeVencida', 'sumarseAlAcuerdo', 'verEscrito', 'verificarCodigo'];
+var API_PUBLICA = ['perfilDe', 'contactar', 'tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'aceptarPropuesta', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirRespuestas', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'retirarPropuesta', 'sigoEnElArbol', 'solicitarDesdeVencida', 'sumarseAlAcuerdo', 'verEscrito', 'verificarCodigo'];
 var API_MAX = 150000; // caracteres por pedido
 // Direcciones de afuera a las que pueden llevar los enlaces de los correos (lista cerrada).
 // Valen para lo que se envía al usar esa página; los recordatorios automáticos llevan a la principal.
@@ -519,7 +519,7 @@ var APP_NAME = 'WhatMatters';
 function appUrl_() { if (WEB_) return WEB_; try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; } }
 function escHtml_(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 // ctaAfter: cuántas líneas van antes del botón (por defecto, todas). El enlace de respaldo va siempre al final.
-function sendMail_(to, subject, lines, cta, link, ctaAfter) {
+function sendMail_(to, subject, lines, cta, link, ctaAfter, responderA) {
   var url = link || appUrl_(), n = ctaAfter == null ? lines.length : ctaAfter;
   var p = function (l) { return '<p style="margin:0 0 12px">' + l + '</p>'; };
   var btn = cta && url ? '<p style="margin:16px 0 20px"><a href="' + url + '" style="background:#1F4E3D;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold">' + escHtml_(cta) + '</a></p>' : '';
@@ -529,7 +529,8 @@ function sendMail_(to, subject, lines, cta, link, ctaAfter) {
     '</div>';
   var plain = function (l) { return l.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''); };
   var text = lines.slice(0, n).map(plain).join('\n\n') + (btn ? '\n\n' + url : '') + (lines.length > n ? '\n\n' + lines.slice(n).map(plain).join('\n\n') : '');
-  MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, body: text, name: APP_NAME });
+  var correo = { to: to, subject: subject, htmlBody: html, body: text, name: APP_NAME }; if (responderA) correo.replyTo = responderA;
+  MailApp.sendEmail(correo);
 }
 function newToken_() { return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8); }
 function emailFromToken_(token) {
@@ -1664,9 +1665,14 @@ function accionesState_(correo, all, trees) {
 }
 // ---- qué correos quiere cada persona ----
 // a: los que esperan algo de ella; r: el resumen diario. Entrar, las convocatorias y lo que decide si sigue en un árbol llegan siempre.
-function pref_(correo) { var d = json_(PropertiesService.getScriptProperties().getProperty('pref_' + normMail_(correo)), {}); return { a: d.a !== false, r: d.r !== false, visto: Number(d.visto) || 0, res: Number(d.res) || 0 }; }
+function pref_(correo) { var d = json_(PropertiesService.getScriptProperties().getProperty('pref_' + normMail_(correo)), {}); return { a: d.a !== false, r: d.r !== false, m: d.m !== false, visto: Number(d.visto) || 0, res: Number(d.res) || 0 }; }
 function setPref_(correo, cambios) { var d = pref_(correo); Object.keys(cambios).forEach(function (k) { d[k] = cambios[k]; }); PropertiesService.getScriptProperties().setProperty('pref_' + normMail_(correo), JSON.stringify(d)); }
-function guardarCorreos(token, avisos, resumen) { return withLock_(function () { setPref_(requireYo_(readAll_(), token).correo, { a: avisos === true, r: resumen === true }); return true; }); }
+function guardarCorreos(token, avisos, resumen, mensajes) {
+  return withLock_(function () {
+    var c = { a: avisos === true, r: resumen === true }; if (typeof mensajes === 'boolean') c.m = mensajes; // una pantalla anterior no lo manda: no se toca
+    setPref_(requireYo_(readAll_(), token).correo, c); return true;
+  });
+}
 function marcarVistas(token) { return withLock_(function () { setPref_(requireYo_(readAll_(), token).correo, { visto: Date.now() }); return true; }); }
 var PIE_CORREOS = '<span style="font-size:13px;color:#5C6B63">En Mi perfil se puede elegir qué correos recibir.</span>';
 // Un correo que espera algo de la persona: sale solo si los quiere recibir.
@@ -1690,6 +1696,48 @@ function resumenDiario_() {
     withLock_(function () { var s = SpreadsheetApp.getActive().getSheetByName(SHEET_NOV); if (!s) return; var k = 0; readNov_().every(function (x) { if (x.f > ahora - 90 * 864e5) return false; k++; return true; }); if (k) { s.deleteRows(2, k); novCache_ = null; } });
     return n;
   } finally { WEB_ = antes; }
+}
+
+// ---------- perfil de otra persona y mensajes ----------
+var MENSAJES_POR_DIA = 5, MENSAJE_MAX = 1000;
+function personaEn_(all, arbol, pos) {
+  var p = peopleOf_(all, String(arbol || '')).filter(function (x) { return x.pos === String(pos || '') && x.estado === 'Aceptada'; })[0];
+  if (!p) fail_('No encontramos a esa persona.');
+  return p;
+}
+// Lo que cada persona cuenta de sí misma y sus árboles. El correo nunca sale de acá.
+function perfilDe(token, arbol, pos) {
+  var all = readAll_(), trees = readTrees_(), p = personaEn_(all, arbol, pos);
+  var yo = emailFromToken_(token), mios = {};
+  (yo ? rowsOf_(all, yo) : []).forEach(function (r) { if (r.estado === 'Aceptada') mios[r.arbol] = true; });
+  var entro = Object.keys(mios).length > 0, propio = entro && yo === p.correo, arboles = [];
+  rowsOf_(all, p.correo).forEach(function (r) {
+    var t = r.estado === 'Aceptada' && treeById_(trees, r.arbol); if (!t) return;
+    arboles.push({ id: t.id, titulo: treeLabel_(t, peopleOf_(all, t.id)), pos: r.pos, comun: !propio && !!mios[t.id] });
+  });
+  return { nombre: p.nombre, loQueImporta: p.loQueImporta || '', ciudad: p.ciudad || '', lugar: p.lugar || '', arboles: arboles,
+    contactable: entro && !propio && pref_(p.correo).m };
+}
+// Un mensaje por correo: quien lo recibe ve el correo de quien escribe y contesta desde el suyo.
+// Sin enlace para entrar: al responder se citaría, y le daría la sesión a la otra persona.
+function contactar(token, arbol, pos, texto) {
+  texto = textoLargo_(texto, 'del mensaje');
+  if (texto.length > MENSAJE_MAX) fail_('El mensaje puede tener hasta ' + MENSAJE_MAX + ' letras.');
+  return withLock_(function () {
+    var all = readAll_(), yo = requireYo_(all, token), p = personaEn_(all, arbol, pos);
+    if (p.correo === yo.correo) fail_('Ese perfil es el propio.');
+    if (!pref_(p.correo).m) fail_('Esta persona prefiere no recibir mensajes.');
+    var props = PropertiesService.getScriptProperties(), k = 'msg_' + yo.correo, hoy = fmtDate_(new Date()), d = json_(props.getProperty(k), {});
+    if (d.d !== hoy) d = { d: hoy, a: [] };
+    if (d.a.indexOf(p.correo) >= 0) fail_('Hoy ya salió un mensaje para ' + p.nombre + '. Se puede volver a escribir mañana.');
+    if (d.a.length >= MENSAJES_POR_DIA) fail_('Hoy ya salieron ' + MENSAJES_POR_DIA + ' mensajes. Se puede volver a escribir mañana.');
+    if (MailApp.getRemainingDailyQuota() < 20) fail_('Hoy no se pueden enviar más mensajes. Se puede probar mañana.');
+    var nombre = yo.activa.nombre;
+    sendMail_(p.correo, nombre + ' te escribió en WhatMatters', ['<b>' + escHtml_(nombre) + '</b> (' + escHtml_(yo.correo) + ') te escribió:', escHtml_(texto).replace(/\n/g, '<br>'),
+      'Para contestar alcanza con responder este correo.', '<span style="font-size:13px;color:#5C6B63">En Mi perfil se puede elegir no recibir mensajes.</span>'], '', '', null, yo.correo);
+    d.a.push(p.correo); props.setProperty(k, JSON.stringify(d));
+    return true;
+  });
 }
 
 // ---------- quieren sumarse ----------
