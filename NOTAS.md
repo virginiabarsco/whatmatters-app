@@ -152,13 +152,16 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 
 **Sin respuesta (decidido por Virginia el 25 dic; PUBLICADO EN LA PRUEBA (versión 79), pendiente de revisión; la principal no se toca):** los plazos pasan de 7 a 3 días: 3 días sin responder para que la tríada pueda proponer liberar la posición (las otras dos, de acuerdo) y 3 días más desde el correo. Para seguir hay que responder al acuerdo: en lugar de «Sigo en el árbol» se ve el acuerdo con sus botones, y «De acuerdo» o «Sigo, con una reserva» conserva la posición. Las convocatorias siguen venciendo a los 7 días.
 
-**Revisión de la versión 79 (decidido por Virginia el 25 dic; SIN PROGRAMAR):**
+**Revisión de la versión 79 (decidido por Virginia el 25 dic; PUBLICADO EN LA PRUEBA, versión 80; la principal no se toca):**
 - Acuerdo logrado: una sola frase, arriba de los enlaces: «Acuerdo del alcance 1 logrado el 25/12/2026», y solo si hubo reservas «· 2 con reservas». Sale «3 de acuerdo».
 - «Tu aporte»: se lee ahí mismo, con Modificar y Borrar y el botón «Sumar otro aporte»; salen «Ver» y «Aportar». Con varios, se ve el último y el resto con «Ver los anteriores». Los datos de la persona solo aparecen al tocar su posición.
 - Sale «← Volver» de Aportes y Acuerdos.
 - Propuestas: después de la cantidad, qué falta en la propia tríada («En tu tríada faltan los aportes de…»). Aclarar la diferencia entre aporte (personal) y propuesta (de la tríada): texto por acordar.
 - Un aporte anterior al acuerdo sigue contando para la propuesta del alcance siguiente.
 - «Enlaces a material complementario» también en los aportes.
+- Títulos «Tu aporte personal» y «Propuestas de las tríadas», con la frase «Cada tríada reúne los aportes de sus tres personas en una propuesta para enriquecer el acuerdo» y un renglón sobre la propia tríada.
+- Al final de lo que se toca, «Ver el acuerdo del árbol».
+- En la Lista, tocar un nombre lee su aporte ahí mismo (con «Ver en el árbol»). Debajo del aporte de cada persona, la propuesta de su tríada del alcance en curso.
 
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
