@@ -98,27 +98,31 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Correos: enseguida los que esperan algo de la persona; un resumen por día con las novedades, si las hay y no las vio en la app. Cada persona elige las dos cosas en Mi perfil. Llegan siempre: entrar, convocatorias y avisos sobre el lugar en un árbol.
 - Técnico: pestaña `Novedades` en la planilla (se crea sola; antes de existir se arma con entradas y aportes). Preferencias en las propiedades `pref_<correo>`. El resumen sale con la tarea diaria, **que usa el código guardado en el editor: al guardar empieza para todas las personas**, con enlaces a `WEB_ESCRITURA`.
 
+**Publicado en la prueba el 25 dic 2026 (whatmatters.pro/prueba; solo pantallas, Apps Script no cambió; falta la revisión de Virginia):** logo de carga con barras de tubo; atrás y adelante; alcance y personas en la ficha del árbol; leyenda pegada al árbol; frase de Aportes y Acuerdos; textos al tocar una tríada («Completa» o «En proceso»).
+- **Centro del árbol (idea de Virginia):** al tocarlo se lee «El acuerdo del árbol», que es el de todas las personas, sin los nombres de la semilla ni los aportes. Al tocar el centro de otra tríada, primero su propuesta y después los aportes.
+- Atrás y adelante: bloque «atrás y adelante» al final de `Index.html` (`paso`, `irALugar`). Solo funciona en la web de afuera. Prueba: `test/regresion-historial.js`.
+
 **Próxima tanda de cambios (25 dic 2026; decidido por Virginia, sin programar; se hace todo junto con otras correcciones, con Sonnet, cuando ella lo pida):**
 - **Código de los árboles:** «Árbol 1», «Árbol 2»… en lugar de t1, t2… (después, igual para «Bosque 1»). Cambiarlo en todas las pestañas de la planilla y en el código (`nextTreeId_`, los `'t1'` por defecto, la limpieza del parámetro `arbol`, las convocatorias guardadas en las propiedades). Los enlaces ya enviados con `arbol=t1` tienen que seguir funcionando.
 - **Pestaña Árboles:** borrar las cuatro columnas sin uso (Propuesta: tema, Propuesta: lugar, Propuso, De acuerdo). «Fecha del acuerdo» y «Por convocar por salida» se siguen usando. Ojo: si la app no encuentra una cabecera, usa el número de orden; ajustar `AHEAD`, `ACOLS` y los índices antes de borrar.
-- **Pestaña Personas:** la columna «Un lugar que te guste» pasa a «Un posible punto de encuentro» (agregar el nombre viejo a `COL_ALT`).
+- **Pestaña Personas:** la columna «Un lugar que te guste» pasa a «Un posible punto de encuentro», cuando prueba y principal tengan la misma versión, porque la app busca las columnas por su nombre (agregar el nombre viejo a `COL_ALT`).
 - **Nombre del archivo de la planilla:** «WhatMatters» (hoy «Tablero del árbol de prueba»).
 - La prueba y la principal comparten la planilla: el código de los árboles y las columnas borradas van cuando las dos pasen a la misma versión. Antes, copia de seguridad.
 - **«Cómo se juega»** se escribe junto con «Cómo funciona», como un solo texto (corto en la app, largo en la planilla). Con Opus, conversado con Virginia. La versión de `ordenarPlanilla` también está atrasada: no ejecutarla.
-- **Logo de la pantalla de carga** (`pantallaCarga`): usa el simple agrandado; tiene que ser el de barras de tubo de la bienvenida. Va **quieto** (decidido el 25 dic).
-- **Atrás y adelante (decidido el 25 dic):** que funcionen las flechas del navegador y el gesto o botón del celular (`history.pushState` y `popstate`); sin flechitas propias en la app por ahora. Hoy la app no anota nada en el historial y por eso están en gris.
+- **[Publicado en la prueba] Logo de la pantalla de carga** (`pantallaCarga`): usa el simple agrandado; tiene que ser el de barras de tubo de la bienvenida. Va **quieto** (decidido el 25 dic).
+- **[Publicado en la prueba] Atrás y adelante (decidido el 25 dic):** que funcionen las flechas del navegador y el gesto o botón del celular (`history.pushState` y `popstate`); sin flechitas propias en la app por ahora. Hoy la app no anota nada en el historial y por eso están en gris.
   - Cuentan como paso: Tus árboles, Acciones y Novedades (`NAV`); abrir otro árbol (`ARBOL`); Árbol o Lista (`TAB`); Mi perfil (`PERFIL`); portada, «Cómo funciona» y entrar (`VISTA`).
   - Tocar a una persona o una unión (`MSEL`) cuenta como **un solo paso**, aunque se toquen varias seguidas: el primer toque agrega un paso y los siguientes lo reemplazan. Atrás vuelve al árbol sin nadie elegido.
   - No cuentan: acercar o mover el dibujo, plegar grupos, filtros, modo claro u oscuro. Atrás nunca deshace algo guardado o enviado; los borradores se conservan.
   - Cuidados: `CLAVES` (en `web/construir.py`) ya guarda las claves de los enlaces en `history.state.wm`, no pisarlas y que no vuelvan a la barra de direcciones; al salir de la sesión, atrás no debe mostrar pantallas de adentro. Sumar una prueba automática.
-- **Alcance y personas en la ficha del árbol (25 dic, idea de Virginia; `subtituloHtml` y `cifrasArbol_`):** hoy «En proceso» repite el alcance completo. Pasa a un solo renglón de alcance, con su estado, y personas sobre el total del alcance más alto con alguien Aceptado:
+- **[Publicado en la prueba] Alcance y personas en la ficha del árbol (25 dic, idea de Virginia; `subtituloHtml` y `cifrasArbol_`):** hoy «En proceso» repite el alcance completo. Pasa a un solo renglón de alcance, con su estado, y personas sobre el total del alcance más alto con alguien Aceptado:
   - «Alcance: A2 Completo · Personas: 9 de 9» si está completo el más alto con gente.
   - «Alcance: A2 En proceso · Personas: 4 de 9» si falta gente; los alcances ya completos no se nombran.
   - «Alcance: A2 y A3 En proceso · Personas: 14 de 27» si hay más de uno sin completar: se nombran todos los incompletos hasta el más alto con gente.
   - «Posiciones» y «Tu posición» quedan igual. Reemplaza la regla 4 del 4 nov.
-- **Frase de Aportes y Acuerdos (decidido el 25 dic; `panelHtml`, variable `pista`):** «Al tocar a una persona en el árbol se lee su aporte. Al tocar el centro de una tríada, los de las tres.» Solo en la vista Árbol y cuando ya hay algún aporte. En los textos de la app se dice «árbol», no «dibujo».
-- **Leyenda (decidido el 25 dic):** siempre pegada abajo del árbol, antes de los datos de lo que se toca. Orden: árbol, leyenda, `#ficha`, Aportes y Acuerdos. Reemplaza el orden del 24 dic. Hoy `#ficha` está dentro de `mapHtml` y `mlegend` va después.
-- **Datos al tocar una tríada (`fichaHtml`):** sacar «De ella cuelgan…» y «a medias». Falta que Virginia elija el texto (propuesto: solo «Completa» o «En proceso»).
+- **[Publicado en la prueba] Frase de Aportes y Acuerdos (decidido el 25 dic; `panelHtml`, variable `pista`):** «Al tocar a una persona en el árbol se lee su aporte. Al tocar el centro de una tríada, los de las tres.» Solo en la vista Árbol y cuando ya hay algún aporte. En los textos de la app se dice «árbol», no «dibujo».
+- **[Publicado en la prueba] Leyenda (decidido el 25 dic):** siempre pegada abajo del árbol, antes de los datos de lo que se toca. Orden: árbol, leyenda, `#ficha`, Aportes y Acuerdos. Reemplaza el orden del 24 dic. Hoy `#ficha` está dentro de `mapHtml` y `mlegend` va después.
+- **[Publicado en la prueba] Datos al tocar una tríada (`fichaHtml`):** sacar «De ella cuelgan…» y «a medias». Falta que Virginia elija el texto (propuesto: solo «Completa» o «En proceso»).
 - **Qué va cuándo:** el logo de carga, atrás/adelante y los textos y el orden de la pantalla no tocan la planilla y pueden ir antes a la prueba.
 - Para revisar: en las filas de Virginia, el punto del mapa guardado es el de Plaza Independencia y no el de la dirección que figura como lugar.
 

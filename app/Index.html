@@ -471,6 +471,8 @@ function wmSvgInner(Q, o) {
 }
 var WM_VB = '-45.6 -60 120 120';
 function wmMini(px) { return '<svg class="wmlogo" width="' + px + '" height="' + px + '" viewBox="' + WM_VB + '" aria-hidden="true">' + wmSvgInner(wmPts(0), { cw: 10, ow: 6, outline: true }) + '</svg>'; }
+// El logo de la bienvenida, quieto (pantalla de carga).
+function wmTubo() { return '<svg class="wmlogo" style="cursor:default" viewBox="' + WM_VB + '" aria-hidden="true">' + wmSvgInner(wmPts(0), { cw: 5, ow: 2.8, outline: true, tubo: true }) + '</svg>'; }
 function wordmark() { return '<span class="wm"><span class="o">W</span>hat<span class="c">M</span>atters</span>'; }
 // Animación de bienvenida: el logo plano se pliega hasta cerrar el tetraedro y vuelve a abrirse (de 2D a 3D).
 var HERO = { t0: 0, raf: 0, done: false };
@@ -612,18 +614,18 @@ function redCabeza() {
   return '<div class="card"><h2>La red hoy</h2><div class="cifras"><span>' + nPers(S.redPersonas || 0) + ' · ' + nPos(S.redPosiciones || 0) + ' · ' + num(n) + (n === 1 ? ' árbol' : ' árboles') + '</span></div></div>';
 }
 var VISTA = 'inicio';
-function irA(v) { VISTA = v; PERFIL = false; RENAME = null; if (v === 'red') OTROS = true; if (S) render(); else pantallaCarga(); window.scrollTo(0, 0); }
+function irA(v) { VISTA = v; PERFIL = false; RENAME = null; if (v === 'red') OTROS = true; if (S) render(); else pantallaCarga(); window.scrollTo(0, 0); paso(); }
 function cabezaSinDatos() { return '<div class="top"><button type="button" class="brand" id="irInicio" aria-label="Ir al inicio">' + wmMini(24) + wordmark() + '</button><span class="topr">' + modoBtn() + '</span></div>'; }
 // Antes de que lleguen los datos: quien no entró y llega sin enlace ve enseguida la portada.
 function portada() {
   $('#app').innerHTML = cabezaSinDatos() + heroHtml() + puertasHtml();
   document.documentElement.classList.add('inicio');
   if (HERO.done) heroDraw(0); else if (!HERO.raf) heroPlay();
-  bind();
+  bind(); paso();
 }
 // Para el resto, mientras cargan los datos: el logo y el nombre.
 function pantallaCarga() {
-  $('#app').innerHTML = '<div class="hero">' + wmMini(150) + '<div class="wm">' + wordmark().replace(/^<span class="wm">|<\/span>$/g, '') + '</div></div><p class="muted" id="cargando" style="text-align:center">Cargando…</p>';
+  $('#app').innerHTML = '<div class="hero">' + wmTubo() + '<div class="wm">' + wordmark().replace(/^<span class="wm">|<\/span>$/g, '') + '</div></div><p class="muted" id="cargando" style="text-align:center">Cargando…</p>';
   document.documentElement.classList.add('inicio');
 }
 function loginCard() {
@@ -775,7 +777,7 @@ function mscr(p) { return [p[0] * MV.z + MV.tx, p[1] * MV.z + MV.ty]; }
 function mapHtml() {
   return '<div class="map" id="map"><svg id="msvg" role="img" aria-label="Árbol visto desde arriba: cada triángulo es una posición"><g id="mfg"></g></svg>' +
     '<div class="zoom">' + (M.me ? '<button class="tool me" id="zme" type="button" aria-label="Ir a mí">Yo</button>' : '') +
-    '<button class="tool" id="zin" type="button" aria-label="Acercar">+</button><button class="tool" id="zout" type="button" aria-label="Alejar">−</button><button class="tool fit" id="zfit" type="button" aria-label="Ver toda la red">Todo</button></div></div><div class="card ficha-sel" id="ficha" aria-live="polite"></div>';
+    '<button class="tool" id="zin" type="button" aria-label="Acercar">+</button><button class="tool" id="zout" type="button" aria-label="Alejar">−</button><button class="tool fit" id="zfit" type="button" aria-label="Ver toda la red">Todo</button></div></div>' + mlegend() + '<div class="card ficha-sel" id="ficha" aria-live="polite"></div>';
 }
 function mfit() {
   var el = $('#map'); if (!el) return;
@@ -906,15 +908,15 @@ function triName(b) { return b === '' ? ((S.alcanzado || 0) >= 2 ? 'Tríada base
 function mcard() {
   var c = $('#mcard'); if (!c) return;
   if (ESC && !M.me) ESC = null;
-  // Los datos de lo que se toca y la convocatoria van pegados al dibujo (#ficha); lo que se escribe, en Aportes y Acuerdos.
+  // Los datos de lo que se toca y la convocatoria van debajo de la leyenda (#ficha); lo que se escribe, en Aportes y Acuerdos.
   var f = $('#ficha'); if (f) { f.innerHTML = fichaHtml(); f.hidden = !f.innerHTML; }
   c.innerHTML = ESC ? escVista() : elegidoHtml() || panelHtml();
-  bind();
+  bind(); paso();
 }
 function elegidoHtml() {
   if (!MSEL) return '';
   var h = MSEL.type === 'p' ? aporteHtml(MSEL.pid) : unionHtml(MSEL.b);
-  return h ? '<button type="button" class="xlink" id="aycVolver">← Volver a Aportes y Acuerdos</button>' + (MSEL.type === 't' && TAB !== 'mapa' ? '<h3>' + esc(triNom(MSEL.b)) + '</h3>' : '') + h : '';
+  return h ? '<button type="button" class="xlink" id="aycVolver">← Volver a Aportes y Acuerdos</button>' + (MSEL.type === 't' && TAB !== 'mapa' ? (MSEL.b ? '<h3>' + esc(triNom(MSEL.b)) + '</h3>' : '') : '') + h : '';
 }
 function fichaHtml() {
   if (!MSEL) return M.invitables ? '<span class="small muted">Tenés ' + M.invitables + (M.invitables === 1 ? ' posición por convocar' : ' posiciones por convocar') + '. Se puede hacer tocando los triángulos con +.</span>' : '';
@@ -943,8 +945,9 @@ function fichaHtml() {
     }
     if (act && pid === M.me) h += irmeHtml();
   } else {
-    var tb = MSEL.b, TOP = Math.max(1, S.arbol ? Math.max(S.arbol.completo || 0, S.arbol.enProceso || 0) : 1), m = Math.max(0, TOP - mlen(tb)), op = !!M.open[tb], compl = op && slotsOf(tb).every(function (x) { return !!M.people[pidOfSlot(x)]; });
-    h += '<b class="name">' + esc(triNom(tb)) + '</b><span class="small muted">Sus posiciones están en el alcance ' + (mlen(tb) + 1) + '. De ella cuelgan ' + num(Math.pow(3, m)) + ' posiciones hasta el alcance ' + TOP + ' del árbol · ' + (!op ? 'todavía sin abrir' : compl ? 'completa' : 'a medias') + '</span>';
+    var tb = MSEL.b, op = !!M.open[tb], compl = op && slotsOf(tb).every(function (x) { return !!M.people[pidOfSlot(x)]; });
+    if (tb === '' && S.arbol && S.arbol.acordado) return ''; // el centro del árbol es el acuerdo de todas las personas: se lee en Aportes y Acuerdos
+    h += '<b class="name">' + esc(triNom(tb)) + '</b><span class="small muted">' + (!op ? 'Todavía no se abrió' : compl ? 'Completa' : 'En proceso') + '</span>';
     h += '<div class="chips">' + slotsOf(tb).map(function (sl) { var p = pidOfSlot(sl), a = !!M.people[p]; return '<span class="chipt" style="--c:' + (a ? 'var(--sap)' : 'var(--line)') + '">' + sl + ' · ' + esc(a ? M.people[p] : M.invited[p] ? 'Convocada' : 'P' + sl) + '</span>'; }).join('') + '</div>' ;
   }
   return h;
@@ -1201,7 +1204,7 @@ function borrarBorradores() { try { Object.keys(localStorage).forEach(function (
 function traerHist(id) { return HIST[id] ? Promise.resolve(HIST[id]) : call('verEscrito', ARBOL, id).then(function (l) { HIST[id] = l; return l; }); }
 // Lleva la vista a la sección. Al tocar el dibujo, solo si quedó fuera de la pantalla, y sin taparlo.
 function aycVer(arriba) {
-  var a = arriba ? $('#ayc') : $('#ficha'); if (!a) return; var y = a.getBoundingClientRect().top;
+  var f = $('#ficha'), a = arriba || (f && f.hidden) ? $('#ayc') : f; if (!a) return; var y = a.getBoundingClientRect().top;
   if (arriba) { var n = $('.nav'); window.scrollBy({ top: y - (n ? n.offsetHeight + 18 : 12), behavior: 'smooth' }); }
   else if (y > window.innerHeight * 0.75) window.scrollBy({ top: y - window.innerHeight * 0.55, behavior: 'smooth' });
 }
@@ -1225,7 +1228,8 @@ function lineaProp(b) { var s = estadoProp(b); return linea(esc(triNom(b)), esc(
 
 // ---- la sección cuando no se eligió nada en el dibujo ----
 function panelHtml() {
-  var pista = '<p class="small muted">' + (TAB === 'mapa' ? 'Al tocar una persona o una unión en el dibujo se ve acá lo que escribieron.' : '') + '</p>';
+  var pista = TAB === 'mapa' && Object.keys(E_().aportes).some(tieneAporte) ? '<p class="small muted">Al tocar a una persona en el árbol se lee su aporte. Al tocar el centro del árbol se lee el acuerdo de todas las personas.' +
+    (S.arbol && S.arbol.enProceso > 1 ? ' Al tocar el centro de otra tríada se lee su propuesta para enriquecerlo.' : '') + '</p>' : '';
   if (!S.arbol || !S.arbol.acordado) return '<p class="small">Se abre cuando la semilla acuerde el tema.</p>' + pista;
   var e = E_(), h = '';
   if (e.miLugar) h += '<div class="acuerdo hecho"><b>¿Seguís en este árbol?</b><span class="small">Tu tríada no logró ubicarte. Si no se confirma, tu posición vuelve a Por convocar el ' + esc(e.miLugar) + '.</span><div class="btns"><button type="button" id="sigoBtn">Sigo en el árbol</button></div></div>';
@@ -1237,12 +1241,12 @@ function panelHtml() {
   h += liberarHtml(function () { return true; }) + objeciones();
   return h + pista;
 }
-function acuerdoPanel() {
-  var e = E_(), a = e.hecho, p = e.prox, R = e.ronda, base = pidsDe(''), h = '';
-  if (a) h += '<div class="acuerdo hecho"><b class="name">El acuerdo</b>' + escritoHtml(a, e.versiones, 'Acuerdo del alcance ' + a.alcance + ', hecho el ' + esc(a.fecha)) + '<span class="small muted">' + a.si + ' de acuerdo' + (a.reservas ? ' · ' + a.reservas + (a.reservas === 1 ? ' sigue con una reserva' : ' siguen con una reserva') : '') + '</span></div>';
+function acuerdoPanel(centro) {
+  var nom = centro ? '' : '<b class="name">El acuerdo</b>', e = E_(), a = e.hecho, p = e.prox, R = e.ronda, base = pidsDe(''), h = '';
+  if (a) h += '<div class="acuerdo hecho">' + nom + escritoHtml(a, e.versiones, 'Acuerdo del alcance ' + a.alcance + ', hecho el ' + esc(a.fecha)) + '<span class="small muted">' + a.si + ' de acuerdo' + (a.reservas ? ' · ' + a.reservas + (a.reservas === 1 ? ' sigue con una reserva' : ' siguen con una reserva') : '') + '</span></div>';
   if (R === 1 && !p) {
     var falta = base.filter(function (x) { return !tieneAporte(x); }), listo = base.length === 3 && !falta.length;
-    return h + '<div class="acuerdo"><b class="name">El acuerdo</b><span class="small">' + (base.length < 3 ? 'Lo empiezan las tres primeras personas, cuando estén.' : falta.length ? 'Lo empiezan las tres primeras personas. Falta' + (falta.length > 1 ? 'n los aportes de ' : ' el aporte de ') + esc(juntar(falta.map(function (x) { return M.people[x]; }))) + '.' : 'Están los tres aportes: ' + esc(juntar(base.map(function (x) { return M.people[x]; }))) + ' ya pueden escribir el primer acuerdo.') + '</span>' +
+    return h + '<div class="acuerdo">' + nom + '<span class="small">' + (base.length < 3 ? 'Lo empiezan las tres primeras personas, cuando estén.' : falta.length ? 'Lo empiezan las tres primeras personas. Falta' + (falta.length > 1 ? 'n los aportes de ' : ' el aporte de ') + esc(juntar(falta.map(function (x) { return M.people[x]; }))) + '.' : 'Están los tres aportes: ' + esc(juntar(base.map(function (x) { return M.people[x]; }))) + ' ya pueden escribir el primer acuerdo.') + '</span>' +
       (listo && esBase() ? '<div class="btns"><button type="button" data-acmod="1">Escribir el primer acuerdo</button></div>' : '') + '</div>';
   }
   h += '<div class="acuerdo"><b class="name">' + (R === 1 ? 'El primer acuerdo' : 'La próxima versión') + '</b>';
@@ -1313,13 +1317,14 @@ function quitarApHtml(x) {
 function idosHtml(f) {
   return E_().idos.filter(f).map(function (o) { return '<div class="aporte"><b class="small">Aporte de ' + esc(o.nombre) + ' <span class="muted" style="font-weight:400">· Ya no está en el árbol</span></b>' + escritoHtml(o, o.versiones, aporteEt(o)) + quitarApHtml(o) + '</div>'; }).join('');
 }
-// ---- en la ficha de una unión: los tres aportes y, debajo, la propuesta de la tríada (o el acuerdo, si es la base) ----
+// ---- al tocar una unión: en el centro del árbol, el acuerdo de todas las personas; en las demás tríadas, su propuesta y, debajo, los aportes ----
 function unionHtml(b) {
   if (!S.arbol || !S.arbol.acordado || !M.open[b]) return '';
-  var pids = pidsDe(b), sl = slotsOf(b).map(pidOfSlot), h = pids.map(aporteDe).join('') + idosHtml(function (o) { return sl.indexOf(o.pos) >= 0; });
-  if (b === '') return h + acuerdoPanel();
+  var pids = pidsDe(b), sl = slotsOf(b).map(pidOfSlot), h = '', n = S.arbol.personas || 0;
+  if (b === '') return '<h3>El acuerdo del árbol</h3><span class="small muted">' + nPers(n) + '</span>' + acuerdoPanel(true);
+  var ap = pids.map(aporteDe).join('') + idosHtml(function (o) { return sl.indexOf(o.pos) >= 0; }), rec = '';
   var p = propDe(b), act = p && p.actual, s = estadoProp(b), mio = pids.indexOf(M.me) >= 0, R = E_().ronda, k = alcTri(b);
-  if (k < R) h += slotsOf(b).map(function (c) { var q = propAhora(c); return enviada(q) ? propHtml(c, q) : ''; }).join('');
+  if (k < R) rec = slotsOf(b).map(function (c) { var q = propAhora(c); return enviada(q) ? propHtml(c, q) : ''; }).join('');
   h += '<div class="acuerdo' + (enviada(p) ? ' hecho' : '') + '"><b class="name">Propuesta para enriquecer el acuerdo</b>';
   if (p) h += escritoHtml(p, p.versiones, (act ? '' : 'Para el acuerdo del alcance ' + p.alcance + ' · ') + 'Escribió ' + esc(p.nombre) + ' el ' + esc(p.fecha));
   if (!p || !act || p.estado !== 'Propuesto' || !p.espero) h += '<span class="small muted">' + esc(s.t) + '</span>';
@@ -1328,7 +1333,7 @@ function unionHtml(b) {
     else if (act && p.estado === 'Lista') h += '<div class="btns"><button type="button" class="ghost" data-prmod="' + b + '">Proponer un cambio</button></div>';
     else if (s.listo) h += '<div class="btns"><button type="button" data-prmod="' + b + '">' + (k < R ? 'Reunir las propuestas' : 'Escribir la propuesta') + '</button></div>';
   }
-  return h + '</div>';
+  return h + '</div>' + rec + ap;
 }
 function goUnion(b) {
   MSEL = { type: 't', b: b };
@@ -1438,11 +1443,12 @@ function novedadesHtml() {
   if (!l.length) return '<p class="small muted">Todavía no hay novedades en tus árboles.</p>';
   return '<section class="pasos">' + l.map(function (x) { return irBtn(x, '<span' + (x.f > desde ? ' class="nueva"' : '') + '><span>' + (x.nombre ? '<b>' + esc(x.nombre) + '</b> ' : '') + esc(x.que) + '</span><span class="small muted">' + esc(x.titulo) + ' · ' + cuando(x.f) + '</span></span>'); }).join('') + '</section>';
 }
-function navA(k) {
+function ponerNav(k) {
   if (k !== 'novedades') VISTAS = null;
   else if (NAV !== 'novedades') { VISTAS = S.correos.visto; if (nuevas()) call('marcarVistas', TOKEN).catch(function () {}); S.correos.visto = Date.now(); }
-  NAV = k; PERFIL = false; ESC = null; render(); window.scrollTo(0, 0);
+  NAV = k;
 }
+function navA(k) { ponerNav(k); PERFIL = false; ESC = null; render(); window.scrollTo(0, 0); }
 // Lleva al lugar exacto de una acción o una novedad.
 function irLugar(arbol, ir) {
   NAV = 'arboles'; VISTAS = null; PERFIL = false;
@@ -1585,11 +1591,12 @@ function subtituloHtml() {
   if (!a) return '<div><h1>' + nPers(S.activos || 0) + '</h1></div>';
   function dato(k, v) { return '<span>' + k + ': <b>' + v + '</b></span>'; }
   function ren(l) { return '<div>' + l.join('<i aria-hidden="true">|</i>') + '</div>'; }
-  var alc = [], h = '<div class="ficha">';
-  if (a.completo) alc.push(dato('Alcance completo', 'A' + a.completo));
-  if (a.enProceso) alc.push(dato(alc.length ? 'En proceso' : 'Alcance en proceso', 'A' + a.enProceso));
-  if (alc.length) h += ren(alc);
-  h += ren([dato('Personas', num(a.personas || 0)), dato('Posiciones', num(a.posiciones || 0))]);
+  var h = '<div class="ficha">';
+  // Los alcances que todavía no se completaron, hasta el más alto con alguien Aceptado; si no falta ninguno, el más alto.
+  var top = a.enProceso || 0, faltan = [];
+  for (var k = (a.completo || 0) + 1; k <= top; k++) faltan.push('A' + k);
+  if (top) h += ren(['<span>Alcance: <b>' + (faltan.length ? juntar(faltan) + ' En proceso' : 'A' + top + ' Completo') + '</b></span>']);
+  h += ren([dato('Personas', num(a.personas || 0) + (top ? ' de ' + num(Math.pow(3, top)) : '')), dato('Posiciones', num(a.posiciones || 0))]);
   if (S.me) h += S.me.estado === 'Convocada' ? '<div>Te convocaron a la posición <b>' + esc(S.me.pos) + '</b></div>' : ren([dato('Tu posición', esc(S.me.pos))]);
   if (a.acordado && a.anoto && !PROP) h += '<div><button type="button" class="link small" id="temaCorregir" style="color:var(--ink)">Modificar el tema o el lugar</button></div>';
   return h + '</div>';
@@ -1644,7 +1651,7 @@ function render() {
   h += pedidosCard();
   h += '<div class="tabs" role="tablist" aria-label="Cómo ver la red"><button type="button" role="tab" data-tab="mapa" aria-selected="' + (TAB === 'mapa') + '">Árbol</button><button type="button" role="tab" data-tab="lista" aria-selected="' + (TAB === 'lista') + '">Lista</button></div>';
   h += searchHtml();
-  h += TAB === 'mapa' ? mapHtml() + mlegend() : listHtml();
+  h += TAB === 'mapa' ? mapHtml() : listHtml();
   if (S.arbol) h += '<section class="card ayc" id="ayc"><h2>Aportes y Acuerdos</h2><div class="mcard" id="mcard" aria-live="polite"></div></section>';
   if (visita) h += '<div class="btns"><button type="button" class="ghost" data-ir="inicio">Volver al inicio</button><button type="button" data-ir="entrar">Entrar</button></div>';
   }
@@ -1659,7 +1666,7 @@ function render() {
   document.documentElement.classList.toggle('inicio', !!$('#heroLogo'));
   if ($('#heroLogo')) { if (HERO.done) heroDraw(0); else if (!HERO.raf) heroPlay(); }
   var sw = $('.sheet-wrap'), sm = $('#sheetMore'); if (sw && sm) sm.hidden = sw.scrollWidth <= sw.clientWidth + 2;
-  bind();
+  bind(); paso();
 }
 function bind() {
   escBind(); navBind();
@@ -1849,6 +1856,63 @@ function bind() {
     b.onclick = function () { if (BUSY) return; busy(true); call('reenviarInvitacion', TOKEN, ARBOL, b.getAttribute('data-resend')).then(function () { busy(false); toast('Convocatoria reenviada'); }).catch(function (err) { busy(false); toast(errMsg(err), true); }); };
   });
 }
+// ---------- atrás y adelante: las flechas del navegador y el gesto o botón del celular ----------
+// Cada pantalla se anota en el historial del navegador. Solo cambia lo que se mira: nunca deshace algo guardado o enviado.
+// En la app dentro de Google no se usa (vive en un marco ajeno).
+var PASO = { i: 0, listo: false, reloj: 0, aplica: 0, volviendo: false, y: {}, y0: 0 };
+['pointerdown', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, function () { PASO.y0 = window.scrollY; }, true); });
+function lugarAhora() {
+  var yo = !!(S && S.yo), l = { u: yo ? 1 : 0 };
+  if (yo) { l.n = NAV; if (PERFIL) l.p = 1; } else l.v = !S || modoVisita() ? VISTA : 'puerta';
+  if (S && S.arbol && (yo ? NAV === 'arboles' : VISTA === 'red')) { l.a = S.arbol.id; l.t = TAB; if (MSEL) l.s = MSEL.type === 'p' ? { type: 'p', pid: MSEL.pid } : { type: 't', b: MSEL.b }; }
+  return l;
+}
+function claveLugar(l, sinSel) { return JSON.stringify([l.u, l.n || '', l.p || 0, l.v || '', l.a || '', l.t || '', sinSel || !l.s ? '' : l.s.type + ':' + (l.s.type === 'p' ? l.s.pid : l.s.b)]); }
+function anotar(como, l, antes) {
+  var st = { l: l, i: PASO.i, antes: antes || '' };
+  if (history.state && history.state.wm) st.wm = history.state.wm; // las claves del enlace: para que recargar no pierda la convocatoria
+  try { history[como](st, ''); } catch (e) {}
+}
+// Al final de cada cambio de pantalla. Espera un instante para que abrir un árbol y elegir a alguien ahí sea un solo paso.
+function paso() { if (API_URL && !PASO.reloj) PASO.reloj = setTimeout(function () { PASO.reloj = 0; pasoYa(); }, 0); }
+function pasoYa() {
+  if (PASO.aplica || PASO.volviendo || (!S && (TOKEN || INV || ACC || CONF))) return;
+  var l = lugarAhora(), st = history.state, v = st && st.l;
+  if (!PASO.listo) { PASO.listo = true; PASO.i = (st && st.i) || 0; try { history.scrollRestoration = 'manual'; } catch (e) {} anotar('replaceState', l, st && st.antes); return; }
+  if (!v) { anotar('replaceState', l); return; }
+  if (claveLugar(v) === claveLugar(l)) return;
+  if (v.u !== l.u) { anotar('replaceState', l); return; } // entrar o salir no es un paso
+  // Cerrar lo que se había abierto (la persona elegida o Mi perfil) es volver.
+  if (((v.s && !l.s) || (v.p && !l.p)) && st.antes === claveLugar(l)) { PASO.volviendo = true; history.back(); return; }
+  // Tocar a varias personas seguidas es un solo paso.
+  if (v.s && claveLugar(v, true) === claveLugar(l, true)) { anotar('replaceState', l, st.antes); return; }
+  PASO.y[PASO.i] = PASO.y0; PASO.i++;
+  anotar('pushState', l, claveLugar(v));
+}
+function irALugar(l, y) {
+  var n = ++PASO.n0, cambia = l.a && (!S.arbol || S.arbol.id !== l.a);
+  PASO.aplica = n;
+  ESC = null; QCONF = null; RENAME = null; IRME = false; PERFIL = !!l.p; // lo que se estaba escribiendo queda como borrador
+  if (l.u) { if (l.n !== NAV) ponerNav(l.n); } else if (l.v !== 'puerta') VISTA = l.v;
+  if (l.t && l.t !== TAB) { TAB = l.t; lsSet('wm_tab', TAB); }
+  if (!cambia) MSEL = l.s || null;
+  render();
+  function fin() { if (PASO.aplica !== n) return; PASO.aplica = 0; window.scrollTo(0, y || 0); anotar('replaceState', lugarAhora(), history.state && history.state.antes); }
+  if (!cambia) return fin();
+  var b = document.querySelector('.tcard[data-tree="' + l.a + '"]'); if (b) marcarAbriendo(b);
+  switchTree(l.a).then(function () { if (PASO.aplica !== n) return; if (l.s && S.arbol && S.arbol.id === l.a) { MSEL = l.s; if (TAB === 'mapa') mdraw(); mcard(); } fin(); });
+}
+PASO.n0 = 0;
+window.addEventListener('popstate', function (e) {
+  var st = e.state; if (!API_URL || !st || !st.l) return;
+  var atras = st.i < PASO.i; PASO.y[PASO.i] = window.scrollY; PASO.i = st.i; PASO.volviendo = false;
+  if (!S) { VISTA = st.l.v || 'inicio'; if (VISTA === 'inicio') portada(); else pantallaCarga(); return; }
+  var ahora = lugarAhora();
+  if (!PASO.aplica && claveLugar(st.l) === claveLugar(ahora)) return;
+  // Pantallas de antes de entrar, o de adentro después de salir: no se muestran, se saltean.
+  if (st.l.u !== ahora.u) { anotar('replaceState', ahora); if (atras && st.i > 0) history.back(); return; }
+  irALugar(st.l, PASO.y[st.i]);
+});
 // Si se abrió desde el botón de un aviso, entra como quien recibió el correo (aunque hubiera otra sesión abierta).
 window.addEventListener('storage', function (e) {
   if (e.key === 'wm_red_token' && e.newValue && e.newValue !== TOKEN) { TOKEN = e.newValue; LOGIN = null; LAST_STATE = ''; load(); }

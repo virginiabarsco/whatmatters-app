@@ -154,12 +154,21 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.fill('#escTxt', 'Reunida'); await page.fill('#escNoInt', 'Lo de Seis: no entra en el tema.'); await page.click('#escForm button[type=submit]'); await page.waitForTimeout(250);
   await ev(() => ['a', 'b'].forEach(k => aceptarPropuesta(T[k], 't1', st(k).propuestas['1'].id)));
   ok('llega a la base', await ev(() => st('x').propuestas['1'].estado === 'Lista' && st('x').propuestas['1'].alcance === 3 && /Seis/.test(st('x').propuestas['1'].noInt)));
-  // --- convocar, pegado al dibujo
+  // --- convocar, debajo de la leyenda
   await ver('w'); await ev(() => goMap('2.1.2')); await page.waitForTimeout(600);
-  const po = await ev(() => ['#map', '#ficha form.inv', '.mlegend', '#ayc'].map(q => document.querySelector(q) ? document.querySelector(q).getBoundingClientRect().top : -1e6));
-  ok('convocar va pegado al dibujo, y después leyenda y Aportes y Acuerdos', po.every((y, i) => !i || y > po[i - 1]) && /El acuerdo/.test(await txt('#mcard')), po.join());
+  const po = await ev(() => ['#map', '.mlegend', '#ficha form.inv', '#ayc'].map(q => document.querySelector(q) ? document.querySelector(q).getBoundingClientRect().top : -1e6));
+  ok('la leyenda va pegada al árbol, y después convocar y Aportes y Acuerdos', po.every((y, i) => !i || y > po[i - 1]) && /El acuerdo/.test(await txt('#mcard')), po.join());
   await page.screenshot({ path: SHOT('esc-convocar'), fullPage: true });
   await ev(() => goMap(M.me)); await page.waitForTimeout(500); ok('Irme solo en la ficha propia', await page.locator('#ficha #irmeSi').count() === 1); await page.screenshot({ path: SHOT('esc-propia'), fullPage: true });
+  // --- tocar los centros
+  await ver('v'); const fr = await txt('#mcard');
+  ok('frase con tríadas de alcance 2', /se lee el acuerdo de todas las personas\. Al tocar el centro de otra tríada/.test(fr), fr);
+  await ev(() => { MSEL = { type: 't', b: '' }; mdraw(); mcard(); aycVer(); }); await page.waitForTimeout(500);
+  const cen = await txt('#mcard'); ok('centro del árbol: el acuerdo de todas las personas, sin aportes ni nombres de la semilla', /El acuerdo del árbol\n+\d+ personas/.test(cen) && /La palabra dada, con un encuentro/.test(cen) && !/Aporte de/.test(cen) && await ev(() => document.querySelector('#ficha').hidden), cen);
+  await page.screenshot({ path: SHOT('esc-centro'), fullPage: true });
+  await ev(() => { MSEL = { type: 't', b: '1' }; mdraw(); mcard(); }); await page.waitForTimeout(200);
+  const tri = await txt('#mcard'), fi = await txt('#ficha'); ok('otra tríada: propuesta primero, aportes después', tri.indexOf('Propuesta para enriquecer') >= 0 && tri.indexOf('Propuesta para enriquecer') < tri.indexOf('Aporte de') && /Completa|En proceso/.test(fi) && !/cuelgan/.test(fi), fi + tri);
+  await page.screenshot({ path: SHOT('esc-triada'), fullPage: true });
   // --- salir, volver, quitar, visitante, lista
   await ev(() => { responder(T.l, 't1', 'camino', 'No es lo mío.', ''); responder(T.l, 't1', 'quedo', '', ''); }); ok('quedarse retira el otro camino', await ev(() => !st('l').miCamino && st('x').caminos.length === 1));
   ok('quitar un aporte: solo administradora', /administradora/.test(await t("quitarAporte(T.w,'t1',st('w').aportes['3'].id)")));
