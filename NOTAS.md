@@ -104,6 +104,17 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 
 **Encabezado del árbol (diseño de Virginia, 25 dic; publicado en la prueba el 25 dic; falta su revisión):** renglón 1: tema · lugar y Modificar; renglón 2: Alcance; renglón 3: «Personas: 9 de 9 | Posiciones: 12 de 12 | Tu posición: 1». El total de posiciones es 3 + 9 + 27… hasta el alcance más alto con alguien. Al publicar: `python3 web/construir.py` y volver atrás `docs/index.html`.
 
+**Responder, aportar y modificar (decidido por Virginia el 25 dic, conversado con Opus; SIN PROGRAMAR; con Sonnet, cuando ella lo pida):**
+- **Quien escribió no responde:** ve «Escribiste el acuerdo el …» y el botón «Modificar» (no «Modificar el texto»). Sin «Respondiste que estás de acuerdo», sin reserva ni otro camino, y no se cuenta entre quienes respondieron.
+- **Solo modifica quien escribió** (primer acuerdo y propuestas de las tríadas). Si ya había respuestas o aceptaciones, se piden de nuevo. Si quien escribió se fue del árbol, puede modificar cualquiera de las otras dos. La próxima versión, mientras se suman propuestas, la sigue actualizando cualquiera de la semilla.
+- **Quienes no escribieron, cuatro botones en dos renglones:** «De acuerdo» | «Aportar» / «Sigo, con una reserva» | «Tomo otro camino». Iguales en el primer acuerdo y en las versiones siguientes. En las propuestas de las tríadas: «Aceptar» y «Aportar» (sale «Proponer un cambio»).
+- **Después de responder:** «Respondiste que estás de acuerdo», «Aportar» y un enlace «Cambiar mi respuesta» que vuelve a mostrar los botones.
+- **Quién falta:** «Faltan tu respuesta y la de Impor.»; quien ya no falta lee «Faltan las respuestas de Virginia e Impor.»
+- **Acciones:** «Responder al acuerdo» (sin «primer»).
+- **Historial de aportes:** «Aportar» suma siempre un aporte nuevo, sin pisar los anteriores. Al tocar a la persona se leen todos, con fecha, el más nuevo arriba. Quien escribió el acuerdo recibe un aviso y decide si lo modifica. Aportar no cuenta como respuesta. Si el texto ya está fijo, el aporte lo lee su tríada del alcance siguiente.
+- **Un aporte se puede modificar o borrar siempre;** solo queda constancia de que fue modificado o borrado, con la fecha. Nadie tiene que mantener algo en su historial si no quiere.
+- **La reserva** es para cuando ya se conversó y se decidió no incluir algo: la persona acepta para no frenar y deja constancia de su matiz.
+
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
 - Cuenta como su parte: la tríada puede escribir su propuesta. Al tocar a la persona se lee «Se sumó al acuerdo del alcance N». Puede escribir un aporte más adelante y lo reemplaza.
