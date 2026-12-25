@@ -135,8 +135,10 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - «El acuerdo» y «La próxima versión»: del mismo tamaño entre sí, un poco más chicos que «Aportes y Acuerdos».
 - Aporte pendiente: «Escribir mi aporte» y «Me sumo al acuerdo» van dentro de «La próxima versión», debajo de «Se escribe con las propuestas del alcance…», y no se repiten en «Tu aporte».
 - Líneas finas de los recuadros: más gruesas y con más contraste, en modo claro y oscuro.
-- «Mi perfil», arriba: botón como los otros, no enlace.
+- Arriba, dos botones: el nombre de pila («Virginia»), que abre el perfil, y «Salir». Reemplazan a «Mi perfil» y a «Virginia Barsco · salir».
 - Acciones: «Escribir tu aporte en el árbol» y «Su aporte en el árbol» (plural «Sus aportes en el árbol»); debajo sigue el nombre del árbol.
+- Acciones sobre el acuerdo: «Escribir el acuerdo del árbol», «Responder al acuerdo del árbol», «Su respuesta al acuerdo del árbol».
+- Orden de la sección (pedido por Virginia): recuadro del acuerdo · Tu aporte · Propuestas para enriquecerlo (sin un renglón por tríada: se leen tocando el árbol) · Reservas y otros caminos. Detalles en conversación.
 
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
