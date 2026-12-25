@@ -171,12 +171,19 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Tres recuadros: «Tu aporte», «Propuestas de las tríadas» y «Reservas y otros caminos»; «La próxima versión» va separada con una línea dentro de Propuestas.
 - En Propuestas: «Tu tríada: …» y «Todo el árbol: N de M tríadas ya enviaron su propuesta».
 
-**Revisión de la versión 81 (decidido por Virginia el 25 dic; SIN PROGRAMAR):**
+**Revisión de la versión 81 (decidido por Virginia el 25 dic; PUBLICADO EN LA PRUEBA, versión 82; la principal no se toca):**
 - Convocar en la propia tríada: sale «Está en la tríada de…». En las de otras personas sigue.
 - Centro de una tríada de un alcance que todavía no tiene a nadie: «A2», no «A2 de 1».
 - Propuestas, «Tu tríada» incompleta: «falta convocar a dos personas» con el botón «Convocar» (a la primera posición libre) si le toca; «falta que Amanda convoque a una persona» o «falta que una persona acepte la convocatoria», sin botón.
-- Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil (contenido por acordar).
+- Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
+
+**Perfil de otra persona y «Contactar» (decidido por Virginia el 25 dic; en la versión 82 de la prueba):**
+- Pantalla propia: «← Volver al árbol», nombre, Lo que importa, Ciudad, Un posible punto de encuentro, «Contactar», «Árboles que compartimos» y después los demás. Nunca el correo ni qué correos recibe. Lo no cargado no se muestra.
+- Contactar: se escribe en la app y llega por correo con el nombre y el correo de quien escribe; se contesta respondiendo ese correo. Antes de enviar se avisa que la otra persona va a ver el correo propio.
+- Puede contactar quien haya entrado a la app. Límite: 5 mensajes por día por persona y 1 por día a la misma persona. Hasta 1000 letras. El correo no lleva enlace para entrar (al responder se citaría).
+- «Correos que querés recibir»: «Mensajes de otras personas de la red», marcado por defecto; sin marcar, el perfil no tiene «Contactar».
+- Cómo quedó: `perfilDe` y `contactar` en `Code.gs`; pruebas en `test/regresion-contacto.js`.
 
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
