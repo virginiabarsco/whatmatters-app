@@ -221,6 +221,9 @@ html.claro .asel { border-top-color: var(--sap); }
 .mcard .small { font-size: 15px; }
 .asel { display: grid; gap: 2px; margin-top: 10px; padding-top: 12px; border-top: 2px solid var(--ink); }
 .asel h2 { font-size: 24px; }
+.atit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .atit h2 { overflow-wrap: anywhere; } .atit .apunto { color: var(--muted); font-weight: 700; } .atit .link { min-height: 32px; }
+.ficha span { white-space: nowrap; }
+@media (max-width: 480px) { .atit .apunto { display: none; } }
 .mis-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .tbar.ajeno { border-style: dashed; }
 
@@ -276,7 +279,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 #modo, #logout, .tool, .tabs, .lfilt { border: 2px solid var(--accent); }
 .ficha { display: grid; gap: 4px; margin-top: -6px; font-size: 16px; color: var(--muted); }
 .ficha b { color: var(--ink); font-weight: 700; }
-.ficha i { font-style: normal; margin: 0 10px; opacity: .5; }
+/* La barra va a la izquierda de cada dato y la del primero de cada renglón queda oculta: al bajar de renglón no sobra ninguna. */
+.ren { overflow: hidden; } .ren > div { display: flex; flex-wrap: wrap; gap: 4px 0; margin-left: -11px; } .ren span { padding: 0 10px; border-left: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); line-height: 1.25; }
 .alug { display: block; font-family: var(--display); font-size: 18px; font-weight: 500; color: var(--ink); }
 .tcard.abriendo { opacity: .75; cursor: progress; }
 .tcard.cur { border: 2px solid var(--accent); box-shadow: var(--glow); }
@@ -1491,7 +1495,8 @@ function correosHtml() {
 function arbolInfo() {
   var a = S.arbol; if (!a) return '';
   var h = '', lug = a.acordado && a.lugar ? '<span class="alug">' + esc(a.lugar) + '</span>' : '';
-  if (S.yo) return '<div class="asel" id="arbolSel"><h2>' + esc(a.titulo) + '</h2>' + lug + (!S.me ? '<span class="small muted">No estás en este árbol</span>' : '') + '</div>';
+  if (S.yo) return '<div class="asel" id="arbolSel"><div class="atit"><h2>' + esc(a.titulo) + '</h2>' + (lug ? '<span class="apunto" aria-hidden="true">·</span>' + lug : '') +
+    (a.acordado && a.anoto && !PROP ? '<button type="button" class="link small" id="temaCorregir" style="color:var(--ink)" aria-label="Modificar el tema o el lugar">Modificar</button>' : '') + '</div>' + (!S.me ? '<span class="small muted">No estás en este árbol</span>' : '') + '</div>';
   if (!S.yo) h += '<div class="tbar"><span><span class="k">Árbol</span><span class="v">' + esc(a.titulo) + '</span>' + lug + '</span></div>';
   else if (!S.me) h += '<div class="tbar ajeno"><span><span class="k">Estás mirando</span><span class="v">' + esc(a.titulo) + '</span><span class="small muted" style="display:block">No estás en este árbol</span></span></div>';
   return h;
@@ -1598,15 +1603,17 @@ function subtituloHtml() {
   var a = S.arbol;
   if (!a) return '<div><h1>' + nPers(S.activos || 0) + '</h1></div>';
   function dato(k, v) { return '<span>' + k + ': <b>' + v + '</b></span>'; }
-  function ren(l) { return '<div>' + l.join('<i aria-hidden="true">|</i>') + '</div>'; }
+  function ren(l) { return '<div class="ren"><div>' + l.join('') + '</div></div>'; }
   var h = '<div class="ficha">';
   // Los alcances que todavía no se completaron, hasta el más alto con alguien Aceptado; si no falta ninguno, el más alto.
   var top = a.enProceso || 0, faltan = [];
   for (var k = (a.completo || 0) + 1; k <= top; k++) faltan.push('A' + k);
   if (top) h += ren(['<span>Alcance: <b>' + (faltan.length ? juntar(faltan) + ' En proceso' : 'A' + top + ' Completo') + '</b></span>']);
-  h += ren([dato('Personas', num(a.personas || 0) + (top ? ' de ' + num(Math.pow(3, top)) : '')), dato('Posiciones', num(a.posiciones || 0))]);
-  if (S.me) h += S.me.estado === 'Convocada' ? '<div>Te convocaron a la posición <b>' + esc(S.me.pos) + '</b></div>' : ren([dato('Tu posición', esc(S.me.pos))]);
-  if (a.acordado && a.anoto && !PROP) h += '<div><button type="button" class="link small" id="temaCorregir" style="color:var(--ink)">Modificar el tema o el lugar</button></div>';
+  // Posiciones hasta el alcance más alto con alguien: 3 + 9 + 27…
+  var cif = [dato('Personas', num(a.personas || 0) + (top ? ' de ' + num(Math.pow(3, top)) : '')), dato('Posiciones', num(a.posiciones || 0) + (top ? ' de ' + num((Math.pow(3, top + 1) - 3) / 2) : ''))];
+  if (S.me && S.me.estado !== 'Convocada') cif.push(dato('Tu posición', esc(S.me.pos)));
+  h += ren(cif);
+  if (S.me && S.me.estado === 'Convocada') h += '<div>Te convocaron a la posición <b>' + esc(S.me.pos) + '</b></div>';
   return h + '</div>';
 }
 function ciudadCard() {
