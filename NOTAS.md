@@ -126,7 +126,7 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Cuando faltan más de seis personas (sin contar a quien mira), los cinco nombres que aparecen son primero los de sus tríadas y después los demás; el resto, «y N más».
 - «Tu tríada» / «Tus tríadas»: ya cambia sola según haya una o más; queda así.
 
-**Retoques de Aportes y Acuerdos (decidido por Virginia el 25 dic, después de ver la versión 78; SIN PROGRAMAR, cuando ella lo pida):**
+**Retoques de Aportes y Acuerdos (decidido por Virginia el 25 dic, después de ver la versión 78; PUBLICADO EN LA PRUEBA (versión 79), pendiente de revisión; la principal no se toca, cuando ella lo pida):**
 - Leyenda: sale «Ya acordaron». El color en el árbol queda.
 - Tocar el centro del árbol lleva directo a la sección, sin vista aparte ni «Volver» (con eso desaparece «9 personas» debajo de «El acuerdo del árbol»). Al tocar una persona u otra tríada, el enlace dice solo «← Volver».
 - Centro del árbol: solo «A1 de 2», sin la cantidad de personas.
@@ -140,9 +140,9 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Acciones sobre el acuerdo: «Escribir el acuerdo del árbol», «Responder al acuerdo del árbol», «Su respuesta al acuerdo del árbol».
 - Orden de la sección (pedido por Virginia): recuadro del acuerdo · Tu aporte · Propuestas para enriquecerlo (sin un renglón por tríada: se leen tocando el árbol) · Reservas y otros caminos. Detalles en conversación.
 
-**Sección, orden y detalles (decidido por Virginia el 25 dic; SIN PROGRAMAR):** «Escribir mi aporte» y «Me sumo al acuerdo» van en «Tu aporte», debajo del acuerdo (reemplaza lo de ponerlos en «La próxima versión»). «Propuestas para enriquecerlo»: un renglón que resume («Llegaron 2 de 9 propuestas del alcance 3») y un botón solo cuando a la persona le toca algo. «La próxima versión» va dentro de «Propuestas»; no aparece hasta que se escribe; cuando espera respuestas, sube debajo del acuerdo. En el formulario de la reserva sale «Seguís en el árbol».
+**Sección, orden y detalles (decidido por Virginia el 25 dic; PUBLICADO EN LA PRUEBA (versión 79), pendiente de revisión; la principal no se toca):** «Escribir mi aporte» y «Me sumo al acuerdo» van en «Tu aporte», debajo del acuerdo (reemplaza lo de ponerlos en «La próxima versión»). «Propuestas para enriquecerlo»: un renglón que resume («Llegaron 2 de 9 propuestas del alcance 3») y un botón solo cuando a la persona le toca algo. «La próxima versión» va dentro de «Propuestas»; no aparece hasta que se escribe; cuando espera respuestas, sube debajo del acuerdo. En el formulario de la reserva sale «Seguís en el árbol».
 
-**Tomar otro camino (decidido por Virginia el 25 dic; SIN PROGRAMAR; reemplaza lo de avisar a la tríada y confirmar después):**
+**Tomar otro camino (decidido por Virginia el 25 dic; PUBLICADO EN LA PRUEBA (versión 79), pendiente de revisión; la principal no se toca; reemplaza lo de avisar a la tríada y confirmar después):**
 - Se escribe cuando ya se habló: un solo paso, sin aviso previo, sin «Me quedo» ni etapa de espera. Sin la palabra «fork» en ningún lado.
 - Pantalla «Tomar otro camino»: dos opciones para elegir, «Irme de este árbol» («Mi posición queda libre para otra persona.») y «Plantar otro árbol con el mismo tema» («Convoco a dos personas para empezar el nuevo.»); después «¿Qué te lleva a tomar otro camino?» (opcional); botones «Confirmar» («Continuar» si eligió plantar) y «Cancelar». Sin pedir correos ahí.
 - «Continuar» lleva a la página de siempre para plantar, con el tema ya puesto («Con el mismo tema: …») y la casilla «Seguir también en …», marcada. Quien ya está en tres árboles ve, en su lugar, que su posición en este queda libre. Nada cambia hasta «Plantar y convocar»; si cancela, todo sigue igual.
@@ -150,7 +150,7 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al salir alguien, su tríada se entera por correo y en Novedades.
 - El enlace «Irme de este árbol» de la ficha propia abre esta misma pantalla.
 
-**Sin respuesta (decidido por Virginia el 25 dic; SIN PROGRAMAR):** los plazos pasan de 7 a 3 días: 3 días sin responder para que la tríada pueda proponer liberar la posición (las otras dos, de acuerdo) y 3 días más desde el correo. Para seguir hay que responder al acuerdo: en lugar de «Sigo en el árbol» se ve el acuerdo con sus botones, y «De acuerdo» o «Sigo, con una reserva» conserva la posición. Las convocatorias siguen venciendo a los 7 días.
+**Sin respuesta (decidido por Virginia el 25 dic; PUBLICADO EN LA PRUEBA (versión 79), pendiente de revisión; la principal no se toca):** los plazos pasan de 7 a 3 días: 3 días sin responder para que la tríada pueda proponer liberar la posición (las otras dos, de acuerdo) y 3 días más desde el correo. Para seguir hay que responder al acuerdo: en lugar de «Sigo en el árbol» se ve el acuerdo con sus botones, y «De acuerdo» o «Sigo, con una reserva» conserva la posición. Las convocatorias siguen venciendo a los 7 días.
 
 **«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; PUBLICADO EN LA PRUEBA el 25 dic, versión 76; la principal no se tocó; falta su revisión):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
 - Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
