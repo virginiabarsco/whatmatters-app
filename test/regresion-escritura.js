@@ -135,6 +135,10 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   const fk = await ev(() => { const s = getState(T.c, '', ''); return { n: s.arboles.filter(a => !a.ajeno).map(a => a.id).join(), tema: s.arbol.tema, ac: s.arbol.acordado, f: st('x').caminos[0], mails: desde(0).filter(m => /^[pq]@x/.test(m)).length }; });
   ok('sigue con su sesión en el árbol nuevo, mismo tema por acordar y enlazado', fk.n && fk.n !== 't1' && fk.tema === 'Confianza' && !fk.ac && fk.f.fork === fk.n && fk.f.ido && fk.mails === 2, JSON.stringify(fk));
   ok('su tríada se entera', ms.filter(m => /ya no está en el árbol/.test(m)).length === 2, ms.join('|'));
+  // plantar otro árbol y seguir también en este: nada cambia acá salvo que queda enlazado
+  const sq = await ev(() => { const antes = peopleOf_(readAll_(), 't1').length, falta = st('x').prox.faltan.length, m = nm(); const r = tomarOtroCamino(T.a, 't1', '', true, 'r@x.com', 's@x.com', true); return { r: r, antes: antes, despues: peopleOf_(readAll_(), 't1').length, falta: falta, falta2: st('x').prox.faltan.length, avisos: desde(m).filter(x => /ya no está/.test(x)).length, cam: st('x').caminos.filter(c => c.fork === r.arbol).length, sigue: !!st('a').yo }; });
+  ok('plantar y seguir: sigue en el árbol, su respuesta sigue faltando y no se avisa salida', sq.r.arbol && sq.despues === sq.antes && sq.falta === sq.falta2 && sq.avisos === 0 && sq.cam === 1 && sq.r.errores.length === 0, JSON.stringify(sq));
+  await ver('a'); ok('en Otros caminos: Plantó otro árbol, y conserva su respuesta', /Plantó otro árbol/.test(await txt('#ayc')) && /Respondiste que estás de acuerdo/.test(await txt('#ayc')), await txt('#ayc'));
   // --- quien no responde
   ok('antes de los 3 días no se libera', /3 días/.test(await t("liberarPosicion(T.m,'t1','3.2')")));
   await ev(() => { const s = __book.getSheetByName('Escritos'); s.rows.forEach(r => { if (r[10] === 'En respuesta') { const d = JSON.parse(r[13]); d.pedido -= 4 * 864e5; r[13] = JSON.stringify(d); } }); escCache_ = null; });
@@ -182,7 +186,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   const tri = await txt('#mcard'), fi = await txt('#ficha'); ok('otra tríada: propuesta primero, aportes después', tri.indexOf('Propuesta para enriquecer') >= 0 && tri.indexOf('Propuesta para enriquecer') < tri.indexOf('Aporte de') && /Completa|En proceso/.test(fi) && !/cuelgan/.test(fi), fi + tri);
   await page.screenshot({ path: SHOT('esc-triada'), fullPage: true });
   // --- salir, volver, quitar, visitante, lista
-  await ev(() => { responder(T.l, 't1', 'camino', 'No es lo mío.', ''); responder(T.l, 't1', 'quedo', '', ''); }); ok('quedarse retira el otro camino', await ev(() => !st('l').miCamino && st('x').caminos.length === 1));
+  await ev(() => { responder(T.l, 't1', 'camino', 'No es lo mío.', ''); responder(T.l, 't1', 'quedo', '', ''); }); ok('quedarse retira el otro camino', await ev(() => !st('l').miCamino && st('x').caminos.length === 2));
   ok('quitar un aporte: solo administradora', /administradora/.test(await t("quitarAporte(T.w,'t1',st('w').aportes['3'].id)")));
   await ver('v'); await ev(() => goMap('3')); await page.waitForTimeout(600); ok('ficha de persona con volver', /← Volver/.test(await txt('#mcard')) && await page.locator('#mcard [data-qap]').count() === 1, await txt('#mcard'));
   await page.click('#aycVolver'); ok('volver', /El acuerdo/.test(await txt('#mcard')));
