@@ -59,11 +59,11 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   // Tocar a varias personas: un solo paso
   const tocar = async q => { const c = await p.evaluate(q => { const l = q.t === 'p' ? MHITS.leaves.find(x => x.pid === q.k) : MHITS.unions.find(x => x.b === q.k); return [0, 1].map(i => l.pts.reduce((s, z) => s + z[i], 0) / 3); }, q); await p.evaluate(c => mtap(c[0], c[1]), c); await esperar(); };
   const pids = await p.evaluate(() => MHITS.leaves.map(x => x.pid).filter((x, i, a) => a.indexOf(x) === i && M.people[x]));
-  await tocar({ t: 'p', k: pids[0] }); await tocar({ t: 'p', k: pids[1] }); await tocar({ t: 'u', k: '' });
+  await tocar({ t: 'p', k: pids[0] }); await tocar({ t: 'p', k: pids[1] }); await tocar({ t: 'p', k: pids[0] });
   ok('tocar tres veces suma un paso', (await p.evaluate(() => history.state.i)) === 1, await lugar());
   await atras(); ok('atrás: nadie elegido', !(await L()).s, await lugar());
-  await adelante(); ok('adelante: vuelve lo elegido', (await L()).s && (await L()).s.b === '', await lugar());
-  await tocar({ t: 'u', k: '' }); ok('volver a tocar lo suelta y no suma pasos', !(await L()).s && (await p.evaluate(() => history.state.i)) === 0, await lugar());
+  await adelante(); ok('adelante: vuelve lo elegido', (await L()).s && (await L()).s.pid === pids[0], await lugar());
+  await tocar({ t: 'p', k: pids[0] }); ok('volver a tocar lo suelta y no suma pasos', !(await L()).s && (await p.evaluate(() => history.state.i)) === 0, await lugar());
 
   // Otro árbol
   const otro = await p.evaluate(a => { const t = S.arboles.filter(t => t.id !== a)[0]; return t && t.id; }, a0) || await (async () => {

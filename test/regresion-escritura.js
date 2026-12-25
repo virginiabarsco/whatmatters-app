@@ -94,7 +94,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('orden: pestañas, dibujo, leyenda, Aportes y Acuerdos', orden.every((y, i) => !i || y > orden[i - 1]), orden.join());
   ok('nada nuevo entre el tema y las pestañas', await page.locator('.escri').count() === 0);
   const pan = await txt('#ayc');
-  ok('panel', /Aportes y Acuerdos/.test(pan) && /El acuerdo\n/.test(pan) && /La próxima versión/.test(pan) && /2 propuestas que todavía/.test(pan) && /Alcance 2 · Virginia, Mercedes y Primi/.test(pan) && /Que no sea siempre de noche/.test(pan), pan);
+  ok('panel', /Aportes y Acuerdos/.test(pan) && /El acuerdo\n/.test(pan) && /La próxima versión/.test(pan) && /2 propuestas que todavía/.test(pan) && /Propuestas para enriquecerlo\s+Llegaron \d de 3 propuestas del alcance 2\./.test(pan) && !/Alcance 2 · Virginia|Tu tríada\b|Tus tríadas/.test(pan) && /Que no sea siempre de noche/.test(pan), pan);
   ok('sin los textos que se sacaron', !/cualquiera que vea|brevedad|compartidos|te gustaría que pase/i.test(await ev(() => document.body.innerText)));
   ok('uniones encendidas: centro y tres tríadas', await page.locator('.luz').count() === 4, await page.locator('.luz').count());
   await page.screenshot({ path: SHOT('esc-panel'), fullPage: true });
@@ -118,37 +118,47 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ver('b'); await page.click('[data-resp="reserva"]'); await page.waitForTimeout(500); await page.fill('#escTxt', 'Sumaría a las escuelas.'); await page.click('#escForm button[type=submit]'); await page.waitForTimeout(250);
   ok('reserva guardada', /con una reserva/.test(await txt('#ayc')) && /escuelas/.test(await txt('.obj')), await txt('#ayc'));
   await ev(() => { 'wmi'.split('').forEach(k => responder(T[k], 't1', 'si', '', st(k).prox.id)); });
-  // otro camino con fork
-  await ver('c'); n = await ev(() => nm()); await page.click('[data-resp="camino"]'); await page.waitForTimeout(500); await page.fill('#escTxt', 'Quiero empezar por los barrios.'); await page.click('#escForm button[type=submit]'); await page.waitForTimeout(250);
-  ms = await ev(x => desde(x), n);
-  ok('avisa a su tríada y sigue en el árbol', ms.length === 2 && ms.every(x => /otro camino/.test(x)) && /Me quedo/.test(await txt('#ayc')) && await ev(() => st('x').caminos[0].pendiente), ms.join('|'));
+  // --- tomar otro camino: un solo paso, sin avisos previos
+  await ver('c'); n = await ev(() => nm()); await page.click('[data-resp="camino"]'); await page.waitForTimeout(500);
+  const cam = await txt('#ayc');
+  ok('pantalla: dos opciones, motivo opcional y sin correos ni fork', /Tomar otro camino[\s\S]*Irme de este árbol[\s\S]*queda libre[\s\S]*Plantar otro árbol con el mismo tema[\s\S]*Opcional[\s\S]*Confirmar/.test(cam) && !/fork|Me quedo|@/i.test(cam) && await page.locator('#camForm input[type=email]').count() === 0, cam);
+  await page.click('#camForm input[value=plantar]'); ok('plantar: el botón dice Continuar', await page.locator('#camOk').innerText() === 'Continuar');
   await page.screenshot({ path: SHOT('esc-camino'), fullPage: true });
-  ok('fork sin correos no sale', /dos personas/.test(await t("confirmarCamino(T.c,'t1',true,'','')")) && await ev(() => !!st('c').miCamino));
-  await page.click('[data-cam="fork"]'); await page.fill('#cf2', 'p@x.com'); await page.fill('#cf3', 'q@x.com'); await page.click('#camFork button[type=submit]'); await page.waitForTimeout(400);
+  await page.fill('#escTxt', 'Quiero empezar por los barrios.'); await page.click('#camOk'); await page.waitForTimeout(400);
+  const pl = await ev(() => document.querySelector('#plantForm') ? document.querySelector('#plantForm').innerText : '');
+  ok('lleva a plantar, con el mismo tema y Seguir también marcado', /Con el mismo tema: Confianza/.test(pl) && /Seguir también en Confianza/.test(pl) && await page.isChecked('#camSeguir'), pl);
+  ok('todavía no cambió nada', (await ev(x => desde(x), n)).length === 0 && await ev(() => st('x').caminos.length === 0));
+  await page.screenshot({ path: SHOT('esc-plantar'), fullPage: true });
+  ok('sin correos no sale', /dos personas/.test(await t("tomarOtroCamino(T.c,'t1','',true,'','',false)")));
+  await page.uncheck('#camSeguir'); await page.fill('#pl2', 'p@x.com'); await page.fill('#pl3', 'q@x.com'); await page.click('#plantForm button[type=submit]'); await page.waitForTimeout(600);
+  ms = await ev(x => desde(x), n);
   const fk = await ev(() => { const s = getState(T.c, '', ''); return { n: s.arboles.filter(a => !a.ajeno).map(a => a.id).join(), tema: s.arbol.tema, ac: s.arbol.acordado, f: st('x').caminos[0], mails: desde(0).filter(m => /^[pq]@x/.test(m)).length }; });
-  ok('fork: sigue con su sesión en el árbol nuevo, mismo tema por acordar y enlazado', fk.n && fk.n !== 't1' && fk.tema === 'Confianza' && !fk.ac && fk.f.fork === fk.n && fk.f.ido && fk.mails === 2, JSON.stringify(fk));
+  ok('sigue con su sesión en el árbol nuevo, mismo tema por acordar y enlazado', fk.n && fk.n !== 't1' && fk.tema === 'Confianza' && !fk.ac && fk.f.fork === fk.n && fk.f.ido && fk.mails === 2, JSON.stringify(fk));
+  ok('su tríada se entera', ms.filter(m => /ya no está en el árbol/.test(m)).length === 2, ms.join('|'));
   // --- quien no responde
-  ok('antes de los 7 días no se libera', /7 días/.test(await t("liberarPosicion(T.m,'t1','3.2')")));
-  await ev(() => { const s = __book.getSheetByName('Escritos'); s.rows.forEach(r => { if (r[10] === 'En respuesta') { const d = JSON.parse(r[13]); d.pedido -= 8 * 864e5; r[13] = JSON.stringify(d); } }); escCache_ = null; });
+  ok('antes de los 3 días no se libera', /3 días/.test(await t("liberarPosicion(T.m,'t1','3.2')")));
+  await ev(() => { const s = __book.getSheetByName('Escritos'); s.rows.forEach(r => { if (r[10] === 'En respuesta') { const d = JSON.parse(r[13]); d.pedido -= 4 * 864e5; r[13] = JSON.stringify(d); } }); escCache_ = null; });
   n = await ev(() => nm()); await ev(() => { revisarRespuestas_(); revisarRespuestas_(); });
   ms = await ev(x => desde(x), n);
-  ok('a los 7 días avisa a la tríada, una vez por persona', ms.length === 4 && ms.every(x => /todavía no respondió/.test(x)), ms.join('|'));
+  ok('a los 3 días avisa a la tríada, una vez por persona', ms.length === 4 && ms.every(x => /todavía no respondió/.test(x)), ms.join('|'));
   ok('ese aviso lleva a la página de la prueba', await ev(() => __mails[__mails.length - 1].body.includes('https://whatmatters.pro/prueba/?acc=')) && await ev(() => WEB_) === '');
   await ver('m'); ok('lo ve su tríada', /Proponer liberarla/.test(await txt('#ayc')), await txt('#ayc'));
   ok('ajena a la tríada no', /otras dos personas/.test(await t("liberarPosicion(T.w,'t1','3.2')")));
   ok('una propone, la otra confirma', /"avisada":false/.test(await t("liberarPosicion(T.m,'t1','3.2')")) && /"avisada":false/.test(await t("liberarPosicion(T.m,'t1','3.2')")) && /"avisada":true/.test(await t("liberarPosicion(T.e,'t1','3.2')")));
-  await ver('d'); ok('la persona lo ve y puede seguir', /Sigo en el árbol/.test(await txt('#ayc')));
-  await page.click('#sigoBtn'); await page.waitForTimeout(250); ok('sigue', await ev(() => !st('d').miLugar && !st('m').liberar.some(l => l.estado)));
+  await ver('d'); const lib = await txt('#ayc');
+  ok('para conservar la posición hay que responder', /Para conservar tu posición hace falta responder/.test(lib) && await page.locator('#sigoBtn').count() === 0 && await page.locator('[data-resp="si"]').count() === 1, lib);
+  await ev(() => guardarAporte(T.d, 't1', 'Otra cosa', [])); ok('otra actividad no cancela el aviso', await ev(() => !!st('d').miLugar));
+  await ev(() => { responder(T.d, 't1', 'camino', 'Lo pienso.', st('d').prox.id); responder(T.d, 't1', 'quedo', '', st('d').prox.id); }); ok('responder sí lo cancela', await ev(() => !st('d').miLugar && !st('m').liberar.some(l => l.estado)));
   await ev(() => { liberarPosicion(T.m, 't1', '3.2'); liberarPosicion(T.e, 't1', '3.2'); responder(T.e, 't1', 'si', '', st('e').prox.id); revisarRespuestas_(); });
   ok('dentro del plazo no sale', await ev(() => !!index_(peopleOf_(readAll_(), 't1'))['3.2']));
-  await ev(() => { __book.getSheetByName('Escritos').rows.forEach(r => { if (r[10] === 'Avisada') r[12] = new Date(Date.now() - 8 * 864e5); }); escCache_ = null; revisarRespuestas_(); });
+  await ev(() => { __book.getSheetByName('Escritos').rows.forEach(r => { if (r[10] === 'Avisada') r[12] = new Date(Date.now() - 4 * 864e5); }); escCache_ = null; revisarRespuestas_(); });
   e = await ev(() => st('x'));
   ok('al vencer el plazo se libera y el acuerdo del alcance 2 queda hecho', await ev(() => !index_(peopleOf_(readAll_(), 't1'))['3.2']) && e.alcance === 2 && e.ronda === 3 && e.hecho.t === 'La palabra dada, con un encuentro por mes, de día.' && e.hecho.reservas === 1 && e.idos.length === 2, JSON.stringify({ a: e.alcance, h: e.hecho, p: e.prox }));
   // --- alcance 3: una tríada intermedia reúne tres propuestas
   await ev(() => { [['1.1.2', 'Uno', 'f@x.com', '1'], ['1.1.3', 'Dos', 'g@x.com', '1'], ['1.2.2', 'Tres', 'h@x.com', '1.2'], ['1.2.3', 'Cuatro', 'j@x.com', '1.2'], ['1.3.2', 'Cinco', 'k@x.com', '1.3'], ['1.3.3', 'Seis', 'l@x.com', '1.3']].forEach(p => { sumar(p[0], p[1], p[2], p[3]); login(p[2][0], p[2]); guardarAporte(T[p[2][0]], 't1', 'Aporte ' + p[1], []); }); });
   ok('la intermedia espera las tres', /tres propuestas/.test(await t("guardarPropuesta(T.v,'t1','1','x',[],'',''  )")), await t("guardarPropuesta(T.v,'t1','1','x',[],'','')"));
   await ev(() => { [['1.1', 'v', 'fg'], ['1.2', 'a', 'hj'], ['1.3', 'b', 'kl']].forEach(x => { guardarPropuesta(T[x[1]], 't1', x[0], 'De ' + x[0], [], '', ''); x[2].split('').forEach(k => aceptarPropuesta(T[k], 't1', st(k).propuestas[x[0]].id)); }); });
-  await ver('v'); ok('sus tríadas y la de reunir', /Tu tríada/.test(await txt('#ayc')) && /ya se pueden reunir/.test(await txt('#ayc')), await txt('#ayc'));
+  await ver('v'); ok('sus tríadas y la de reunir', /Llegaron 3 de 9 propuestas del alcance 3\./.test(await txt('#ayc')) && /Reunir las tres propuestas que llegaron/.test(await txt('#ayc')), await txt('#ayc'));
   await ev(() => goUnion('1')); await page.waitForTimeout(700);
   ok('la unión muestra las tres propuestas recibidas', /De 1\.1/.test(await txt('#mcard')) && /De 1\.3/.test(await txt('#mcard')) && /Reunir las propuestas/.test(await txt('#mcard')), await txt('#mcard'));
   await page.screenshot({ path: SHOT('esc-union'), fullPage: true });
@@ -164,9 +174,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => goMap(M.me)); await page.waitForTimeout(500); ok('Irme solo en la ficha propia', await page.locator('#ficha #irmeSi').count() === 1); await page.screenshot({ path: SHOT('esc-propia'), fullPage: true });
   // --- tocar los centros
   await ver('v'); const fr = await txt('#mcard');
-  ok('frase con tríadas de alcance 2', /se lee el acuerdo de todas las personas\. Al tocar el centro de otra tríada/.test(fr), fr);
-  await ev(() => { MSEL = { type: 't', b: '' }; mdraw(); mcard(); aycVer(); }); await page.waitForTimeout(500);
-  const cen = await txt('#mcard'); ok('centro del árbol: el acuerdo de todas las personas, sin aportes ni nombres de la semilla', /El acuerdo del árbol\n+\d+ personas/.test(cen) && /La palabra dada, con un encuentro/.test(cen) && !/Aporte de/.test(cen) && await ev(() => document.querySelector('#ficha').hidden), cen);
+  ok('frase con tríadas de alcance 2', /se lee el acuerdo\. Al tocar el triángulo que une a una tríada/.test(fr), fr);
+  await ev(() => goUnion('')); await page.waitForTimeout(500);
+  ok('centro del árbol: va directo a la sección', await ev(() => !MSEL && !document.querySelector('#aycVolver')) && /La palabra dada, con un encuentro/.test(await txt('#mcard')));
   await page.screenshot({ path: SHOT('esc-centro'), fullPage: true });
   await ev(() => { MSEL = { type: 't', b: '1' }; mdraw(); mcard(); }); await page.waitForTimeout(200);
   const tri = await txt('#mcard'), fi = await txt('#ficha'); ok('otra tríada: propuesta primero, aportes después', tri.indexOf('Propuesta para enriquecer') >= 0 && tri.indexOf('Propuesta para enriquecer') < tri.indexOf('Aporte de') && /Completa|En proceso/.test(fi) && !/cuelgan/.test(fi), fi + tri);
@@ -174,9 +184,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   // --- salir, volver, quitar, visitante, lista
   await ev(() => { responder(T.l, 't1', 'camino', 'No es lo mío.', ''); responder(T.l, 't1', 'quedo', '', ''); }); ok('quedarse retira el otro camino', await ev(() => !st('l').miCamino && st('x').caminos.length === 1));
   ok('quitar un aporte: solo administradora', /administradora/.test(await t("quitarAporte(T.w,'t1',st('w').aportes['3'].id)")));
-  await ver('v'); await ev(() => goMap('3')); await page.waitForTimeout(600); ok('ficha de persona con volver', /Volver a Aportes/.test(await txt('#mcard')) && await page.locator('#mcard [data-qap]').count() === 1, await txt('#mcard'));
+  await ver('v'); await ev(() => goMap('3')); await page.waitForTimeout(600); ok('ficha de persona con volver', /← Volver/.test(await txt('#mcard')) && await page.locator('#mcard [data-qap]').count() === 1, await txt('#mcard'));
   await page.click('#aycVolver'); ok('volver', /El acuerdo/.test(await txt('#mcard')));
-  await page.click('[data-tab="lista"]'); await page.waitForTimeout(200); ok('también en Lista', /La próxima versión/.test(await txt('#ayc'))); await page.click('[data-tab="mapa"]');
+  await page.click('[data-tab="lista"]'); await page.waitForTimeout(200); ok('también en Lista', /Propuestas para enriquecerlo/.test(await txt('#ayc'))); await page.click('[data-tab="mapa"]');
   await ver(''); ok('quien no entró lo lee sin botones', /El acuerdo/.test(await txt('#ayc')) && await page.locator('#ayc [data-resp], #ayc [data-acmod], #apEscribir').count() === 0, await txt('#ayc'));
   await page.click('#ayc .acuerdo [data-hist]'); await page.waitForTimeout(200); ok('historial del acuerdo', /Acordado el/.test(await txt('.hist')) && /Primero, la palabra dada/.test(await txt('.hist')), await txt('.hist'));
   // --- los borradores no chocan y otro árbol empieza vacío

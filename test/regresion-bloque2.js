@@ -84,8 +84,11 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   ok('guardar la ciudad desbloquea la pantalla', !(await page.$('#ciudadForm')));
   // --- pantalla: irse
   await ev(() => goMap(M.me)); await page.waitForTimeout(500);
-  await page.click('#irmeSi'); await page.waitForTimeout(100); ok('pide confirmar', /Tu posición vuelve a Por convocar/.test(await ev(() => document.body.innerText)));
-  await page.click('#irmeNo'); await page.waitForTimeout(100); ok('se puede no irse', !!(await page.$('#irmeSi')));
+  await page.click('#irmeSi'); await page.waitForTimeout(400);
+  const camino = await ev(() => !!document.querySelector('#camForm'));
+  if (camino) { ok('Irme abre Tomar otro camino', true); await page.click('#escNo'); await page.waitForTimeout(200); await ev(() => goMap(M.me)); await page.waitForTimeout(500); }
+  else { ok('pide confirmar', /Tu posición vuelve a Por convocar/.test(await ev(() => document.body.innerText))); await page.click('#irmeNo'); await page.waitForTimeout(100); }
+  ok('se puede no irse', !!(await page.$('#irmeSi')));
   // --- panel de prueba y árbol de ejemplo
   await page.click('#tp-btn'); await page.waitForTimeout(100);
   ok('el panel lista los correos', (await ev(() => document.querySelectorAll('#tp .ml').length)) > 3);

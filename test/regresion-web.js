@@ -41,7 +41,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   ok('el correo para entrar lleva a la página nueva', m.body.includes(BASE + '?acc='), m.body);
   const enlace = m.body.match(/https:\S*\?acc=[a-f0-9]{40}\S*/)[0];
   let q = await abrir(enlace); await q.waitForTimeout(800);
-  ok('el enlace del correo abre la app nueva', /posición 1|Tu nombre|Mi perfil/i.test(await texto(q)), await texto(q));
+  ok('el enlace del correo abre la app nueva', /posición 1|Tu nombre|Salir/i.test(await texto(q)), await texto(q));
   await q.screenshot({ path: SHOT('web-enlace') });
   ok('la clave de acceso no queda en la dirección', !/acc=/.test(q.url()), q.url());
 

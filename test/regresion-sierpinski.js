@@ -40,7 +40,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   ok('la convocada del alcance 3 se ve en el árbol entero', await ev(() => MHITS.leaves.some(l => l.slot === '1.1.2' && M.invited['1.1.2'])));
   ok('N = alcance más alto con alguien aceptado, X = personas', d.top >= 1 && d.n >= 3, JSON.stringify(d));
   const txt = await ev(() => Array.from(document.querySelectorAll('#mfg text.un')).map(t => t.textContent).join('|'));
-  ok('la unión central dice "A1 de N" y las personas', txt.indexOf('A1 de ' + d.top) >= 0 && txt.indexOf(d.n + ' personas') >= 0, txt);
+  ok('la unión central dice solo "A1 de N"', txt.indexOf('A1 de ' + d.top) >= 0 && txt.indexOf('personas') < 0, txt);
   ok('no queda ningún color por alcance dibujado en el árbol', await ev(() => !/var\(--s\d+\)/.test($('#mfg').innerHTML)));
   // --- toque
   const sel = await ev(() => { var l = MHITS.leaves.find(x => x.pid === '1'); var c = l.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return { sel: MSEL, cian: ($('#mfg').innerHTML.match(/stroke="var\(--accent\)"/g) || []).length, acercar: !!document.querySelector('[data-acercar="1"]') }; });
@@ -54,7 +54,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   await ev(() => document.querySelector('#zfit').click());
   ok('Todo vuelve al árbol entero', await ev(() => MV.focus === '' && !MSEL));
   const u = await ev(() => { var un = MHITS.unions.find(x => x.b === ''); var c = un.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return MSEL; });
-  ok('tocar el centro del árbol lleva al acuerdo', u && u.type === 't' && u.b === '' && /El acuerdo del árbol/.test(await ev(() => $('#mcard').textContent)), await ev(() => $('#mcard').textContent));
+  ok('tocar el centro del árbol lleva al acuerdo', u === null && /El acuerdo/.test(await ev(() => $('#mcard').textContent)), await ev(() => $('#mcard').textContent));
   // como w (posición 2): su tríada del alcance 3 (2.1.2, 2.1.3) queda adentro de 2.1, que lleva un + y al tocarlo se acerca
   await ev(() => { TOKEN = T['w@x.com']; lsSet('wm_red_token', TOKEN); LAST_STATE = ''; MSEL = null; MV.z = 0; return load(); }); await page.waitForTimeout(500);
   const w = await ev(() => { var l = MHITS.leaves.find(x => x.more); if (!l) return null; var c = l.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return l.slot; });

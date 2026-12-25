@@ -38,11 +38,11 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   let n = await ev(() => __mails.length);
   await ev(() => { guardarCorreos(T.m, false, true); guardarAcuerdo(T.v, 't1', 'Primer texto', [], '', [], ''); });
   ok('quien no quiere avisos no los recibe', await ev(n => __mails.slice(n).map(m => m.to).join(), n) === 'w@x.com' && /Mi perfil/.test(await ev(() => __mails[__mails.length - 1].htmlBody)));
-  ok('igual lo ve en Acciones', /Responder al acuerdo/.test(await J('mias', 'm')) && /Ana Torres\+Bruno Díaz: Sus respuestas al acuerdo/.test(await J('esp', 'v')), await J('esp', 'v'));
+  ok('igual lo ve en Acciones', /Responder al acuerdo/.test(await J('mias', 'm')) && /Ana Torres\+Bruno Díaz: Sus respuestas al acuerdo del árbol/.test(await J('esp', 'v')), await J('esp', 'v'));
   ok('el acuerdo es novedad para todo el árbol', /Virginia Barsco escribió el acuerdo/.test(await J('nov', 'i')));
   await ev(() => { __clearWait(); pedirCodigo('m@x.com'); }); ok('el correo para entrar llega siempre', await ev(() => __mails[__mails.length - 1].to) === 'm@x.com');
   await ev(() => { responder(T.w, 't1', 'si', '', getState(T.w, '', 't1').escritos.prox.id); responder(T.m, 't1', 'reserva', 'Plazos', getState(T.m, '', 't1').escritos.prox.id); });
-  ok('acuerdo hecho', /El acuerdo del alcance 1 está hecho/.test(await J('nov', 'i')) && /dejó una reserva/.test(await J('nov', 'i')));
+  ok('acuerdo hecho', /El acuerdo del alcance 1 está logrado/.test(await J('nov', 'i')) && /dejó una reserva/.test(await J('nov', 'i')));
   ok('ahora toca convocar el alcance 2', /Convocar a 2 personas/.test(await J('mias', 'v')) && /posición 2\.2/.test(await J('mias', 'w')), await J('mias', 'v') + await J('mias', 'w'));
   await ev(() => invitar(T.w, 't1', '2.2', 'nueva@x.com'));
   ok('se espera la respuesta a la convocatoria, solo para quien convocó', /nueva@x\.com: Su respuesta a la convocatoria/.test(await J('esp', 'w')) && !/nueva@/.test(await J('esp', 'v')));
