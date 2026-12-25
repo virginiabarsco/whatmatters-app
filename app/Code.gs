@@ -47,7 +47,7 @@ function doGet(e) {
 
 // ---------- puerta para la web de afuera (whatmatters.pro) ----------
 // Lista cerrada: solo estas funciones, las mismas que usa la app, se pueden pedir desde afuera de Google.
-var API_PUBLICA = ['aceptarEnApp', 'aceptarInvitacion', 'aceptarPropuesta', 'anotarTema', 'asignarPedido', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'marcarVistas', 'pedirCodigo', 'pedirRespuestas', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'retirarPropuesta', 'sigoEnElArbol', 'solicitarDesdeVencida', 'sumarseAlAcuerdo', 'verEscrito', 'verificarCodigo'];
+var API_PUBLICA = ['aceptarEnApp', 'aceptarInvitacion', 'aceptarPropuesta', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirRespuestas', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'retirarPropuesta', 'sigoEnElArbol', 'solicitarDesdeVencida', 'sumarseAlAcuerdo', 'verEscrito', 'verificarCodigo'];
 var API_MAX = 150000; // caracteres por pedido
 // Direcciones de afuera a las que pueden llevar los enlaces de los correos (lista cerrada).
 // Valen para lo que se envía al usar esa página; los recordatorios automáticos llevan a la principal.
@@ -1012,9 +1012,20 @@ function slotsOf_(base) { return base ? [base + '.1', base + '.2', base + '.3'] 
 function miembros_(map, base) { return slotsOf_(base).map(function (s) { return occupant_(map, s); }).filter(function (o) { return o && o.estado === 'Aceptada'; }); }
 function juntarNombres_(ps) { var l = ps.map(function (p) { return String(p.nombre || '').split(' ')[0]; }).filter(Boolean), u = l.pop() || ''; return l.length ? l.join(', ') + (/^h?i(?![aeou])/i.test(u) ? ' e ' : ' y ') + u : u; }
 function alcanceTriada_(base) { return base ? depth_(base) + 1 : 1; }
-// La última versión del aporte de cada persona, por correo.
-function aportesPorCorreo_(esc) { var m = {}; esc.forEach(function (x) { if (x.tipo === 'Aporte' && (!m[x.correo] || x.v > m[x.correo].v)) m[x.correo] = x; }); return m; }
-function hayAporte_(ap, p) { return !!ap[p.correo] && ap[p.correo].estado !== 'Quitado'; }
+// Cada persona puede tener varios aportes (datos.s). Las filas anteriores sin esa marca eran versiones de un solo aporte: cuenta la última.
+// filasAportes_: por correo, los aportes de cada persona (también los borrados o quitados), el más nuevo primero.
+function filasAportes_(esc) {
+  var m = {};
+  esc.forEach(function (x) { if (x.tipo === 'Aporte') (m[x.correo] = m[x.correo] || []).push(x); });
+  Object.keys(m).forEach(function (c) {
+    var viejo = false;
+    m[c] = m[c].sort(function (a, b) { return b.v - a.v; }).filter(function (x) { if (x.datos.s) return true; if (viejo) return false; viejo = true; return true; });
+  });
+  return m;
+}
+// El aporte vigente más nuevo de cada persona.
+function aportesPorCorreo_(esc) { var f = filasAportes_(esc), m = {}; Object.keys(f).forEach(function (c) { var v = f[c].filter(function (x) { return x.estado !== 'Quitado'; })[0]; if (v) m[c] = v; }); return m; }
+function hayAporte_(ap, p) { return !!ap[p.correo]; }
 // «Me sumo al acuerdo»: quien no quiere aportar nada manifiesta su acuerdo. Cuenta como su parte; un aporte posterior lo reemplaza.
 function adhesionesPorCorreo_(esc) { var m = {}; esc.forEach(function (x) { if (x.tipo === 'Adhesión') m[x.correo] = x; }); return m; }
 function hizoSuParte_(ap, ad, p) { return hayAporte_(ap, p) || !!ad[p.correo]; }
@@ -1100,13 +1111,19 @@ function escritosState_(arbol, people, me, trees) {
   var esc = readEsc_(arbol), map = index_(people), ac = acuerdoDe_(esc), out = { aportes: {}, idos: [], alcance: ac.alcance, ronda: ac.ronda, versiones: ac.n, propuestas: {}, reservas: [], caminos: [], liberar: [] };
   var act = {}; people.forEach(function (p) { if (p.estado === 'Aceptada') act[p.correo] = p; });
   var yo = me && me.estado === 'Aceptada' ? me : null, nom = function (x) { return act[x.correo] ? act[x.correo].nombre : x.nombre; };
-  var ap = aportesPorCorreo_(esc);
-  Object.keys(ap).forEach(function (c) {
-    var x = ap[c], p = act[c], q = x.estado === 'Quitado';
-    if (q && !p) return;
-    var o = q ? { quitado: true } : vistaTexto_(x);
-    if (!q) { o.versiones = x.v; o.cambio = !!(ac.hecho && x.v > 1 && x.fecha > ac.hecho.fa && p && p.alcance <= ac.alcance); }
-    if (p) out.aportes[p.pos] = o; else { o.pos = x.clave; o.nombre = x.nombre; out.idos.push(o); }
+  var ap = aportesPorCorreo_(esc), filas = filasAportes_(esc);
+  Object.keys(filas).forEach(function (c) {
+    var p = act[c], vig = ap[c], l = filas[c].filter(function (x) { return x.estado !== 'Quitado' || x.datos.borrado; }).map(function (x) {
+      if (x.estado === 'Quitado') return { id: x.id, borrado: fmtDate_(new Date(x.datos.borrado)) };
+      var o = vistaTexto_(x), mod = x.datos.mod || (!x.datos.s && x.v > 1 ? x.fecha : 0);
+      if (mod) o.modificado = fmtDate_(new Date(mod));
+      if (!x.datos.s && x.v > 1) o.fecha = '';
+      o.cambio = !!(ac.hecho && mod > ac.hecho.fa && p && p.alcance <= ac.alcance);
+      return o;
+    });
+    if (!vig) { if (p && (l.length || filas[c].length)) out.aportes[p.pos] = { quitado: true, lista: l }; return; }
+    var o = {}, primero = l.filter(function (e) { return !e.borrado; })[0]; Object.keys(primero).forEach(function (k) { o[k] = primero[k]; }); o.lista = l;
+    if (p) out.aportes[p.pos] = o; else { o.pos = vig.clave; o.nombre = vig.nombre; out.idos.push(o); }
   });
   out.sumadas = {};
   var ad = adhesionesPorCorreo_(esc);
@@ -1115,11 +1132,16 @@ function escritosState_(arbol, people, me, trees) {
   var faltan = faltanResponder_(people, esc, ac);
   if (ac.prox) {
     var x = ac.prox, mia = yo ? respuestaDe_(esc, x.id, yo.correo) : null;
-    out.prox = vistaTexto_(x); out.prox.nombre = nom(x); out.prox.alcance = x.alc; out.prox.pide = ac.pide; out.prox.de = x.datos.de || [];
+    var base = miembros_(map, ''), enBase = !!(yo && base.some(function (p) { return p.pos === yo.pos; }));
+    out.prox = vistaTexto_(x); out.prox.mio = !!(yo && yo.correo === x.correo); out.prox.puedeMod = enBase && (ac.ronda > 1 || out.prox.mio || !base.some(function (p) { return p.correo === x.correo; }));
+    out.prox.nombre = nom(x); out.prox.alcance = x.alc; out.prox.pide = ac.pide; out.prox.de = x.datos.de || [];
     if (ac.pide) {
       out.prox.total = people.filter(function (p) { return p.estado === 'Aceptada' && p.alcance <= x.alc; }).length;
       out.prox.faltan = faltan.map(function (p) { return { pos: p.pos, nombre: p.nombre, camino: !!caminoPendiente_(esc, p.correo) }; });
       out.prox.respondo = !!(yo && depth_(yo.pos) <= x.alc); out.prox.mia = mia ? (mia.estado === 'Reserva' ? 'reserva' : 'si') : '';
+      // Quien escribió no responde: no se cuenta ni entre quienes respondieron ni entre quienes faltan.
+      out.prox.total = people.filter(function (p) { return p.estado === 'Aceptada' && p.alcance <= x.alc && p.correo !== x.correo; }).length;
+      out.prox.faltan = out.prox.faltan.filter(function (f) { return !act[x.correo] || f.pos !== act[x.correo].pos; });
     }
   }
   esc.forEach(function (x) { if (x.tipo === 'Propuesta') out.propuestas[x.clave] = 1; });
@@ -1127,14 +1149,16 @@ function escritosState_(arbol, people, me, trees) {
     var x = propuestaDe_(esc, b); if (!x) { delete out.propuestas[b]; return; }
     var r = vistaTexto_(x), si = [x.correo].concat(x.aceptaron), ms = miembros_(map, b);
     r.estado = x.estado; r.alcance = x.alc; r.actual = x.alc === ac.ronda; r.nombre = nom(x); r.versiones = x.v; r.mia = !!(yo && yo.correo === x.correo); r.sola = !x.correo;
+    r.puedeMod = !!(yo && ms.some(function (p) { return p.pos === yo.pos; }) && (!x.correo || x.correo === yo.correo || !ms.some(function (p) { return p.correo === x.correo; })));
     r.faltan = ms.filter(function (p) { return si.indexOf(p.correo) < 0; }).map(function (p) { return p.nombre; });
     r.espero = !!(yo && x.estado === 'Propuesto' && si.indexOf(yo.correo) < 0 && ms.some(function (p) { return p.pos === yo.pos; }));
     out.propuestas[b] = r;
   });
   esc.forEach(function (x) {
+    if (x.tipo === 'Respuesta' && x.datos.borrada) { out.reservas.unshift({ id: x.id, nombre: nom(x), alcance: x.alc, borrada: fmtDate_(new Date(x.datos.borrada)) }); return; }
     if (x.tipo !== 'Respuesta' || !/^(Reserva|Otro camino|Se fue|Hizo un fork)$/.test(x.estado)) return;
     var r = vistaTexto_(x); r.nombre = nom(x); r.alcance = x.alc; r.ido = !act[x.correo]; r.mio = !!(yo && yo.correo === x.correo);
-    if (x.estado === 'Reserva') { out.reservas.unshift(r); return; }
+    if (x.estado === 'Reserva') { if (x.datos.mod) r.modificada = fmtDate_(new Date(x.datos.mod)); out.reservas.unshift(r); return; }
     r.pendiente = x.estado === 'Otro camino';
     if (r.pendiente && r.mio) out.miCamino = r.id;
     if (x.datos.fork && treeById_(trees, x.datos.fork)) r.fork = x.datos.fork;
@@ -1158,7 +1182,8 @@ function escritosState_(arbol, people, me, trees) {
 function verEscrito(arbol, id) {
   var esc = readEsc_(String(arbol || '')), x = esc.filter(function (e) { return e.id === String(id || '') && e.tipo !== 'Liberar'; })[0];
   if (!x || x.estado === 'Quitado') fail_('No encontramos ese texto.');
-  var vs = x.tipo === 'Respuesta' ? [x] : esc.filter(function (e) { return e.tipo === x.tipo && (x.tipo === 'Aporte' ? e.correo === x.correo : x.tipo === 'Acuerdo' || e.clave === x.clave) && e.estado !== 'Quitado'; });
+  // Los aportes y las reservas no tienen historial: lo que se modifica o se borra no queda.
+  var vs = x.tipo === 'Respuesta' || x.tipo === 'Aporte' ? [x] : esc.filter(function (e) { return e.tipo === x.tipo && (x.tipo === 'Acuerdo' || e.clave === x.clave) && e.estado !== 'Quitado'; });
   return vs.sort(function (a, b) { return b.v - a.v; }).map(function (e) {
     return { id: e.id, v: e.v, fecha: e.fechaTxt, nombre: e.nombre, texto: e.texto, enlaces: e.enlaces, noInt: e.noInt, sola: e.tipo === 'Propuesta' && !e.correo, alcance: e.alc, estado: e.tipo === 'Aporte' ? '' : e.estado, acordado: e.faTxt };
   });
@@ -1176,17 +1201,92 @@ function correosDe_(ps, menos) { return ps.map(function (p) { return p.correo; }
 // Correos de esta parte: se mandan después de guardar, y si uno falla no frena a los demás.
 function avisarEsc_(para, asunto, lineas, boton, arbol, siempre) { para.forEach(function (c) { try { if (siempre) sendMail_(c, asunto, lineas, boton, accessLink_(c, 0, arbol)); else sendAviso_(c, asunto, lineas, boton, function () { return accessLink_(c, 0, arbol); }); } catch (e) {} }); }
 
-function guardarAporte(token, arbol, texto, enlaces) {
-  arbol = String(arbol || ''); texto = textoLargo_(texto, 'del aporte'); enlaces = cleanEnlaces_(enlaces);
+// Sin id suma un aporte nuevo; con id modifica uno propio.
+function guardarAporte(token, arbol, texto, enlaces, id) {
+  arbol = String(arbol || ''); id = String(id || ''); texto = textoLargo_(texto, 'del aporte'); enlaces = cleanEnlaces_(enlaces);
   var r = withLock_(function () {
-    var a = arbolParaEscribir_(token, arbol), ant = aportesPorCorreo_(a.esc)[a.me.correo];
-    if (ant && ant.estado !== 'Quitado' && mismoTexto_(ant, texto, enlaces)) return { igual: true };
-    appendEsc_({ arbol: arbol, tipo: 'Aporte', clave: a.me.pos, v: ant ? ant.v + 1 : 1, nombre: a.me.nombre, correo: a.me.correo, texto: texto, enlaces: enlaces, estado: 'Vigente' });
+    var a = arbolParaEscribir_(token, arbol), filas = filasAportes_(a.esc)[a.me.correo] || [], vig = filas.filter(function (x) { return x.estado !== 'Quitado'; });
+    var despues = a.me.alcance <= a.ac.alcance ? ' después del acuerdo' : '';
+    if (id) {
+      var x = vig.filter(function (e) { return e.id === id; })[0];
+      if (!x) fail_('No encontramos ese aporte.');
+      if (mismoTexto_(x, texto, enlaces)) return { igual: true };
+      var d = x.datos; d.mod = Date.now();
+      setEsc_(x, 9, celda_(texto)); setEsc_(x, 10, enlaces.length ? JSON.stringify(enlaces) : ''); setEsc_(x, 14, JSON.stringify(d));
+      borrarVersionesViejas_(a.esc, x);
+      cancelarLiberar_(a.esc, a.me.correo);
+      novedad_({ arbol: arbol, nombre: a.me.nombre, correos: [a.me.correo], que: 'modificó su aporte' + despues, pos: a.me.pos, ir: 'p:' + a.me.pos });
+      return {};
+    }
+    if (vig.length && mismoTexto_(vig[0], texto, enlaces)) return { igual: true };
+    var v = a.esc.reduce(function (m, e) { return e.tipo === 'Aporte' && e.correo === a.me.correo ? Math.max(m, e.v) : m; }, 0) + 1;
+    appendEsc_({ arbol: arbol, tipo: 'Aporte', clave: a.me.pos, v: v, nombre: a.me.nombre, correo: a.me.correo, texto: texto, enlaces: enlaces, estado: 'Vigente', datos: { s: 1 } });
     cancelarLiberar_(a.esc, a.me.correo);
-    novedad_({ arbol: arbol, nombre: a.me.nombre, correos: [a.me.correo], que: (ant && ant.estado !== 'Quitado' ? 'modificó su aporte' : 'escribió su aporte') + (ant && ant.estado !== 'Quitado' && a.me.alcance <= a.ac.alcance ? ' después del acuerdo' : ''), pos: a.me.pos, ir: 'p:' + a.me.pos });
-    return {};
+    novedad_({ arbol: arbol, nombre: a.me.nombre, correos: [a.me.correo], que: vig.length ? 'sumó un aporte' : 'escribió su aporte', pos: a.me.pos, ir: 'p:' + a.me.pos });
+    return { de: a.me.nombre, tema: a.tree.tema, para: escribieronLoModificable_(a) };
   });
+  if (r.para && r.para.length) avisarEsc_(r.para, r.de + ' sumó un aporte · «' + r.tema + '»', [escHtml_(r.de) + ' sumó un aporte en el árbol «' + escHtml_(r.tema) + '». Lo que escribiste todavía se puede modificar.'], 'Leer el aporte', arbol);
   return { igual: !!r.igual };
+}
+// Quienes escribieron un texto que todavía se puede modificar y que este aporte puede enriquecer.
+function escribieronLoModificable_(a) {
+  var R = a.ac.ronda, out = [];
+  if (a.ac.prox && (R === 1 || !a.ac.pide)) out.push(a.ac.prox.correo);
+  basesDe_(a.me.pos, R).forEach(function (b) {
+    if (alcanceTriada_(b) < 2) return;
+    var p = propuestaDe_(a.esc, b, R);
+    if (p && p.correo && (p.estado === 'Propuesto' || p.estado === 'Lista')) out.push(p.correo);
+  });
+  var activos = correosDe_(a.people.filter(function (p) { return p.estado === 'Aceptada'; }), a.me.correo);
+  return out.filter(function (c, i) { return activos.indexOf(c) >= 0 && out.indexOf(c) === i; });
+}
+// Las filas viejas sin marca eran versiones de ese aporte: al modificarlo o borrarlo, su texto tampoco queda.
+function borrarVersionesViejas_(esc, x) {
+  if (x.datos.s) return;
+  esc.forEach(function (e) { if (e.tipo === 'Aporte' && e.correo === x.correo && !e.datos.s && e.id !== x.id) { setEsc_(e, 9, ''); setEsc_(e, 10, ''); } });
+}
+function borrarAporte(token, arbol, id) {
+  arbol = String(arbol || ''); id = String(id || '');
+  return withLock_(function () {
+    var a = arbolParaEscribir_(token, arbol), x = (filasAportes_(a.esc)[a.me.correo] || []).filter(function (e) { return e.id === id && e.estado !== 'Quitado'; })[0];
+    if (!x) fail_('No encontramos ese aporte.');
+    var d = x.datos; d.borrado = Date.now();
+    setEsc_(x, 9, ''); setEsc_(x, 10, ''); setEsc_(x, 14, JSON.stringify(d)); setEsc_(x, 11, 'Quitado');
+    borrarVersionesViejas_(a.esc, x);
+    cancelarLiberar_(a.esc, a.me.correo);
+    novedad_({ arbol: arbol, nombre: a.me.nombre, correos: [a.me.correo], que: 'borró un aporte', pos: a.me.pos, ir: 'p:' + a.me.pos });
+    return true;
+  });
+}
+function reservaPropia_(a, id) {
+  var x = a.esc.filter(function (e) { return e.id === String(id || '') && e.tipo === 'Respuesta' && e.estado === 'Reserva' && e.correo === a.me.correo; })[0];
+  if (!x) fail_('No encontramos esa reserva.');
+  return x;
+}
+function modificarReserva(token, arbol, id, texto) {
+  arbol = String(arbol || ''); texto = textoLargo_(texto, 'de la reserva');
+  return withLock_(function () {
+    var a = arbolParaEscribir_(token, arbol), x = reservaPropia_(a, id);
+    if (x.texto === texto) return { igual: true };
+    var d = x.datos; d.mod = Date.now();
+    setEsc_(x, 9, celda_(texto)); setEsc_(x, 14, JSON.stringify(d));
+    cancelarLiberar_(a.esc, a.me.correo);
+    return { igual: false };
+  });
+}
+// Borrar la reserva es pasar a estar de acuerdo, también si el acuerdo ya está hecho: cambia su recuento.
+function borrarReserva(token, arbol, id) {
+  arbol = String(arbol || '');
+  return withLock_(function () {
+    var a = arbolParaEscribir_(token, arbol), x = reservaPropia_(a, id), d = x.datos;
+    d.borrada = Date.now();
+    setEsc_(x, 9, ''); setEsc_(x, 10, ''); setEsc_(x, 14, JSON.stringify(d)); setEsc_(x, 11, 'De acuerdo');
+    var ac = a.esc.filter(function (e) { return e.tipo === 'Acuerdo' && e.id === d.a && e.estado === 'Hecho'; })[0];
+    if (ac && ac.datos.reservas > 0) { var n = ac.datos; n.reservas--; n.si = (n.si || 0) + 1; setEsc_(ac, 14, JSON.stringify(n)); }
+    cancelarLiberar_(a.esc, a.me.correo);
+    novedad_({ arbol: arbol, nombre: a.me.nombre, correos: [a.me.correo], que: 'borró su reserva y está de acuerdo', pos: a.me.pos, todos: true, ir: 'acuerdo' });
+    return true;
+  });
 }
 // La propuesta de una tríada: reúne sus tres aportes o, si hay alcances más afuera, las tres propuestas que recibe.
 // desde: la versión que la persona tenía a la vista, para no pisar lo que otra guardó mientras tanto.
@@ -1204,6 +1304,7 @@ function guardarPropuesta(token, arbol, base, texto, enlaces, noInt, desde) {
     var ant = propuestaDe_(a.esc, base, R);
     if (ant && ant.estado === 'Integrada') fail_('Esta propuesta ya se integró. Lo que falte se puede dejar como reserva.');
     if ((ant ? ant.id : '') !== desde) fail_('Mientras tanto se guardó otra versión de esta propuesta. Tu texto no se perdió: conviene mirar la nueva antes de guardar.');
+    if (ant && ant.correo && ant.correo !== a.me.correo && ms.some(function (p) { return p.correo === ant.correo; })) fail_('La propuesta la puede modificar quien la escribió.');
     if (mismoTexto_(ant, texto, enlaces, noInt)) return { igual: true };
     if (ant) setEsc_(ant, 11, 'Anterior');
     appendEsc_({ arbol: arbol, tipo: 'Propuesta', clave: base, v: ultimaVersion_(a.esc, 'Propuesta', base) + 1, nombre: a.me.nombre, correo: a.me.correo, texto: texto, enlaces: enlaces, noInt: noInt, estado: 'Propuesto', alc: R });
@@ -1211,7 +1312,7 @@ function guardarPropuesta(token, arbol, base, texto, enlaces, noInt, desde) {
     return { de: a.me.nombre, tema: a.tree.tema, cambia: !!ant, para: correosDe_(ms, a.me.correo) };
   });
   if (r.para) avisarEsc_(r.para, r.de + (r.cambia ? ' cambió la propuesta' : ' escribió la propuesta') + ' de su tríada · «' + r.tema + '»',
-    [escHtml_(r.de) + (r.cambia ? ' cambió la propuesta' : ' escribió la propuesta') + ' de su tríada para enriquecer el acuerdo del árbol «' + escHtml_(r.tema) + '». Está lista cuando la aceptan las otras dos personas.', 'En la app se puede leer, aceptar o proponer un cambio.'], 'Ver la propuesta', arbol);
+    [escHtml_(r.de) + (r.cambia ? ' cambió la propuesta' : ' escribió la propuesta') + ' de su tríada para enriquecer el acuerdo del árbol «' + escHtml_(r.tema) + '». Está lista cuando la aceptan las otras dos personas.', 'En la app se puede leer, aceptar o sumar un aporte.'], 'Ver la propuesta', arbol);
   return { igual: !!r.igual };
 }
 function propuestaAbierta_(a, id) {
@@ -1255,6 +1356,8 @@ function guardarAcuerdo(token, arbol, texto, enlaces, noInt, integra, desde) {
       if (ms.length < 3) fail_('El acuerdo se puede escribir cuando estén las tres primeras personas.');
       if (!ms.every(function (p) { return hayAporte_(ap, p); })) fail_('El acuerdo se puede escribir cuando estén los tres aportes.');
       noInt = ''; integra = [];
+      var antes = a.ac.prox;
+      if (antes && antes.correo !== a.me.correo && ms.some(function (p) { return p.correo === antes.correo; })) fail_('El acuerdo lo puede modificar quien lo escribió.');
     } else if (a.ac.pide) fail_('Ya se pidieron las respuestas para esta versión. Lo que falte se puede dejar como reserva.');
     if ((ult ? ult.id : '') !== desde) fail_('Mientras tanto se guardó otra versión del acuerdo. Tu texto no se perdió: conviene mirar la nueva antes de guardar.');
     var nuevas = SEMILLA.map(function (b) { return propuestaDe_(a.esc, b, R); }).filter(function (p) { return p && p.estado === 'Lista' && integra.indexOf(p.id) >= 0; });
@@ -1284,6 +1387,8 @@ function pedirRespuestas(token, arbol, id) {
     var d = x.datos; d.pedido = Date.now();
     setEsc_(x, 14, JSON.stringify(d)); setEsc_(x, 11, 'En respuesta');
     anotarRespuesta_(a, x.id, 'De acuerdo', '');
+    var escribio = a.people.filter(function (p) { return p.estado === 'Aceptada' && p.correo === x.correo && p.correo !== a.me.correo; })[0];
+    if (escribio) anotarRespuesta_({ arbol: arbol, me: escribio, ac: a.ac }, x.id, 'De acuerdo', '');
     novedad_({ arbol: arbol, nombre: a.me.nombre, correos: [a.me.correo], que: 'pidió las respuestas para la nueva versión del acuerdo', pos: a.me.pos, todos: true, ir: 'acuerdo' });
     revisarAcuerdo_(arbol);
     return { de: a.me.nombre, tema: a.tree.tema, para: correosDe_(a.people.filter(function (p) { return p.estado === 'Aceptada' && p.alcance <= R; }), a.me.correo) };
@@ -1305,6 +1410,7 @@ function responder(token, arbol, que, texto, id) {
     var a = arbolParaEscribir_(token, arbol), toca = a.ac.pide && a.me.alcance <= a.ac.prox.alc, acId = toca ? a.ac.prox.id : '';
     if (que === 'si' && !toca) fail_('Por ahora no hay una versión que espere tu respuesta.');
     if (que !== 'quedo' && toca && String(id || '') !== acId) fail_('Mientras tanto cambió el texto del acuerdo: conviene leerlo antes de responder.');
+    if (toca && a.ac.ronda === 1 && a.ac.prox.correo === a.me.correo && (que === 'reserva' || que === 'camino')) fail_('Lo escribiste vos: se puede modificar el texto.');
     cancelarLiberar_(a.esc, a.me.correo);
     if (que === 'quedo') { var c = caminoPendiente_(a.esc, a.me.correo); if (c) setEsc_(c, 11, 'Retirado'); }
     else anotarRespuesta_(a, acId, que === 'si' ? 'De acuerdo' : que === 'reserva' ? 'Reserva' : 'Otro camino', texto);
@@ -1497,7 +1603,7 @@ function accionesDe_(c, p) {
     if (caminoPendiente_(c.esc, p.correo)) add('Decidir si te quedás o tomás otro camino', 'acuerdo');
     if (!hizoSuParte_(c.ap, c.ad, p)) add('Escribir tu aporte', 'aporte', 'aporte');
     if (R === 1 && !x && p.alcance === 1 && base.length === 3 && base.every(function (b) { return hayAporte_(c.ap, b); })) add('Escribir el primer acuerdo', 'acuerdo');
-    if (c.ac.pide && p.alcance <= x.alc && !respuestaDe_(c.esc, x.id, p.correo) && !caminoPendiente_(c.esc, p.correo)) add(R === 1 ? 'Responder al primer acuerdo' : 'Responder a la nueva versión del acuerdo', 'acuerdo', 'acuerdo');
+    if (c.ac.pide && p.alcance <= x.alc && !respuestaDe_(c.esc, x.id, p.correo) && !caminoPendiente_(c.esc, p.correo)) add(R === 1 ? 'Responder al acuerdo' : 'Responder a la nueva versión del acuerdo', 'acuerdo', 'acuerdo');
     basesDe_(p.pos, R).forEach(function (b) {
       var k = alcanceTriada_(b), ms = miembros_(c.map, b); if (k < 2 || k > R || ms.length < 3) return;
       var pr = propuestaDe_(c.esc, b, R);

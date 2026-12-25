@@ -46,19 +46,21 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => guardarAcuerdo(T.v, 't1', 'Primero, la palabra.', [], '', [], ''));
   let ms = await ev(x => desde(x), n);
   ok('avisa a las otras dos', ms.length === 2 && !/v@x/.test(ms.join()), ms.join('|'));
-  ok('choque de versiones', /Mientras tanto/.test(await t("guardarAcuerdo(T.w,'t1','Otro',[],'',[],'')")));
-  await ev(() => guardarAcuerdo(T.w, 't1', 'Primero, la palabra dada.', [], '', [], st('w').prox.id));
-  ok('al cambiar el texto se responde de nuevo', await ev(() => st('v').prox.faltan.map(f => f.pos).join() === '1,3'), JSON.stringify(await ev(() => st('v').prox.faltan)));
-  ok('responder un texto viejo no', /Mientras tanto/.test(await t("responder(T.v,'t1','si','','viejo')")));
+  ok('choque de versiones', /Mientras tanto/.test(await t("guardarAcuerdo(T.v,'t1','Otro',[],'',[],'')")));
+  ok('solo modifica quien escribió', /quien lo escribió/.test(await t("guardarAcuerdo(T.w,'t1','Otro',[],'',[],st('w').prox.id)")));
+  ok('quien escribió no se cuenta ni deja reserva', await ev(() => st('v').prox.mio && st('v').prox.total === 2 && st('w').prox.faltan.length === 2) && /se puede modificar/.test(await t("responder(T.v,'t1','reserva','x',st('v').prox.id)")));
+  await ev(() => guardarAcuerdo(T.v, 't1', 'Primero, la palabra dada.', [], '', [], st('v').prox.id));
+  ok('al cambiar el texto se responde de nuevo', await ev(() => st('v').prox.faltan.map(f => f.pos).join() === '2,3'), JSON.stringify(await ev(() => st('v').prox.faltan)));
+  ok('responder un texto viejo no', /Mientras tanto/.test(await t("responder(T.w,'t1','si','','viejo')")));
   ok('alcance 2 no responde el del alcance 1', /Por ahora no hay/.test(await t("responder(T.i,'t1','si','',st('i').prox.id)")));
-  ok('responde una: falta', /"hecho":false/.test(await t("responder(T.v,'t1','si','',st('v').prox.id)")));
+  ok('responde una: falta', /"hecho":false/.test(await t("responder(T.w,'t1','si','',st('w').prox.id)")));
   ok('una reserva no frena', /"hecho":true/.test(await t("responder(T.m,'t1','reserva','Falta hablar de plazos.',st('m').prox.id)")));
   e = await ev(() => st('x'));
   ok('acuerdo del alcance 1 hecho', e.hecho && e.alcance === 1 && e.hecho.si === 2 && e.hecho.reservas === 1 && !e.prox && e.reservas.length === 1 && e.reservas[0].nombre === 'Bruno Díaz', JSON.stringify(e));
   ok('con el acuerdo se abre el alcance 3 y no el 4', await ev(() => { const tr = treeById_(readTrees_(), 't1'), p = peopleOf_(readAll_(), 't1'); return motivoAlcance_(tr, p, 3) === '' && /alcance 2/.test(motivoAlcance_(tr, p, 4)); }));
   // --- modificar un aporte después del acuerdo
   n = await ev(() => { pausa(); return nm(); });
-  await ev(() => { guardarAporte(T.m, 't1', 'Que se cumpla.', []); guardarAporte(T.m, 't1', 'Que se cumpla todo.', []); });
+  await ev(() => { const id = st('m').aportes['3'].id; guardarAporte(T.m, 't1', 'Que se cumpla.', [], id); guardarAporte(T.m, 't1', 'Que se cumpla todo.', [], id); });
   ms = await ev(x => desde(x), n);
   ok('va a las novedades de su tríada, una sola vez y sin correos', ms.length === 0 && await ev(() => novedadesDe_('v@x.com', readAll_(), readTrees_(), 0).filter(x => /modificó su aporte después/.test(x.que)).length) === 1 && await ev(() => !novedadesDe_('m@x.com', readAll_(), readTrees_(), 0).some(x => /modificó/.test(x.que))), ms.join('|'));
   ok('marca de modificado', await ev(() => st('x').aportes['3'].cambio && !st('x').aportes['1'].cambio));
@@ -109,7 +111,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('pide las respuestas a las otras ocho', (await ev(x => desde(x), n)).length === 8, (await ev(x => desde(x), n)).join('|'));
   ok('el texto ya no se mueve', /Ya se pidieron/.test(await t("guardarAcuerdo(T.w,'t1','x',[],'',[],st('w').prox.id)")));
   // --- respuestas desde la pantalla
-  await ver('a'); ok('le toca responder', /Respondieron 1 de 9/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
+  await ver('a'); ok('le toca responder', /Respondieron 0 de 8\. Faltan tu respuesta y las de/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
   await page.screenshot({ path: SHOT('esc-responder'), fullPage: true });
   await page.click('[data-resp="si"]'); await page.waitForTimeout(250);
   ok('respondió', /estás de acuerdo/.test(await txt('#ayc')));

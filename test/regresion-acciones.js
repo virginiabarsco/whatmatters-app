@@ -38,7 +38,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   let n = await ev(() => __mails.length);
   await ev(() => { guardarCorreos(T.m, false, true); guardarAcuerdo(T.v, 't1', 'Primer texto', [], '', [], ''); });
   ok('quien no quiere avisos no los recibe', await ev(n => __mails.slice(n).map(m => m.to).join(), n) === 'w@x.com' && /Mi perfil/.test(await ev(() => __mails[__mails.length - 1].htmlBody)));
-  ok('igual lo ve en Acciones', /Responder al primer acuerdo/.test(await J('mias', 'm')) && /Ana Torres\+Bruno Díaz: Sus respuestas al acuerdo/.test(await J('esp', 'v')), await J('esp', 'v'));
+  ok('igual lo ve en Acciones', /Responder al acuerdo/.test(await J('mias', 'm')) && /Ana Torres\+Bruno Díaz: Sus respuestas al acuerdo/.test(await J('esp', 'v')), await J('esp', 'v'));
   ok('el acuerdo es novedad para todo el árbol', /Virginia Barsco escribió el primer acuerdo/.test(await J('nov', 'i')));
   await ev(() => { __clearWait(); pedirCodigo('m@x.com'); }); ok('el correo para entrar llega siempre', await ev(() => __mails[__mails.length - 1].to) === 'm@x.com');
   await ev(() => { responder(T.w, 't1', 'si', '', getState(T.w, '', 't1').escritos.prox.id); responder(T.m, 't1', 'reserva', 'Plazos', getState(T.m, '', 't1').escritos.prox.id); });
