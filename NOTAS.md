@@ -104,6 +104,14 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 
 **Encabezado del árbol (diseño de Virginia, 25 dic; en `app/`, SIN PUBLICAR: espera su «pasalo»):** renglón 1: tema · lugar y Modificar; renglón 2: Alcance; renglón 3: «Personas: 9 de 9 | Posiciones: 12 de 12 | Tu posición: 1». El total de posiciones es 3 + 9 + 27… hasta el alcance más alto con alguien. Al publicar: `python3 web/construir.py` y volver atrás `docs/index.html`.
 
+**«Me sumo al acuerdo» (reglas decididas por Virginia el 25 dic; SIN PROGRAMAR; con Sonnet, cuando ella lo pida):** para quien no quiere aportar nada y está de acuerdo con lo que ya está. Hoy la app exige los tres aportes y esa persona frena a su tríada.
+- Botón «Me sumo al acuerdo», segundo y menos visible que «Escribir mi aporte». Solo **desde el alcance 2** y solo si el árbol ya tiene un acuerdo hecho. La semilla escribe siempre sus tres aportes.
+- Cuenta como su parte: la tríada puede escribir su propuesta. Al tocar a la persona se lee «Se sumó al acuerdo del alcance N». Puede escribir un aporte más adelante y lo reemplaza.
+- Vale para el acuerdo que leyó: ante una versión nueva se le pide su respuesta como a todas.
+- Si las tres personas de una tríada se suman y ninguna aporta, la propuesta **se envía sola** como «De acuerdo, sin cambios», y no pide aceptaciones.
+- Técnico: toca `Code.gs` (hay que publicar en Apps Script, solo la implementación de prueba): `guardarPropuesta` y todo lo que usa `hayAporte_`; tipo nuevo en la pestaña `Escritos`; función nueva en `API_PUBLICA`; acciones, novedades y avisos de quien no responde (`liberar`); en `Index.html`, `tieneAporte`, `aporteHtml`, `panelHtml`, `estadoProp`, `escVista`. La integración en la base tiene que aceptar una propuesta «sin cambios». Sumar casos a `test/regresion-escritura.js`.
+- Para cuando haya recompensas: si quien solo se suma cobra lo mismo que quien aporta.
+
 **Próxima tanda de cambios (25 dic 2026; decidido por Virginia, sin programar; se hace todo junto con otras correcciones, con Sonnet, cuando ella lo pida):**
 - **Código de los árboles:** «Árbol 1», «Árbol 2»… en lugar de t1, t2… (después, igual para «Bosque 1»). Cambiarlo en todas las pestañas de la planilla y en el código (`nextTreeId_`, los `'t1'` por defecto, la limpieza del parámetro `arbol`, las convocatorias guardadas en las propiedades). Los enlaces ya enviados con `arbol=t1` tienen que seguir funcionando.
 - **Pestaña Árboles:** borrar las cuatro columnas sin uso (Propuesta: tema, Propuesta: lugar, Propuso, De acuerdo). «Fecha del acuerdo» y «Por convocar por salida» se siguen usando. Ojo: si la app no encuentra una cabecera, usa el número de orden; ajustar `AHEAD`, `ACOLS` y los índices antes de borrar.
