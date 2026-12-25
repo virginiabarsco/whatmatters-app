@@ -111,7 +111,12 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
   - Tocar a una persona o una unión (`MSEL`) cuenta como **un solo paso**, aunque se toquen varias seguidas: el primer toque agrega un paso y los siguientes lo reemplazan. Atrás vuelve al árbol sin nadie elegido.
   - No cuentan: acercar o mover el dibujo, plegar grupos, filtros, modo claro u oscuro. Atrás nunca deshace algo guardado o enviado; los borradores se conservan.
   - Cuidados: `CLAVES` (en `web/construir.py`) ya guarda las claves de los enlaces en `history.state.wm`, no pisarlas y que no vuelvan a la barra de direcciones; al salir de la sesión, atrás no debe mostrar pantallas de adentro. Sumar una prueba automática.
-- **Qué va cuándo:** el logo de carga y atrás/adelante no tocan la planilla y pueden ir antes a la prueba.
+- **Alcance y personas en la ficha del árbol (25 dic, idea de Virginia; `subtituloHtml` y `cifrasArbol_`):** hoy «En proceso» repite el alcance completo. Pasa a un solo renglón de alcance, con su estado, y personas sobre el total del alcance más alto con alguien Aceptado:
+  - «Alcance: A2 Completo · Personas: 9 de 9» si está completo el más alto con gente.
+  - «Alcance: A2 En proceso · Personas: 4 de 9» si falta gente; los alcances ya completos no se nombran.
+  - «Alcance: A2 y A3 En proceso · Personas: 14 de 27» si hay más de uno sin completar: se nombran todos los incompletos hasta el más alto con gente.
+  - «Posiciones» y «Tu posición» quedan igual. Reemplaza la regla 4 del 4 nov.
+- **Qué va cuándo:** el logo de carga, atrás/adelante y la ficha del árbol no tocan la planilla y pueden ir antes a la prueba.
 - Para revisar: en las filas de Virginia, el punto del mapa guardado es el de Plaza Independencia y no el de la dirección que figura como lugar.
 
 **Forma de publicar acordada (24 dic):** los arreglos chicos se juntan y suben a la prueba cuando Virginia dice «pasalo», con una lista corta de cambios; lo que frena el recorrido va enseguida; los cambios de reglas o de pantallas se conversan antes y van solos.
