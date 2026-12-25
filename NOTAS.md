@@ -105,7 +105,13 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - **Nombre del archivo de la planilla:** «WhatMatters» (hoy «Tablero del árbol de prueba»).
 - La prueba y la principal comparten la planilla: el código de los árboles y las columnas borradas van cuando las dos pasen a la misma versión. Antes, copia de seguridad.
 - **«Cómo se juega»** se escribe junto con «Cómo funciona», como un solo texto (corto en la app, largo en la planilla). Con Opus, conversado con Virginia. La versión de `ordenarPlanilla` también está atrasada: no ejecutarla.
-- **Logo de la pantalla de carga** (`pantallaCarga`): usa el simple agrandado; tiene que ser el de barras de tubo de la bienvenida. Falta que Virginia decida si va quieto (recomendado) o animado.
+- **Logo de la pantalla de carga** (`pantallaCarga`): usa el simple agrandado; tiene que ser el de barras de tubo de la bienvenida. Va **quieto** (decidido el 25 dic).
+- **Atrás y adelante (decidido el 25 dic):** que funcionen las flechas del navegador y el gesto o botón del celular (`history.pushState` y `popstate`); sin flechitas propias en la app por ahora. Hoy la app no anota nada en el historial y por eso están en gris.
+  - Cuentan como paso: Tus árboles, Acciones y Novedades (`NAV`); abrir otro árbol (`ARBOL`); Árbol o Lista (`TAB`); Mi perfil (`PERFIL`); portada, «Cómo funciona» y entrar (`VISTA`).
+  - Tocar a una persona o una unión (`MSEL`) cuenta como **un solo paso**, aunque se toquen varias seguidas: el primer toque agrega un paso y los siguientes lo reemplazan. Atrás vuelve al árbol sin nadie elegido.
+  - No cuentan: acercar o mover el dibujo, plegar grupos, filtros, modo claro u oscuro. Atrás nunca deshace algo guardado o enviado; los borradores se conservan.
+  - Cuidados: `CLAVES` (en `web/construir.py`) ya guarda las claves de los enlaces en `history.state.wm`, no pisarlas y que no vuelvan a la barra de direcciones; al salir de la sesión, atrás no debe mostrar pantallas de adentro. Sumar una prueba automática.
+- **Qué va cuándo:** el logo de carga y atrás/adelante no tocan la planilla y pueden ir antes a la prueba.
 - Para revisar: en las filas de Virginia, el punto del mapa guardado es el de Plaza Independencia y no el de la dirección que figura como lugar.
 
 **Forma de publicar acordada (24 dic):** los arreglos chicos se juntan y suben a la prueba cuando Virginia dice «pasalo», con una lista corta de cambios; lo que frena el recorrido va enseguida; los cambios de reglas o de pantallas se conversan antes y van solos.
