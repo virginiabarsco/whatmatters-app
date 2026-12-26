@@ -50,7 +50,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   await page.waitForTimeout(700);
   ok('el acercamiento lleva a lo que creció desde la persona', z === '1' && await ev(() => MV.z) > 1, z);
   ok('al acercar se ve un alcance más en esa región', await ev(() => MHITS.leaves.some(l => l.slot.split('.').length === 3)));
-  ok('en esa vista la unión central dice "A2"', (await ev(() => Array.from(document.querySelectorAll('#mfg text.un')).map(t => t.textContent).join('|'))).split('|').indexOf('A2') >= 0, 'A2');
+  ok('en esa vista la unión central dice "A2"', (await ev(() => Array.from(document.querySelectorAll('#mfg text.un')).map(t => t.textContent).join('|'))).split('|').some(x => /^A2( T\d+)?$/.test(x)), 'A2');
   await ev(() => document.querySelector('#zfit').click());
   ok('Todo vuelve al árbol entero', await ev(() => MV.focus === '' && !MSEL));
   const u = await ev(() => { var un = MHITS.unions.find(x => x.b === ''); var c = un.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return MSEL; });

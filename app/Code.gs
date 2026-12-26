@@ -1642,6 +1642,25 @@ function resumenDiario_() {
 
 // ---------- perfil de otra persona y mensajes ----------
 var MENSAJES_POR_DIA = 5, MENSAJE_MAX = 1000;
+// En qué anda una persona en un árbol, para su perfil: la altura, su posición, la tríada en la que está ahora, su último aporte
+// y la propuesta de esa tríada. Todo esto ya está a la vista en el árbol; no se dice qué le falta hacer.
+function enQueAnda_(t, people, r, comun) {
+  var esc = readEsc_(t.id), ac = acuerdoDe_(esc), cif = cifrasArbol_(people), map = index_(people);
+  var out = { id: t.id, titulo: treeLabel_(t, people), pos: r.pos, comun: comun, completo: cif.completo, enProceso: cif.enProceso };
+  if (!t.acordado) return out;
+  var R = ac.ronda, d = depth_(r.pos), b = r.pos;
+  if (R < 2 || d > R) b = d > 1 ? parent_(r.pos) : '';
+  else if (d === R) b = parent_(b);
+  else while (depth_(b) < R - 1) b += '.1';
+  var ocupan = (b ? [b + '.1', b + '.2', b + '.3'] : SEMILLA).map(function (s) { return occupant_(map, s); }).filter(function (o) { return o && o.estado === 'Aceptada'; });
+  out.triada = { b: b, nombres: ocupan.map(function (o) { return vis_(o).split(' ')[0]; }) };
+  var corto = function (x) { return x.length > 300 ? x.slice(0, 300) + '…' : x; };
+  var ap = aportesPorCorreo_(esc)[r.correo];
+  if (ap) out.aporte = corto(ap.texto);
+  var pr = !b ? null : esc.filter(function (x) { return x.tipo === 'Propuesta' && x.clave === b && (x.estado === 'Lista' || x.estado === 'Integrada'); }).sort(function (x, y) { return y.v - x.v; })[0];
+  if (pr) out.propuesta = pr.datos.mantiene ? { mantiene: true } : { texto: corto(pr.texto) };
+  return out;
+}
 function personaEn_(all, arbol, pos) {
   var p = peopleOf_(all, String(arbol || '')).filter(function (x) { return x.pos === String(pos || '') && x.estado === 'Aceptada'; })[0];
   if (!p) fail_('No encontramos a esa persona.');
@@ -1672,7 +1691,7 @@ function perfilDe(token, arbol, pos) {
   var entro = Object.keys(mios).length > 0, propio = entro && yo === p.correo, arboles = [];
   rowsOf_(all, p.correo).forEach(function (r) {
     var t = r.estado === 'Aceptada' && treeById_(trees, r.arbol); if (!t) return;
-    arboles.push({ id: t.id, titulo: treeLabel_(t, peopleOf_(all, t.id)), pos: r.pos, comun: !propio && !!mios[t.id] });
+    arboles.push(enQueAnda_(t, peopleOf_(all, t.id), r, !propio && !!mios[t.id]));
   });
   var msj = entro && !propio ? mensajesDe_(yo) : null;
   return { nombre: p.nombre, apodo: p.apodo || '', loQueImporta: p.loQueImporta || '', ciudad: p.ciudad || '', lugar: p.lugar || '', lugarNombre: p.lugarNombre || '', arboles: arboles,
