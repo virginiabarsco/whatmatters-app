@@ -178,6 +178,16 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
+**Revisión de la versión 82 (decidido por Virginia el 25 dic; SIN PROGRAMAR, falta su «pasalo»):**
+- Encabezado: «WhatMatters» más grande (de 17 a 22) y el logo a la par; en el celular, que siga entrando en un renglón con los botones.
+- Pestaña «Tus árboles» → «Árboles».
+- «Convocar» en Propuestas: enlace (`xlink`) como Modificar, Borrar y Sumar otro aporte, no botón.
+- «Corregir nombre» y «Quitar del árbol» (solo administradora): en un renglón aparte con el título «Administración».
+- Contactar: contador debajo del recuadro, «0 de 1000 caracteres» (decir caracteres, no letras, también en el error del servidor).
+- Después de enviar: en el perfil queda «Le escribiste el 25/12/2026»; ese día, en lugar del botón, «Mañana se puede volver a escribir». En Mi perfil, lista «Personas contactadas» con nombre, fecha y enlace a cada perfil.
+- El texto del mensaje no se guarda en la app; quien escribe recibe una copia en su correo.
+- Perfil: siempre todos los renglones; donde falte el dato, «Todavía sin completar».
+
 **Perfil de otra persona y «Contactar» (decidido por Virginia el 25 dic; en la versión 82 de la prueba):**
 - Pantalla propia: «← Volver al árbol», nombre, Lo que importa, Ciudad, Un posible punto de encuentro, «Contactar», «Árboles que compartimos» y después los demás. Nunca el correo ni qué correos recibe. Lo no cargado no se muestra.
 - Contactar: se escribe en la app y llega por correo con el nombre y el correo de quien escribe; se contesta respondiendo ese correo. Antes de enviar se avisa que la otra persona va a ver el correo propio.
