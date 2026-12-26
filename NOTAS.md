@@ -183,6 +183,7 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - El botón de la semilla aparece solo cuando llegaron las tres, debajo de ellas: «Escribir el nuevo acuerdo». Ya no se guarda un acuerdo a medias. Reemplaza a «Sumar la(s) N propuesta(s) al acuerdo» y a «Guardar» mientras falten propuestas.
 - Consecuencias avisadas a Virginia: salen los tildes «Sumarla al acuerdo» al escribir (lo que no se incluye va en «Qué no se sumó y por qué»); guardar siempre pregunta a todas las personas; la acción pasa a «Escribir el nuevo acuerdo del árbol» y aparece cuando están las tres.
 - Sale la «i» de los aportes ajenos (solo tenía la fecha).
+- **Nombrar el alcance de la tríada, siempre (opciones 1a y 2a, 26 dic):** «Propuesta de tu tríada A2 (Virginia, Fabiana y Mercedes)», «Escribir la propuesta de tu tríada A2 en el árbol», «Convocar a 2 personas para tu tríada A3 en el árbol» y «A2 · nombres» en el recuadro de propuestas. Motivo: una persona puede estar en dos tríadas a la vez. Vale para todo lugar donde «tu/su tríada» pueda dar duda.
 
 **Pantallas más livianas (decidido por Virginia el 26 dic; PUBLICADO EN LA PRUEBA, versión 85; la principal no se toca):** a la vista queda solo lo escrito y lo que se puede hacer ahora; el resto va detrás de un botoncito «i» que abre una ventanita.
 - «i» junto al título «Aportes y Acuerdos» (el texto «Al tocar a una persona…») y una sola «i» por recuadro, junto a su título: explica sus botones y lleva quién escribió, la fecha y «Ver versiones anteriores».
