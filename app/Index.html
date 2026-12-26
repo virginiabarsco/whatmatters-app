@@ -431,6 +431,7 @@ button.paso { display: flex; justify-content: space-between; align-items: center
 /* Al cambiar de modo nada se mueve: mismo margen arriba y botón de ancho fijo (el del texto más largo). */
 @media (min-width: 700px) { html:not(.inicio) .wrap { margin: 18px auto; } }
 #modo .tl::after { content: "Modo oscuro"; display: block; height: 0; overflow: hidden; visibility: hidden; }
+.paratener { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 4px; }
 </style>
 </head>
 <body>
@@ -575,7 +576,7 @@ function load() {
 
 function member(l) {
   var cls = l.estado === 'Aceptada' ? 'act' : l.estado === 'Convocada' ? 'inv' : 'free';
-  var name = l.estado === 'Aceptada' ? esc(l.nombre) + (l.yo ? ' (vos)' : '') : l.estado === 'Convocada' ? 'Convocada' + (l.correo ? ': ' + esc(l.correo) : '') : 'Posición por convocar';
+  var name = l.estado === 'Aceptada' ? esc(l.nombre) + (l.yo ? ' (tú)' : '') : l.estado === 'Convocada' ? 'Convocada' + (l.correo ? ': ' + esc(l.correo) : '') : 'Posición por convocar';
   var h = '<div class="member ' + cls + (l.yo ? ' yo' : '') + '"' + (cls === 'act' ? ' style="--c:' + colorOf(l.pid) + '"' : '') + '><span class="dot"></span><span class="name">' + name + '</span><span class="pos">' + l.pos + '</span></div>';
   if (l.estado === 'Aceptada' && S.ubic && S.ubic[l.pid] && ubTxt(S.ubic[l.pid])) h += '<div class="small muted">' + esc(ubTxt(S.ubic[l.pid])) + '</div>';
   if (l.bloqueo) h += '<div class="small muted">' + esc(l.bloqueo) + '</div>';
@@ -583,7 +584,7 @@ function member(l) {
   if (l.mia) h += '<div class="small"><button class="link" style="color:var(--ink)" data-resend="' + l.pos + '">Reenviar convocatoria</button> · <button class="link" data-cancel="' + l.pos + '">Cancelar</button></div>';
   return h;
 }
-var LO_QUE_IMPORTA_FIELD = '<label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que querés participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="loQueImportaIn" maxlength="80" required></label>';
+var LO_QUE_IMPORTA_FIELD = '<label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que quieres participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="loQueImportaIn" maxlength="80" required></label>';
 var PERFIL = false;
 var VP = '', VPD = null; // el perfil de otra persona que se está mirando: su posición en este árbol
 function cargarPerfil() {
@@ -629,7 +630,7 @@ var UB = {};
 function ubSet(u) { u = u || {}; UB = { base: u.ciudad || '', ciudad: u.ciudad || '', ciudadLat: '', ciudadLng: '', lugar: u.lugar || '', lugarLat: '', lugarLng: '' }; }
 // Mi perfil: hasta tres temas, guardados juntos y separados por un punto medio.
 function temasHtml() {
-  var t = String((S.yo && S.yo.loQueImporta) || '').split(' · '), h = '<div style="display:grid;gap:8px"><div style="font-weight:600">Lo que importa <span class="small muted" style="display:block;font-weight:400">Los temas en los que querés participar, de uno a tres. Alcanza con una palabra y siempre se pueden cambiar.</span></div>';
+  var t = String((S.yo && S.yo.loQueImporta) || '').split(' · '), h = '<div style="display:grid;gap:8px"><div style="font-weight:600">Lo que importa <span class="small muted" style="display:block;font-weight:400">Los temas en los que quieres participar, de uno a tres. Alcanza con una palabra y siempre se pueden cambiar.</span></div>';
   for (var i = 1; i <= 3; i++) h += '<input id="pTema' + i + '" aria-label="Tema ' + i + '" placeholder="Tema ' + i + '" maxlength="80" value="' + esc(t[i - 1] || '') + '"' + (i === 1 ? ' required' : '') + '>';
   return h + '</div>';
 }
@@ -704,14 +705,14 @@ function loginCard() {
   if (inv && inv.estado === 'Vencida' && !LOGIN) {
     if (inv.solicitada) return h + '<h2>Tu solicitud ya está enviada</h2><p class="small muted">Cuando te convoquen de nuevo, te llega un correo.</p></div>';
     h += '<h2>Esta convocatoria venció</h2>' + (inv.enTres ? '' : '<p class="small muted">Para sumarse hace falta una convocatoria nueva.</p>');
-    if (inv.enTres) return h + '<p class="small">Ya estás en tres árboles, que es el máximo. Podés sumarte a este cuando liberes uno.</p></div>';
-    h += '<form id="vencForm" style="display:grid;gap:10px">' + (inv.conocida ? '' : '<label>Tu nombre<input id="vNombre" autocomplete="name" required maxlength="60"></label><label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que querés participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="vLoQueImporta" maxlength="80" required></label>') +
+    if (inv.enTres) return h + '<p class="small">Ya estás en tres árboles, que es el máximo. Puedes sumarte a este cuando liberes uno.</p></div>';
+    h += '<form id="vencForm" style="display:grid;gap:10px">' + (inv.conocida ? '' : '<label>Tu nombre<input id="vNombre" autocomplete="name" required maxlength="60"></label><label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que quieres participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="vLoQueImporta" maxlength="80" required></label>') +
       '<label>Mensaje <span class="small muted" style="font-weight:400">Opcional.</span><textarea id="vMsg" maxlength="400" rows="3"></textarea></label><button type="submit">Solicitar una convocatoria nueva</button></form>';
     return h + '</div>';
   }
   if (inv && inv.estado === 'Convocada' && !LOGIN) {
     h += '<h2>' + esc(inv.de || 'Alguien') + ' te convocó a su tríada</h2><p class="small muted">' + convocaTxt(inv, true) + '</p>';
-    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entrás con los mismos datos que ya están en tu perfil.</p>' : '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true)) + '<button type="submit">Aceptar la convocatoria</button></form>';
+    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' : '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true)) + '<button type="submit">Aceptar la convocatoria</button></form>';
     return h + '</div>';
   }
   if (ACCN && !LOGIN) {
@@ -730,7 +731,7 @@ function loginCard() {
     h += '<form id="mailForm" style="display:grid;gap:10px"><label>Correo<input id="mailIn" type="email" autocomplete="email" required value="' + esc(inv && inv.correo ? inv.correo : '') + '"></label><button type="submit">Enviarme el correo para entrar</button></form>';
     if (modoVisita()) h += '<div class="btns"><button type="button" class="ghost" data-ir="inicio">Volver al inicio</button></div>';
   } else {
-    h += '<h2>' + (LOGIN.necesitaNombre ? 'Ocupar tu posición' : 'Te mandamos un correo') + '</h2><p class="small muted">' + (LOGIN.necesitaNombre ? 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Ocupar mi posición» del correo se entra directo; también se puede escribir acá el código de 6 dígitos que viene debajo, tu nombre y Lo que importa.' : 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Entrar» del correo se entra directo; también se puede escribir acá el código de 6 dígitos que viene debajo.') + ' Si no aparece en unos minutos, puede estar en la carpeta de spam.</p>';
+    h += '<h2>' + (LOGIN.necesitaNombre ? 'Ocupar tu posición' : 'Te mandamos un correo') + '</h2><p class="small muted">' + (LOGIN.necesitaNombre ? 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Ocupar mi posición» del correo se entra directo; también se puede escribir aquí el código de 6 dígitos que viene debajo, tu nombre y Lo que importa.' : 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Entrar» del correo se entra directo; también se puede escribir aquí el código de 6 dígitos que viene debajo.') + ' Si no aparece en unos minutos, puede estar en la carpeta de spam.</p>';
     h += '<form id="codeForm" style="display:grid;gap:10px"><label>Código<input id="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>';
     if (LOGIN.necesitaNombre) h += '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true);
     h += '<button type="submit">' + (LOGIN.necesitaNombre ? 'Ocupar mi posición (' + esc(LOGIN.pos) + ')' : 'Entrar') + '</button>';
@@ -748,7 +749,7 @@ function otherSessionCard() {
   var inv = S.invitacion;
   if (!S.yo || !inv || inv.estado !== 'Convocada') return '';
   if (inv.correo === S.yo.correo) return '<div class="card" style="border-color:var(--sap)"><h2>' + esc(inv.de || 'Alguien') + ' te convocó a su tríada</h2>' +
-    '<p class="small muted">' + convocaTxt(inv, false) + ' Ya estás en otro árbol, así que entrás con los mismos datos que ya están en tu perfil.</p>' +
+    '<p class="small muted">' + convocaTxt(inv, false) + ' Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' +
     '<button type="button" data-aceptar="' + esc(inv.arbol) + '">Aceptar la convocatoria</button></div>';
   return '<div class="card" style="border-color:var(--sap)"><h2>Esta convocatoria es para ' + esc(inv.correo) + '</h2>' +
     '<p class="small muted">En este dispositivo está conectada la cuenta de ' + esc(S.yo.nombre || S.yo.correo) + '. Para aceptar la convocatoria hay que salir primero.</p>' +
@@ -894,7 +895,7 @@ function mdraw() {
       var full = shortName(M.people[pid]), first = full.split(' ')[0];
       // Un nombre largo se achica un poco antes de cortarse.
       while (nf > 8 && !fits(first, nf)) nf -= 0.5;
-      second = [full + (mine ? ' (vos)' : ''), full, first].filter(function (t) { return fits(t, nf); })[0] || (b2.w >= nf * 2.4 ? clip(first, Math.floor(b2.w / (nf * 0.52))) : '');
+      second = [full + (mine ? ' (tú)' : ''), full, first].filter(function (t) { return fits(t, nf); })[0] || (b2.w >= nf * 2.4 ? clip(first, Math.floor(b2.w / (nf * 0.52))) : '');
     } else if (inv && fits('Convocada', nf)) second = 'Convocada';
     else if (can && b2.w >= fs * 1.5) { second = '+'; secCls = ' plus'; }
     if (second && slot.length * fs * 0.8 * 0.6 <= b2.w) {
@@ -971,7 +972,7 @@ function mlegend() {
   h += '<span>' + tri('var(--sap)', 0.22, 'var(--sap)', 1, true, 1.6) + 'Convocada</span>';
   h += '<span>' + tri('none', 0, 'var(--sap)', 0.45, false, 1.4) + 'Por convocar</span>';
   h += '<span>' + tri('none', 0, 'var(--accent)', 1, false, 2.4) + 'Tus posiciones</span></span>';
-  if (M.invitables) h += '<span><b style="color:var(--accent);font-size:16px;margin-right:5px">+</b>Podés convocar</span>';
+  if (M.invitables) h += '<span><b style="color:var(--accent);font-size:16px;margin-right:5px">+</b>Puedes convocar</span>';
   return '<div class="legend mlegend">' + h + '</div>';
 }
 function triName(b) { return b === '' ? ((S.alcanzado || 0) >= 2 ? 'Tríada base del tronco' : 'Semilla') : 'Tríada de ' + (M.owner[b] || M.people[pidOfSlot(b)] || 'P' + pidOfSlot(b)) + ' (' + b + ')'; }
@@ -1000,7 +1001,7 @@ function fichaHtml() {
     var propia = !!entry && !!M.me && slotsOf(entry).map(pidOfSlot).indexOf(M.me) >= 0; // en la propia tríada no hace falta decirlo
     if (act) {
       var TOPA = Math.max(1, S.arbol ? Math.max(S.arbol.completo || 0, S.arbol.enProceso || 0) : 1), pos = [pid], x = pid; while (mlen(x) < TOPA) { x += '.1'; pos.push(x); }
-            h += '<div class="who"><span class="pdot" style="--c:var(--sap)"></span><b class="name">' + esc(M.people[pid]) + (pid === M.me ? ' (vos)' : '') + '</b></div>';
+            h += '<div class="who"><span class="pdot" style="--c:var(--sap)"></span><b class="name">' + esc(M.people[pid]) + (pid === M.me ? ' (tú)' : '') + '</b></div>';
       h += '<span class="small muted">Está en ' + pos.join(' · ') + '.' + (pid === '1' ? ' Plantó la semilla.' : '') + '</span>';
       h += '<div class="acts"><button type="button" class="xlink" data-golist="' + pid + '">Ver en la lista →</button>' +
         (pid === M.me ? '<button type="button" class="xlink" data-perfil="1">Mi perfil</button>' : '<button type="button" class="xlink" data-vp="' + pid + '">Ver perfil</button>') + '</div>' +
@@ -1085,7 +1086,7 @@ window.addEventListener('resize', function () { if ($('#map')) { MV.z = 0; mbind
 // La posición más corta aparece solo en la primera fila de su grupo, como en la hoja "27 nombres".
 function sheetName(slot) {
   var pid = pidOfSlot(slot), l = M.lug[slot];
-  if (M.people[pid]) return '<button type="button" class="pname" data-lp="' + pid + '" title="Ver su aporte"><span class="sdot" style="background:' + colorOf(pid) + '"></span>' + esc(M.people[pid]) + (pid === M.me ? ' <span class="muted">(vos)</span>' : '') + '</button>';
+  if (M.people[pid]) return '<button type="button" class="pname" data-lp="' + pid + '" title="Ver su aporte"><span class="sdot" style="background:' + colorOf(pid) + '"></span>' + esc(M.people[pid]) + (pid === M.me ? ' <span class="muted">(tú)</span>' : '') + '</button>';
   if (slot === pid && M.invited[pid]) {
     var iv = M.invited[pid];
     return '<span class="sinv">Convocada' + (iv.mia && iv.correo ? ': ' + esc(iv.correo) : '') + '</span>' +
@@ -1273,12 +1274,12 @@ function fechasAp(x) { return listaDe(x).filter(function (a) { return !a.borrado
 function tituloAp(p) { return listaDe(E_().aportes[p]).length > 1 ? 'Aportes de ' : 'Aporte de '; }
 function aporteDe(p) {
   var x = E_().aportes[p];
-  return '<div class="aporte"><b class="small">' + tituloAp(p) + esc(M.people[p]) + (p === M.me ? ' (vos)' : '') + '</b>' + entradasHtml(x, false) + '</div>';
+  return '<div class="aporte"><b class="small">' + tituloAp(p) + esc(M.people[p]) + (p === M.me ? ' (tú)' : '') + '</b>' + entradasHtml(x, false) + '</div>';
 }
 // Los aportes escritos de una tríada; quien no escribió no falta: es opcional.
 function aportesDe(ps) { return ps.filter(function (p) { return listaDe(E_().aportes[p]).length; }).map(aporteDe).join(''); }
 function propHtml(b, p) { return '<div class="aporte">' + conInfo('<b class="small">' + esc(triCorto(b)) + '</b>', 'pr-' + p.id, renglon(esc(p.fecha)) + versionesHtml(p, p.versiones)) + escritoHtml(p) + '</div>'; }
-function hechoHtml() { var a = E_().hecho; return a ? '<div class="partida"><b class="small">El acuerdo hasta ahora</b>' + escritoHtml(a, '', true) + '</div>' : ''; }
+function hechoHtml() { var a = E_().hecho; return a ? '<div class="partida"><b class="small">El acuerdo del árbol</b>' + escritoHtml(a, '', true) + '</div>' : ''; }
 
 // ---- escribir ----
 function escConEnlaces() { return ESC.tipo === 'aporte' || ESC.tipo === 'propuesta' || ESC.tipo === 'acuerdo'; }
@@ -1288,9 +1289,9 @@ function botAcuerdo() { var R = E_().ronda, n = Object.keys(M.people).filter(fun
 // Cuántas personas ya respondieron, sin contar a quien escribió ni a quien está mirando.
 function yaRespondieron() { var p = E_().prox; return p && p.pide ? p.total - p.faltan.length - (p.mia && !p.mio ? 1 : 0) : 0; }
 function recibidas() { return ['1', '2', '3'].filter(function (b) { var p = propAhora(b); return p && p.estado === 'Lista'; }); }
-// Al escribir se ve solo lo necesario: de qué se parte y el formulario.
+// Al escribir: primero el formulario y abajo, para consultar, de qué se parte.
 function escVista() {
-  var e = E_(), t = ESC.tipo, R = e.ronda, h = '', tit = { aporte: ESC.base ? 'Modificar tu aporte' : 'Tu aporte', propuesta: 'La propuesta de ' + juntar(pidsDe(ESC.base).map(function (p) { return M.people[p]; })), acuerdo: R === 1 ? 'El acuerdo' : 'El nuevo acuerdo', reserva: 'Tu reserva', camino: 'Tomar otro camino' }[t];
+  var e = E_(), t = ESC.tipo, R = e.ronda, h = '', sub = '', tit = { aporte: ESC.base ? 'Modificar tu aporte' : 'Tu aporte', propuesta: (ESC.desde ? 'Modificar' : 'Escribir') + ' la propuesta de tu tríada A' + alcTri(ESC.base), acuerdo: R === 1 ? 'El acuerdo' : 'El nuevo acuerdo', reserva: 'Tu reserva', camino: 'Tomar otro camino' }[t];
   if (t === 'aporte') h += e.hecho ? hechoHtml() : mlen(M.me) > 1 ? '<p class="small muted">Todavía no hay acuerdo. El aporte se puede escribir a partir del tema: ' + esc(S.arbol.tema) + '.</p>' : '';
   if (t === 'aporte' && e.prox) h += '<div class="partida"><b class="small">' + (R === 1 ? 'El acuerdo' : 'El nuevo acuerdo') + '</b>' + escritoHtml(e.prox) + '</div>';
   if (t === 'propuesta') h += hechoHtml() + (alcTri(ESC.base) === R ? aportesDe(pidsDe(ESC.base)) : slotsOf(ESC.base).map(function (b) { var p = propAhora(b); return p ? propHtml(b, p) : ''; }).join(''));
@@ -1303,21 +1304,27 @@ function escVista() {
     }
   }
   if (t === 'reserva' || t === 'camino') { var v = e.prox || e.hecho; if (v) h += '<div class="partida"><b class="small">' + (e.prox ? (R === 1 ? 'El acuerdo' : 'El nuevo acuerdo') : 'El acuerdo') + '</b>' + escritoHtml(v) + '</div>'; }
-  var lab = { aporte: 'Tu aporte', propuesta: 'La propuesta para enriquecer el acuerdo', acuerdo: R === 1 ? 'El acuerdo' : 'El nuevo acuerdo', reserva: '¿Qué convendría tener en cuenta más adelante?', camino: 'Por qué' }[t];
+  var lab = { aporte: 'Tu aporte', propuesta: 'Para enriquecer el acuerdo', acuerdo: R === 1 ? 'El acuerdo' : 'El nuevo acuerdo', reserva: '¿Qué convendría tener en cuenta más adelante?', camino: 'Por qué' }[t];
   var bot = { aporte: 'Guardar mi aporte', propuesta: 'Guardar la propuesta', acuerdo: botAcuerdo(), reserva: 'Guardar mi reserva', camino: 'Guardar' }[t];
   var nota = t === 'acuerdo' && !yaRespondieron() ? 'Queda logrado cuando responden todas las personas.' : '';
-  if (t === 'acuerdo' && yaRespondieron()) h += '<p class="small aviso">' + (yaRespondieron() === 1 ? 'Ya respondió una persona. Si el acuerdo cambia, va' : 'Ya respondieron ' + yaRespondieron() + ' personas. Si el acuerdo cambia, van') + ' a tener que responder de nuevo.</p>';
+  var aviso = '';
+  if (t === 'acuerdo' && yaRespondieron()) aviso = '<p class="small aviso">' + (yaRespondieron() === 1 ? 'Ya respondió una persona. Si el acuerdo cambia, va' : 'Ya respondieron ' + yaRespondieron() + ' personas. Si el acuerdo cambia, van') + ' a tener que responder de nuevo.</p>';
   if (t === 'camino') {
     var opc = function (v, b, d) { return '<label class="opc"><input type="radio" name="cam" value="' + v + '" required' + (ESC.cam === v ? ' checked' : '') + '><span><b>' + b + '</b><span class="small muted">' + d + '</span></span></label>'; };
     return '<h3>Tomar otro camino</h3><form id="camForm" class="escf">' + opc('irme', 'Irme de este árbol', 'Mi posición queda libre para otra persona.') + opc('plantar', 'Plantar otro árbol con el mismo tema', 'Convoco a dos personas para empezar el nuevo.') +
       '<label>¿Qué te lleva a tomar otro camino? <span class="small muted" style="font-weight:400">Opcional</span><textarea id="escTxt" rows="4">' + esc(ESC.texto) + '</textarea></label><div class="btns"><button type="submit" id="camOk">' + (ESC.cam === 'plantar' ? 'Continuar' : 'Confirmar') + '</button><button type="button" class="ghost" id="escNo">Cancelar</button></div></form>';
   }
-  h = '<h3>' + esc(tit) + '</h3>' + h + '<form id="escForm" class="escf"><label>' + lab + '<textarea id="escTxt" rows="6" required>' + esc(ESC.texto) + '</textarea></label>';
+  var contexto = h;
+  if (t === 'propuesta') sub = '<p class="small muted">' + esc(juntar(pidsDe(ESC.base).map(function (p) { return M.people[p]; }))) + '</p>';
+  h = '<h3>' + esc(tit) + '</h3>' + sub + '<form id="escForm" class="escf"><label>' + lab + '<textarea id="escTxt" rows="6" required>' + esc(ESC.texto) + '</textarea></label>';
   if (escConNoInt()) h += '<label>Qué no se sumó y por qué <span class="small muted" style="font-weight:400">Opcional.</span><textarea id="escNoInt" class="corta" rows="3">' + esc(ESC.noInt) + '</textarea></label>';
   if (escConEnlaces()) h += '<div class="enlf"><span class="small" style="font-weight:700">Enlaces a material complementario <span class="muted" style="font-weight:400">Opcional: documentos, videos, etc.</span></span>' +
     ESC.enlaces.map(function (x, i) { return '<div class="enlr"><input data-enlt="' + i + '" placeholder="Título" aria-label="Título del enlace ' + (i + 1) + '" maxlength="120" value="' + esc(x.titulo) + '"><input data-enlu="' + i + '" placeholder="https://" aria-label="Dirección del enlace ' + (i + 1) + '" inputmode="url" autocapitalize="off" value="' + esc(x.url) + '"><button type="button" class="ghost" data-enlx="' + i + '" aria-label="Quitar el enlace ' + (i + 1) + '">×</button></div>'; }).join('') +
     (ESC.enlaces.length < 20 ? '<button type="button" class="xlink" id="enlMas">+ Sumar un enlace</button>' : '') + '</div>';
-  return h + (nota ? '<p class="small muted">' + nota + '</p>' : '') + '<div class="btns"><button type="submit">' + bot + '</button><button type="button" class="ghost" id="escNo">Cancelar</button></div></form>';
+  h += aviso + (nota ? '<p class="small muted">' + nota + '</p>' : '') + '<div class="btns"><button type="submit">' + bot + '</button><button type="button" class="ghost" id="escNo">Cancelar</button></div></form>';
+  // La reserva y el otro camino se escriben después de leer el acuerdo: van arriba.
+  if (t === 'reserva') return h.replace('<form ', function (m) { return contexto + m; });
+  return h + (contexto ? '<div class="paratener"><h4>Para tener en cuenta</h4>' + contexto + '</div>' : '');
 }
 function escAbrir(tipo, b, x, texto) {
   var g = null; try { g = JSON.parse(lsGet(borrKey(tipo, b)) || 'null'); } catch (e) {}
@@ -1367,7 +1374,7 @@ function pistaHtml() {
 function panelHtml() {
   if (!S.arbol || !S.arbol.acordado) return '<p class="small">Se abre cuando la semilla acuerde el tema.</p>';
   var e = E_(), h = '';
-  if (e.miLugar) h += '<div class="acuerdo hecho"><b>¿Seguís en este árbol?</b><span class="small">Tu tríada no logró ubicarte. ' + (e.prox && e.prox.pide ? 'Para conservar tu posición hace falta responder al acuerdo antes del ' + esc(e.miLugar) + '.</span></div>' : 'Si no se confirma, tu posición vuelve a Por convocar el ' + esc(e.miLugar) + '.</span><div class="btns"><button type="button" id="sigoBtn">Sigo en el árbol</button></div></div>');
+  if (e.miLugar) h += '<div class="acuerdo hecho"><b>¿Sigues en este árbol?</b><span class="small">Tu tríada no logró ubicarte. ' + (e.prox && e.prox.pide ? 'Para conservar tu posición hace falta responder al acuerdo antes del ' + esc(e.miLugar) + '.</span></div>' : 'Si no se confirma, tu posición vuelve a Por convocar el ' + esc(e.miLugar) + '.</span><div class="btns"><button type="button" id="sigoBtn">Sigo en el árbol</button></div></div>');
   var ac = acuerdoPanel();
   h += ac.arriba;
   if (M.me && !yaEscribioLaMia()) h += miAporteHtml();
@@ -1388,7 +1395,7 @@ function miAporteHtml() {
     h = entradasHtml({ lista: ANTERIORES ? [ult].concat(resto) : [ult] }, true) +
       (resto.length ? '<div class="acts"><button type="button" class="xlink" id="verAnt">' + (ANTERIORES ? 'Ocultar los anteriores' : 'Ver los anteriores') + '</button></div>' : '');
   } else h = '<div class="btns"><button type="button" class="ghost" id="apEscribir">Escribir mi aporte</button></div>';
-  return '<div class="lista mio caja">' + conInfo('<h3>' + (ti && l.length > 1 ? 'Tus aportes' : 'Tu aporte') + '</h3>', 'mio', renglon('Es opcional. Sirve para dejar constancia de lo que pensás, antes o después de conversar con tu tríada.') + (ti ? fechasAp(x) : '')) + h + '</div>';
+  return '<div class="lista mio caja">' + conInfo('<h3>' + (ti && l.length > 1 ? 'Tus aportes' : 'Tu aporte') + '</h3>', 'mio', renglon('Es opcional. Sirve para dejar constancia de lo que piensas, antes o después de conversar con tu tríada.') + (ti ? fechasAp(x) : '')) + h + '</div>';
 }
 // La tríada de una persona en el alcance en curso (la base de sus tres lugares).
 function triadaDe(pid) { var R = E_().ronda, b = pid; if (R < 2 || mlen(b) > R) return null; if (mlen(b) === R) return mparent(b); while (mlen(b) < R - 1) b += '.1'; return b; }
@@ -1445,7 +1452,7 @@ function acuerdoPanel() {
   if (R === 1) return { arriba: h + caja, abajo: '' };
   return { arriba: h, abajo: p ? caja : extra };
 }
-// Las propuestas se leen tocando el árbol: acá, cuántas llegaron y lo que a la persona le toca.
+// Las propuestas se leen tocando el árbol: aquí, cuántas llegaron y lo que a la persona le toca.
 // Para la tríada que conversó y no quiere cambiar nada (o que recibió tres propuestas de mantenerlo).
 function btnMantener(b) { return alcTri(b) === E_().ronda || slotsOf(b).every(function (c) { var q = propAhora(c); return q && q.mantiene; }) ? '<button type="button" class="ghost" data-mantener="' + b + '">Mantener el acuerdo</button>' : ''; }
 // Nombre corto de una tríada: su alcance y quiénes la forman.
@@ -1499,26 +1506,26 @@ function respuestasHtml(p) {
   if (!p.respondo || E_().miCamino) { qMod = ''; return sale(''); }
   var apQ = queHace('Aportar', 'hay algo para sumar, y queda escrito para conversarlo.');
   if (p.mia) {
-    h += '<span class="small"><b>' + (p.mia === 'si' ? 'Respondiste que estás de acuerdo.' : 'Respondiste que seguís, con ' + (misReservas() > 1 ? 'reservas.' : 'una reserva.')) + '</b></span>';
+    h += '<span class="small"><b>' + (p.mia === 'si' ? 'Respondiste que estás de acuerdo.' : 'Respondiste que sigues, con ' + (misReservas() > 1 ? 'reservas.' : 'una reserva.')) + '</b></span>';
     if (p.mia === 'reserva' && BORRAR === 'deacuerdo') { qMod = ''; return sale('<span class="small">' + (misReservas() > 1 ? 'Al pasar a estar de acuerdo, se borran tus reservas.' : 'Al pasar a estar de acuerdo, se borra tu reserva.') + '</span><div class="btns"><button type="button" data-resp="si" data-conf="1">De acuerdo</button><button type="button" class="ghost" data-bno="1">Volver</button></div>'); }
     if (!CAMBIAR) { que = apQ; return sale('<div class="btns">' + btnAportar() + mod + '</div><div class="acts"><button type="button" class="xlink" data-cambiar="1">Cambiar mi respuesta</button></div>'); }
   }
-  que = queHace('De acuerdo', 'el acuerdo te representa.') + apQ + queHace('Sigo, con una reserva', 'ya se conversó y seguís adelante, dejando constancia de tu matiz.') + queHace('Tomo otro camino', 'dejás tu posición, o plantás otro árbol con el mismo tema.');
+  que = queHace('De acuerdo', 'el acuerdo te representa.') + apQ + queHace('Sigo, con una reserva', 'ya se conversó y sigues adelante, dejando constancia de tu matiz.') + queHace('Tomo otro camino', 'dejas tu posición, o plantas otro árbol con el mismo tema.');
   return sale('<div class="resp4"><button type="button" data-resp="si">De acuerdo</button>' + btnAportar('ghost') + '<button type="button" class="ghost" data-resp="reserva">Sigo, con una reserva</button><button type="button" class="ghost" data-resp="camino">Tomo otro camino</button></div>' + (mod ? '<div class="btns">' + mod + '</div>' : ''));
 }
 // ---- el espacio de objeciones: Reservas (la persona sigue) y Otros caminos (se va, o se va y hace un fork) ----
 function objHtml(r) {
-  var quien = '<div class="aporte"><b class="small">' + esc(r.nombre) + (r.mio ? ' (vos)' : '') + '</b>';
+  var quien = '<div class="aporte"><b class="small">' + esc(r.nombre) + (r.mio ? ' (tú)' : '') + '</b>';
   if (r.borrada) return quien + '<span class="small muted">Reserva borrada el ' + esc(r.borrada) + '</span></div>';
   var propia = r.mio && r.pendiente === undefined && !ESC;
   return quien + escritoHtml(r, 'Alcance ' + r.alcance + ' · ' + esc(r.fecha) + (r.modificada ? ' · Modificada el ' + esc(r.modificada) : '') + (r.pendiente ? ' · Lo están conversando' : r.pendiente === false ? (r.fork ? ' · Plantó otro árbol' : ' · Se fue del árbol') : '')) + (r.fork ? '<div class="acts"><button type="button" class="xlink" data-tree="' + esc(r.fork) + '">Ver su árbol →</button></div>' : '') +
-    (!propia ? '' : BORRAR === r.id ? '<div class="acts"><span class="small">' + (misReservas() > 1 ? '¿Borrar esta reserva?' : 'Al borrar tu reserva, pasás a estar de acuerdo.') + '</span><button type="button" class="link" data-resbok="' + esc(r.id) + '">Sí, borrar</button><button type="button" class="link" style="color:var(--ink)" data-bno="1">No</button></div>' :
+    (!propia ? '' : BORRAR === r.id ? '<div class="acts"><span class="small">' + (misReservas() > 1 ? '¿Borrar esta reserva?' : 'Al borrar tu reserva, pasas a estar de acuerdo.') + '</span><button type="button" class="link" data-resbok="' + esc(r.id) + '">Sí, borrar</button><button type="button" class="link" style="color:var(--ink)" data-bno="1">No</button></div>' :
       '<div class="acts"><button type="button" class="xlink" data-resmod="' + esc(r.id) + '">Modificar</button><button type="button" class="xlink" data-borrar="' + esc(r.id) + '">Borrar</button></div>') + '</div>';
 }
 function objeciones() {
   var e = E_(), hay = e.reservas.length + e.caminos.length, puede = M.me && (e.hecho || e.prox) && !e.miCamino && !(e.prox && e.prox.pide && e.prox.respondo && e.prox.mia !== 'reserva');
   if (!hay && !puede) return '';
-  var que = puede ? queHace('Dejar una reserva', 'seguís adelante, dejando constancia de algo a tener en cuenta.') + queHace('Tomar otro camino', 'dejás tu posición, o plantás otro árbol con el mismo tema.') : '';
+  var que = puede ? queHace('Dejar una reserva', 'sigues adelante, dejando constancia de algo a tener en cuenta.') + queHace('Tomar otro camino', 'dejas tu posición, o plantas otro árbol con el mismo tema.') : '';
   var h = '<div class="lista obj caja">' + conInfo('<h3>Reservas y otros caminos</h3>', 'obj', que), g = function (k, tit, l) { return l.length ? '<details' + (OBJ[k] ? ' open' : '') + ' data-obj="' + k + '"><summary>' + tit + ' <span class="muted">' + l.filter(function (r) { return !r.borrada; }).length + '</span></summary>' + l.map(objHtml).join('') + '</details>' : ''; };
   if (e.miCamino) h += caminoHtml();
   h += g('r', 'Reservas', e.reservas) + g('c', 'Otros caminos', e.caminos);
@@ -1527,9 +1534,9 @@ function objeciones() {
 }
 var OBJ = { r: false, c: false };
 function caminoHtml() {
-  var h = '<div class="acuerdo"><b>Pensás tomar otro camino</b><span class="small">Tu tríada recibió el aviso para poder hablarlo. Seguís en el árbol hasta que lo confirmes.</span>';
+  var h = '<div class="acuerdo"><b>Piensas tomar otro camino</b><span class="small">Tu tríada recibió el aviso para poder hablarlo. Sigues en el árbol hasta que lo confirmes.</span>';
   if (QCAM === 'irme') h += '<span class="small">Tu posición vuelve a Por convocar, y lo que escribiste queda a la vista con tu nombre.</span><div class="btns"><button type="button" id="camIrme">Sí, irme</button><button type="button" class="ghost" data-cam="">Volver</button></div>';
-  else if (QCAM === 'fork') h += '<form id="camFork" class="escf"><span class="small">Un árbol nuevo sobre el mismo tema: ocupás la posición 1 y convocás a dos personas. Tu posición en este árbol vuelve a Por convocar.</span><label>Posición 2<input id="cf2" type="email" placeholder="Correo de la persona" required></label><label>Posición 3<input id="cf3" type="email" placeholder="Correo de la persona" required></label><div class="btns"><button type="submit">Irme y hacer un fork</button><button type="button" class="ghost" data-cam="">Volver</button></div></form>';
+  else if (QCAM === 'fork') h += '<form id="camFork" class="escf"><span class="small">Un árbol nuevo sobre el mismo tema: ocupas la posición 1 y convocas a dos personas. Tu posición en este árbol vuelve a Por convocar.</span><label>Posición 2<input id="cf2" type="email" placeholder="Correo de la persona" required></label><label>Posición 3<input id="cf3" type="email" placeholder="Correo de la persona" required></label><div class="btns"><button type="submit">Irme y hacer un fork</button><button type="button" class="ghost" data-cam="">Volver</button></div></form>';
   else h += '<div class="btns"><button type="button" id="camQuedo">Me quedo</button><button type="button" class="ghost" data-cam="irme">Irme</button><button type="button" class="ghost" data-cam="fork">Irme y hacer un fork</button></div>';
   return h + '</div>';
 }
@@ -1544,7 +1551,7 @@ function liberarHtml(f) {
 function aporteHtml(pid) {
   var x = E_().aportes[pid], h = '';
   if (M.people[pid] && S.arbol && S.arbol.acordado) {
-    h += '<div class="aporte"><b class="small">' + tituloAp(pid) + esc(M.people[pid]) + (pid === M.me ? ' (vos)' : '') + '</b>';
+    h += '<div class="aporte"><b class="small">' + tituloAp(pid) + esc(M.people[pid]) + (pid === M.me ? ' (tú)' : '') + '</b>';
     var propio = pid === M.me;
     if (!tieneAporte(pid)) h += '<span class="small muted">' + 'Todavía no lo ' + (propio ? 'escribiste' : 'escribió') + '.' + '</span>' + (propio ? '<div class="acts"><button type="button" class="xlink" data-aportar="1">Escribir mi aporte</button></div>' : '') + entradasHtml(x, false);
     else h += entradasHtml(x, propio) + (propio ? '' : quitarApHtml(x));
@@ -1636,16 +1643,16 @@ function escBind() {
     if (q === 'si') { hacer(function (r) { return r.hecho ? 'Respondieron todas las personas: el acuerdo está logrado.' : 'Respuesta guardada.'; }, ['responder', TOKEN, ARBOL, 'si', '', p ? p.id : '']); return; }
     escAbrir(q, '', p && p.pide && p.respondo ? { id: p.id } : null, '');
   }; });
-  var sb = $('#sigoBtn'); if (sb) sb.onclick = function () { hacer('Listo, seguís en el árbol.', ['sigoEnElArbol', TOKEN, ARBOL]); };
+  var sb = $('#sigoBtn'); if (sb) sb.onclick = function () { hacer('Listo, sigues en el árbol.', ['sigoEnElArbol', TOKEN, ARBOL]); };
   each('[data-lib]', function (b) { b.onclick = function () { hacer(function (r) { return r.avisada ? 'Listo: la persona recibe un correo y tiene 3 días para responder.' : 'Listo: la otra persona de la tríada recibe el aviso.'; }, ['liberarPosicion', TOKEN, ARBOL, b.getAttribute('data-lib')]); }; });
   each('[data-cam]', function (b) { b.onclick = function () { QCAM = b.getAttribute('data-cam'); mcard(); }; });
-  var cq = $('#camQuedo'); if (cq) cq.onclick = function () { QCAM = ''; hacer('Listo, seguís en el árbol.', ['responder', TOKEN, ARBOL, 'quedo', '', '']); };
+  var cq = $('#camQuedo'); if (cq) cq.onclick = function () { QCAM = ''; hacer('Listo, sigues en el árbol.', ['responder', TOKEN, ARBOL, 'quedo', '', '']); };
   function salir(fork, a, c) {
     if (BUSY) return; busy(true);
     call('confirmarCamino', TOKEN, ARBOL, fork, a, c).then(function (r) {
       busy(false); QCAM = ''; LAST_STATE = ''; MSEL = null;
       if (r.arbol) { toast(r.errores.length ? 'El árbol nuevo está plantado, pero hubo un problema: ' + r.errores.join(' · ') : 'El árbol nuevo está plantado y las dos personas reciben su convocatoria.', !!r.errores.length); return switchTree(r.arbol); }
-      ARBOL = ''; lsSet('wm_arbol', ''); toast(r.quedan ? 'Seguís participando en tus otros árboles.' : 'Para volver hace falta una convocatoria nueva.'); return load();
+      ARBOL = ''; lsSet('wm_arbol', ''); toast(r.quedan ? 'Sigues participando en tus otros árboles.' : 'Para volver hace falta una convocatoria nueva.'); return load();
     }).catch(falla);
   }
   var ci = $('#camIrme'); if (ci) ci.onclick = function () { salir(false, '', ''); };
@@ -1662,7 +1669,7 @@ function escBind() {
       if (BUSY) return; busy(true);
       call('tomarOtroCamino', TOKEN, ARBOL, texto, false, '', '', false).then(function (r) {
         busy(false); ESC = null; LAST_STATE = ''; MSEL = null; ARBOL = ''; lsSet('wm_arbol', '');
-        toast(r.quedan ? 'Seguís participando en tus otros árboles.' : 'Para volver hace falta una convocatoria nueva.'); return load();
+        toast(r.quedan ? 'Sigues participando en tus otros árboles.' : 'Para volver hace falta una convocatoria nueva.'); return load();
       }).catch(falla);
     };
   }
@@ -1755,7 +1762,7 @@ function navBind() {
 }
 function correosHtml() {
   function op(k, t) { return '<label class="tilde"><input type="checkbox" data-correo="' + k + '"' + (S.correos[k] ? ' checked' : '') + '><span>' + t + '</span></label>'; }
-  return '<div class="correos"><b class="small">Correos que querés recibir</b>' + op('a', 'Cuando se espera algo de mí') + op('r', 'Un resumen por día con las novedades') + op('m', 'Mensajes de otras personas de la red') + '<p class="small muted">Los correos para entrar, las convocatorias y los avisos sobre tu lugar en un árbol llegan siempre.</p></div>';
+  return '<div class="correos"><b class="small">Correos que quieres recibir</b>' + op('a', 'Cuando se espera algo de mí') + op('r', 'Un resumen por día con las novedades') + op('m', 'Mensajes de otras personas de la red') + '<p class="small muted">Los correos para entrar, las convocatorias y los avisos sobre tu lugar en un árbol llegan siempre.</p></div>';
 }
 // ---------- varios árboles ----------
 // La ficha del árbol que se está mirando: nombre (si no está arriba, en "Tus árboles").
@@ -1820,7 +1827,7 @@ function sumarCard() {
   var h = '<form id="sumarForm" class="card sumar" style="gap:10px"><h2>Quiero sumarme</h2><p class="small muted">La persona 1 del árbol recibe la solicitud y coordina en qué posición te sumarías.</p>';
   if (!S.yo) h += '<label>Tu nombre<input id="sNombre" autocomplete="name" required maxlength="60"></label>' +
     '<label>Correo<input id="sCorreo" type="email" autocomplete="email" required></label>' +
-    '<label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que querés participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="sLoQueImporta" maxlength="80" required></label>';
+    '<label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que quieres participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="sLoQueImporta" maxlength="80" required></label>';
   h += '<label>Mensaje <span class="small muted" style="font-weight:400">Opcional: por qué te interesa este árbol.</span><textarea id="sMsg" maxlength="400" rows="3"></textarea></label>';
   if (!S.yo) h += '<p class="small muted">Te mandamos un correo para confirmar la solicitud.</p>';
   return h + '<div class="btns"><button type="submit">Enviar la solicitud</button><button type="button" class="ghost" id="sumarNo">Cancelar</button></div></form>';
@@ -1850,7 +1857,7 @@ function pedidosCard() {
 function temaCard() {
   var a = S.arbol; if (!a || (a.acordado && !(a.anoto && PROP))) return '';
   var p1 = a.semilla[0], faltan = a.semilla.some(function (p) { return !p.activa; });
-  var h = '<div class="card tema"><h2>Tema y Lugar</h2><p class="small muted">El tema y el lugar los acuerdan las tres personas de la semilla y los ' + (a.anoto ? 'anotás vos (P1)' : 'anota P1' + (p1.activa ? ': ' + esc(p1.nombre) : '')) + '.</p>';
+  var h = '<div class="card tema"><h2>Tema y Lugar</h2><p class="small muted">El tema y el lugar los acuerdan las tres personas de la semilla y los ' + (a.anoto ? 'anotas tú (P1)' : 'anota P1' + (p1.activa ? ': ' + esc(p1.nombre) : '')) + '.</p>';
   if (!a.acordado && faltan) return h + '<p class="small">Se pueden anotar cuando entren las tres.</p></div>';
   if (!a.anoto) return h + '</div>';
   return h + '<form id="temaForm" style="display:grid;gap:10px">' +
@@ -1892,7 +1899,7 @@ function ciudadCard() {
 function irmeHtml() {
   if (!S.me || S.me.estado !== 'Aceptada') return '';
   if (!IRME) return '<div class="btns"><button type="button" class="link" style="color:var(--muted)" id="irmeSi">Irme de este árbol</button></div>';
-  return '<div class="card"><p class="small">¿Irte de este árbol? Tu posición vuelve a Por convocar.' + (tieneAporte(M.me) ? ' Tu aporte queda a la vista, con tu nombre. Si preferís que se borre, se puede pedir a whatmatters.pro@gmail.com.' : '') + '</p><div class="btns"><button type="button" id="irmeOk">Sí, irme</button><button type="button" class="ghost" id="irmeNo">No</button></div></div>';
+  return '<div class="card"><p class="small">¿Irte de este árbol? Tu posición vuelve a Por convocar.' + (tieneAporte(M.me) ? ' Tu aporte queda a la vista, con tu nombre. Si prefieres que se borre, se puede pedir a whatmatters.pro@gmail.com.' : '') + '</p><div class="btns"><button type="button" id="irmeOk">Sí, irme</button><button type="button" class="ghost" id="irmeNo">No</button></div></div>';
 }
 var IRME = false, CAMINO = null; // CAMINO: se está plantando otro árbol con el mismo tema
 function render() {
@@ -2020,7 +2027,7 @@ function bind() {
     if (BUSY) return; busy(true);
     call('irseDelArbol', TOKEN, ARBOL).then(function (res) {
       busy(false); IRME = false; LAST_STATE = ''; MSEL = null; ARBOL = ''; lsSet('wm_arbol', '');
-      toast(res && res.quedan ? 'Seguís participando en tus otros árboles.' : 'Para volver hace falta una convocatoria nueva.');
+      toast(res && res.quedan ? 'Sigues participando en tus otros árboles.' : 'Para volver hace falta una convocatoria nueva.');
       return load();
     }).catch(function (err) { busy(false); IRME = false; toast(errMsg(err), true); });
   };

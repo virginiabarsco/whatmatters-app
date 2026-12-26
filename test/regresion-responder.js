@@ -75,7 +75,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await clic('[data-resmod]'); ok('modificar trae el texto', await page.inputValue('#escTxt') === 'Los plazos'); await page.fill('#escTxt', 'Los plazos de cada encuentro'); await clic('#escForm button[type=submit]');
   e = await ev(() => st('v')); ok('reserva modificada', e.reservas.length === 1 && e.reservas[0].t === 'Los plazos de cada encuentro' && !!e.reservas[0].modificada && e.hecho.reservas === 1, JSON.stringify(e.reservas));
   await ver('v'); await clic('.lista.obj [data-borrar]');
-  ok('avisa antes de borrar', /Al borrar tu reserva, pasás a estar de acuerdo\./.test(await txt('.lista.obj')));
+  ok('avisa antes de borrar', /Al borrar tu reserva, pasas a estar de acuerdo\./.test(await txt('.lista.obj')));
   await page.screenshot({ path: SHOT('resp-reserva'), fullPage: true });
   await clic('[data-resbok]'); e = await ev(() => st('v')); await clic('#ayc .acuerdo.hecho [data-i]'); a = await txt('#ayc');
   ok('borrar la reserva es estar de acuerdo', e.hecho.si === 3 && e.hecho.reservas === 0 && !!e.reservas[0].borrada && !/Los plazos de cada/.test(await ev(() => hoja())) && /logrado el [^\n]*(\n|$)/.test(a) && !/con reservas|de acuerdo ·/.test(a) && /Reserva borrada el/.test(a), JSON.stringify(e.hecho) + a);
@@ -90,7 +90,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { responder(T.v, 't1', 'reserva', 'Matiz dos', st('v').prox.id); });
   ok('quedan las dos mientras se responde', await ev(() => st('v').prox.mia === 'reserva' && st('v').reservas.filter(r => r.mio && !r.borrada).length === 2), await ev(() => JSON.stringify(st('v').reservas)));
   await ver('v'); a = await txt('#ayc');
-  ok('dice reservas y deja sumar otra', /seguís, con reservas\./.test(a) && await page.locator('.lista.obj [data-resp="reserva"]').count() === 1, a);
+  ok('dice reservas y deja sumar otra', /sigues, con reservas\./.test(a) && await page.locator('.lista.obj [data-resp="reserva"]').count() === 1, a);
   await clic('.lista.obj [data-resp="reserva"]'); ok('la nueva empieza vacía', await page.inputValue('#escTxt') === ''); await page.fill('#escTxt', 'Matiz tres'); await clic('#escForm button[type=submit]');
   ok('tres reservas', await ev(() => st('v').reservas.filter(r => r.mio && !r.borrada).length === 3));
   await ver('v'); await clic('#ayc [data-cambiar]'); await clic('#ayc .resp4 [data-resp="si"]'); a = await txt('#ayc');
@@ -115,7 +115,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await clic('#mcard [data-mantener]'); await ev(() => goUnion('1')); await page.waitForTimeout(600);
   ok('mantener: queda enviada con un toque', await ev(() => st('x').propuestas['1'].mantiene && st('x').propuestas['1'].estado === 'Lista') && /Mantener el acuerdo\./.test(await txt('#mcard')) && await page.locator('#mcard [data-mantener]').count() === 0, await txt('#mcard'));
   await page.screenshot({ path: SHOT('resp-mantener'), fullPage: true });
-  await clic('#mcard [data-prmod]'); ok('al modificarla empieza vacía', await page.inputValue('#escTxt') === ''); await clic('#escNo');
+  await clic('#mcard [data-prmod]'); a = await txt('#ayc');
+  ok('título, recuadro y abajo lo para tener en cuenta', /(Escribir|Modificar) la propuesta de tu tríada A2/.test(a) && a.indexOf('Para enriquecer el acuerdo') < a.indexOf('Para tener en cuenta') && a.indexOf('Para tener en cuenta') < a.indexOf('De Beto'), a);
+  await page.screenshot({ path: SHOT('resp-escribir-propuesta'), fullPage: true }); ok('al modificarla empieza vacía', await page.inputValue('#escTxt') === ''); await clic('#escNo');
   await ev(() => guardarPropuesta(T.a, 't1', '1', 'Propuesta de Ana', [], '', st('a').propuestas['1'].id));
   ok('la modifica cualquiera de la tríada', /"igual":false/.test(await t("guardarPropuesta(T.b,'t1','1','Otra',[],'',st('b').propuestas['1'].id)")));
   await ver('a'); await ev(() => goUnion('1')); await page.waitForTimeout(600);

@@ -96,6 +96,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.screenshot({ path: SHOT('esc-panel'), fullPage: true });
   await page.click('#ayc [data-acmod]'); await page.waitForTimeout(600);
   ok('al escribirlo: las tres propuestas, reservas y no se sumó, sin casillas', /Sumar un encuentro/.test(await txt('#ayc')) && /Propuesta 2/.test(await txt('#ayc')) && /Reservas para tener/.test(await txt('#ayc')) && await page.locator('[data-integra], #escForm input[type=checkbox]').count() === 0 && await page.locator('#escNoInt').count() === 1);
+  ok('primero el recuadro y abajo «Para tener en cuenta»', await ev(() => { const f = document.querySelector('#escForm'), p = document.querySelector('#ayc .paratener'); return !!p && !!(f.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING) && /Para tener en cuenta/.test(p.innerText); }));
   await page.screenshot({ path: SHOT('esc-proxima'), fullPage: true });
   await page.fill('#escTxt', 'La palabra dada, con un encuentro por mes, de día.'); await page.fill('#escNoInt', 'El horario fijo: se conversa en cada grupo.');
   ok('el botón dice a cuántas pregunta', await page.locator('#escForm button[type=submit]').innerText() === 'Guardar y preguntar a las 9 personas');

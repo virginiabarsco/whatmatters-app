@@ -34,7 +34,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('novedades: las de la tríada y no la propia', /Ana Torres escribió su aporte/.test(await J('nov', 'v')) && !/Virginia Barsco escribió/.test(await J('nov', 'v')), await J('nov', 'v'));
   ok('Carla ve lo de su tríada y no lo de Bruno', /Ana Torres escribió/.test(await J('nov', 'i')) && !/Bruno Díaz escribió/.test(await J('nov', 'i')), await J('nov', 'i'));
   let n = await ev(() => __mails.length);
-  await ev(() => { guardarCorreos(T.m, false, true); guardarAcuerdo(T.v, 't1', 'Primer texto', [], '', [], ''); });
+  await ev(() => { guardarCorreos(T.m, false, false); guardarAcuerdo(T.v, 't1', 'Primer texto', [], '', [], ''); });
   ok('quien no quiere avisos no los recibe', await ev(n => __mails.slice(n).map(m => m.to).join(), n) === 'w@x.com' && /Mi perfil/.test(await ev(() => __mails[__mails.length - 1].htmlBody)));
   ok('igual lo ve en Acciones', /Responder al acuerdo/.test(await J('mias', 'm')) && /Ana Torres\+Bruno Díaz: Sus respuestas al acuerdo del árbol/.test(await J('esp', 'v')), await J('esp', 'v'));
   ok('el acuerdo es novedad para todo el árbol', /Virginia Barsco escribió el acuerdo/.test(await J('nov', 'i')));
@@ -45,6 +45,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => invitar(T.w, 't1', '2.2', 'nueva@x.com'));
   ok('se espera la respuesta a la convocatoria, solo para quien convocó', /nueva@x\.com: Su respuesta a la convocatoria en el árbol/.test(await J('esp', 'w')) && !/nueva@/.test(await J('esp', 'v')));
   // resumen diario
+  n = await ev(() => __mails.length); await ev(() => resumenDiario_());
+  ok('sin elegirlo, el resumen no sale', await ev(() => __mails.length) === n && await ev(() => !pref_('v@x.com').r && pref_('v@x.com').a), await ev(n => JSON.stringify([__mails.length - n, pref_('v@x.com'), __mails.slice(n).map(m => [m.to, m.s || m.subject])]), n));
+  await ev(() => { PropertiesService.getScriptProperties().deleteProperty('pref_m@x.com'); ['v@x.com', 'm@x.com', 'i3@x.com'].forEach(c => setPref_(c, { r: true })); setPref_('v@x.com', { visto: 0 }); });
   n = await ev(() => __mails.length); await ev(() => { guardarCorreos(T.w, true, false); resumenDiario_(); });
   let rs = await ev(n => __mails.slice(n).map(m => ({ to: m.to, s: m.subject, h: m.htmlBody })), n);
   ok('un resumen por persona, menos quien no lo quiere', rs.map(r => r.to).sort().join() === 'i3@x.com,m@x.com,v@x.com' && rs.every(r => /Novedades/.test(r.s) && /whatmatters\.pro\/prueba\/\?acc=/.test(r.h) && /Confianza/.test(r.h)), JSON.stringify(rs.map(r => r.to)));
