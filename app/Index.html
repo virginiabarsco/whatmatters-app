@@ -952,6 +952,7 @@ function mdraw() {
     var L = mlen(slot);
     if (L >= D) return true;
     if (F && F.indexOf(slot + '.') === 0) return false;
+    if (!M.has[slot] && !M.invUnder[slot]) return true; // una posición vacía nunca se divide
     var lim = F && (slot === F || slot.indexOf(F + '.') === 0) ? FD : N;
     return L >= lim && !M.invUnder[slot];
   }

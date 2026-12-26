@@ -59,6 +59,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ver('v'); await ev(() => goMap('1.3')); await page.waitForTimeout(900);
   const pos = await ev(() => ({ f: $('#ficha').getBoundingClientRect().top, c: $('.cabeza').getBoundingClientRect().bottom, t: $('#ficha').innerText }));
   ok('convocar queda arriba, debajo de lo fijo', pos.f >= pos.c - 1 && pos.f - pos.c < 40 && /Por convocar · A2 P1\.3/.test(pos.t), JSON.stringify(pos));
+  ok('una posición vacía no se divide al ir a convocar', await ev(() => MHITS.leaves.some(l => l.slot === '1.3') && !MHITS.leaves.some(l => l.slot.indexOf('1.3.') === 0) && !MHITS.unions.some(u => u.b === '1.3')), await ev(() => MHITS.leaves.map(l => l.slot).join()));
   await page.screenshot({ path: SHOT('t-convocar') });
   await ver('v'); a = await txt('#ayc');
   ok('propuestas: un renglón por tríada', /A2 T1 · Tu tríada\s+(Faltan? \d|Propuesta)/.test(a) && /A2 T2 ·/.test(a) && /A2 T3 ·/.test(a) && !/Todavía no escribieron/.test(a) && (a.match(/A2 T1/g) || []).length <= 2, a);
