@@ -92,7 +92,10 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('orden: pestañas, dibujo, leyenda, Aportes y Acuerdos', orden.every((y, i) => !i || y > orden[i - 1]), orden.join());
   ok('nada nuevo entre el tema y las pestañas', await page.locator('.escri').count() === 0);
   const pan = await txt('#ayc');
-  ok('panel', /Aportes y Acuerdos/.test(pan) && /Al tocar a una persona en el árbol se lee su aporte\. Al tocar el triángulo del centro/.test(pan) && /El acuerdo\n/.test(pan) && /El nuevo acuerdo/.test(pan) && /Sumar las 2 propuestas al acuerdo/.test(pan) && /Propuestas de las tríadas\s+Cada tríada conversa cómo enriquecer el acuerdo[^\n]*\s+Tu tríada: [^\n]*\s+Todo el árbol: 3 de 3 tríadas ya enviaron su propuesta\./.test(pan) && !/Alcance 2 · Virginia|Tus tríadas/.test(pan) && /Que no sea siempre de noche/.test(pan), pan);
+  const pista = await ev(() => document.querySelector('#mcard [data-info="ayc"]').textContent);
+  ok('panel', /Aportes y Acuerdos/.test(pan) && !/Al tocar a una persona/.test(pan) && /Al tocar a una persona en el árbol se lee su aporte\. Al tocar el triángulo del centro/.test(pista) && /El acuerdo\n/.test(pan) && /El nuevo acuerdo/.test(pan) && /Sumar las 2 propuestas al acuerdo/.test(pan) && /Todo el árbol: 3 de 3 tríadas ya enviaron su propuesta\./.test(pan) && !/Cada tríada conversa|la propuesta ya llegó|Actualiz|Reúne las|logrado el|Tu aporte|Alcance 2 · Virginia|Tus tríadas/.test(pan), pan);
+  await page.click('#ayc [data-i="ayc"]'); ok('la «i» del título abre cómo se lee', /Al tocar a una persona/.test(await txt('#ayc')));
+  await page.click('#ayc [data-i="ayc"]');
   ok('sin los textos que se sacaron', !/cualquiera que vea|brevedad|compartidos|te gustaría que pase/i.test(await ev(() => document.body.innerText)));
   ok('uniones encendidas: centro y tres tríadas', await page.locator('.luz').count() === 4, await page.locator('.luz').count());
   await page.screenshot({ path: SHOT('esc-panel'), fullPage: true });
@@ -107,12 +110,12 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.click('#ayc [data-acmod]'); await page.waitForTimeout(200); await page.click('#escForm button[type=submit]'); await page.waitForTimeout(400);
   ok('al sumar la última pregunta a las otras ocho', (await ev(x => desde(x), n)).length === 8, (await ev(x => desde(x), n)).join('|'));
   // --- respuestas desde la pantalla
-  await ver('a'); ok('le toca responder', /Faltan tu respuesta y las de/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
+  await ver('a'); ok('le toca responder', /Faltan \d+ respuestas\./.test(await txt('#ayc')) && !/las de/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
   await page.screenshot({ path: SHOT('esc-responder'), fullPage: true });
   await page.click('[data-resp="si"]'); await page.waitForTimeout(250);
   ok('respondió', /estás de acuerdo/.test(await txt('#ayc')));
   await ver('b'); await page.click('[data-resp="reserva"]'); await page.waitForTimeout(500); await page.fill('#escTxt', 'Sumaría a las escuelas.'); await page.click('#escForm button[type=submit]'); await page.waitForTimeout(250);
-  ok('reserva guardada', /con una reserva/.test(await txt('#ayc')) && /escuelas/.test(await txt('.obj')), await txt('#ayc'));
+  ok('reserva guardada', /con una reserva/.test(await txt('#ayc')) && /escuelas/.test(await ev(() => document.querySelector('.obj').textContent)), await txt('#ayc'));
   await ev(() => { 'wmi'.split('').forEach(k => responder(T[k], 't1', 'si', '', st(k).prox.id)); });
   // --- cambiar el acuerdo mientras no está logrado
   await ver('w'); await page.click('#ayc [data-acmod]'); await page.waitForTimeout(500);
@@ -140,7 +143,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   // plantar otro árbol y seguir también en este: nada cambia acá salvo que queda enlazado
   const sq = await ev(() => { const antes = peopleOf_(readAll_(), 't1').length, falta = st('x').prox.faltan.length, m = nm(); const r = tomarOtroCamino(T.a, 't1', '', true, 'r@x.com', 's@x.com', true); return { r: r, antes: antes, despues: peopleOf_(readAll_(), 't1').length, falta: falta, falta2: st('x').prox.faltan.length, avisos: desde(m).filter(x => /ya no está/.test(x)).length, cam: st('x').caminos.filter(c => c.fork === r.arbol).length, sigue: !!st('a').yo }; });
   ok('plantar y seguir: sigue en el árbol, su respuesta sigue faltando y no se avisa salida', sq.r.arbol && sq.despues === sq.antes && sq.falta === sq.falta2 && sq.avisos === 0 && sq.cam === 1 && sq.r.errores.length === 0, JSON.stringify(sq));
-  await ver('a'); ok('en Otros caminos: Plantó otro árbol, y conserva su respuesta', /Plantó otro árbol/.test(await txt('#ayc')) && /Respondiste que estás de acuerdo/.test(await txt('#ayc')), await txt('#ayc'));
+  await ver('a'); ok('en Otros caminos: Plantó otro árbol, y conserva su respuesta', /Plantó otro árbol/.test(await ev(() => document.querySelector('#ayc').textContent)) && /Respondiste que estás de acuerdo/.test(await txt('#ayc')), await txt('#ayc'));
   // --- quien no responde
   ok('antes de los 3 días no se libera', /3 días/.test(await t("liberarPosicion(T.m,'t1','3.2')")));
   await ev(() => { const s = __book.getSheetByName('Escritos'); s.rows.forEach(r => { if (r[10] === 'En respuesta') { const d = JSON.parse(r[13]); d.pedido -= 4 * 864e5; r[13] = JSON.stringify(d); } }); escCache_ = null; });
@@ -180,12 +183,12 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => goMap(M.me)); await page.waitForTimeout(500); ok('Irme solo en la ficha propia', await page.locator('#ficha #irmeSi').count() === 1); await page.screenshot({ path: SHOT('esc-propia'), fullPage: true });
   // --- tocar los centros
   await ver('v'); const fr = await txt('#mcard');
-  ok('frase con tríadas de alcance 2', /se lee el acuerdo del árbol\. Al tocar el triángulo que une a tres personas \(tríada\)/.test(fr), fr);
+  ok('frase con tríadas de alcance 2', /se lee el acuerdo del árbol\. Al tocar el triángulo que une a tres personas \(tríada\)/.test(await ev(() => document.querySelector('#mcard [data-info="ayc"]').textContent)) && !/Al tocar/.test(fr), fr);
   await ev(() => goUnion('')); await page.waitForTimeout(500);
   ok('centro del árbol: va directo a la sección', await ev(() => !MSEL && !document.querySelector('#aycVolver')) && /La palabra dada, con un encuentro/.test(await txt('#mcard')));
   await page.screenshot({ path: SHOT('esc-centro'), fullPage: true });
   await ev(() => { MSEL = { type: 't', b: '1' }; mdraw(); mcard(); }); await page.waitForTimeout(200);
-  const tri = await txt('#mcard'), fi = await txt('#ficha'); ok('otra tríada: propuesta primero, aportes después', tri.indexOf('Propuesta para enriquecer') >= 0 && tri.indexOf('Propuesta para enriquecer') < tri.indexOf('Aporte de') && /Completa|En proceso/.test(fi) && !/cuelgan/.test(fi), fi + tri);
+  const tri = await txt('#mcard'), fi = await txt('#ficha'); ok('otra tríada: la propuesta sola, y la ficha sin Completa ni recuadros', tri.indexOf('Propuesta para enriquecer') >= 0 && !/Aporte de/.test(tri) && !/Completa|cuelgan/.test(fi) && await page.locator('#ficha .chipt').count() === 0, fi + tri);
   await page.screenshot({ path: SHOT('esc-triada'), fullPage: true });
   // --- salir, volver, quitar, visitante, lista
   await ev(() => { responder(T.l, 't1', 'camino', 'No es lo mío.', ''); responder(T.l, 't1', 'quedo', '', ''); }); ok('quedarse retira el otro camino', await ev(() => !st('l').miCamino && st('x').caminos.length === 2));
@@ -198,9 +201,11 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.screenshot({ path: SHOT('esc-lista'), fullPage: true });
   await page.click('#mcard [data-gomap]'); await page.waitForTimeout(500); ok('Ver en el árbol lleva al árbol', await ev(() => TAB === 'mapa' && !!MSEL && MSEL.type === 'p'));
   await page.click('#aycVolver'); await page.waitForTimeout(200);
-  const mio = await txt('#mcard'); ok('tu aporte se lee en la sección, sin Ver ni Aportar', /Tus? aportes?\n/.test(mio) && /Modificar/.test(mio) && /Sumar otro aporte/.test(mio) && await page.locator('#mcard .lista.mio [data-verp]').count() === 0 && !/\d de acuerdo/.test(mio), mio);
+  const mio = await txt('#mcard'); ok('con la propuesta de la tríada ya escrita, Tu aporte no está en la sección', !/Tus? aportes?\n/.test(mio) && !/\d de acuerdo/.test(mio), mio);
+  await ev(() => goMap(M.me)); await page.waitForTimeout(500);
+  ok('al tocarse se lee y se puede cambiar', /Modificar/.test(await txt('#mcard')) && /Sumar otro aporte/.test(await txt('#mcard')), await txt('#mcard'));
   await ver(''); ok('quien no entró lo lee sin botones', /El acuerdo/.test(await txt('#ayc')) && await page.locator('#ayc [data-resp], #ayc [data-acmod], #apEscribir').count() === 0, await txt('#ayc'));
-  await page.click('#ayc .acuerdo [data-hist]'); await page.waitForTimeout(200); ok('historial del acuerdo', /Acordado el/.test(await txt('.hist')) && /Primero, la palabra dada/.test(await txt('.hist')), await txt('.hist'));
+  await page.click('#ayc .acuerdo [data-i]'); await page.click('#ayc .acuerdo [data-hist]'); await page.waitForTimeout(200); ok('historial del acuerdo', /Acordado el/.test(await txt('.hist')) && /Primero, la palabra dada/.test(await txt('.hist')), await txt('.hist'));
   // --- los borradores no chocan y otro árbol empieza vacío
   ok('otro árbol, nada escrito', await ev(() => { const o = readTrees_().filter(x => x.id !== 't1')[0]; const s = getState('', '', o.id).escritos; return !s.hecho && !Object.keys(s.aportes).length; }));
   await b.close(); console.log(fallas ? fallas + ' FALLAS' : 'TODO BIEN');
