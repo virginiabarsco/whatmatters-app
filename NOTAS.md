@@ -178,17 +178,23 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
-**Próxima tanda (SIN PROGRAMAR; falta su «pasalo»). Pedida por Virginia el 26 dic:**
+**Próxima tanda (SIN PROGRAMAR; falta su «pasalo»). Observaciones de Virginia desde el celular, 26 dic:**
 - «El nuevo acuerdo» una sola vez (título, sin repetirlo sobre el recuadro).
 - Las líneas «Borrado el…» no van en «Para tener en cuenta»; solo al tocar a la persona.
-- Punto de encuentro: un campo para el nombre del lugar (ej. «Café Brasilero»). A futuro: bares y espacios que se sumen como puntos de encuentro.
-- Aclarar la frase «Los correos para entrar…».
-- El recuadro del acuerdo no muestra dónde modificarlo.
-- «Tus aportes»: historial de aportes, no dos fechas sueltas.
-- Identificar las tríadas dentro de un alcance (dar opciones).
-- Dejar fija toda la parte de arriba (logo, botones y pestañas), no solo las pestañas.
+- Punto de encuentro: «Nombre del lugar» (Café Brasilero) y «Dirección» (Ituzaingó 1447). En el perfil: «Café Brasilero · Ituzaingó 1447».
+- Frase de los correos: «Estos correos llegan siempre: el enlace para entrar, las convocatorias y los avisos si tu posición en un árbol está por quedar libre.»
+- Acuerdo logrado: botón Modificar para las personas de la semilla, que explica qué hace falta (EN CONVERSACIÓN).
+- Tus aportes: se ve el último y «Ver historial» abre los anteriores, cada uno con su fecha (opción a). Salen las fechas de la «i».
+- Códigos de posición: A = alcance, P = posición; ej. «A2 P1.1» (EN CONVERSACIÓN). Además, los nombres.
+- Parte de arriba fija: logo, botones y pestañas. El nombre que abre el perfil queda arriba. El botón de modo claro/oscuro sale de ahí y pasa a Mi perfil.
+- Nombre para mostrar o apodo, con límite de caracteres, además del nombre real (EN CONVERSACIÓN).
 - «Más árboles de la red» en un renglón y sin contador.
-- La flecha de la acción «convocar» deja el título y el recuadro arriba, debajo de lo fijo.
+- Regla general: siempre que un botón lleve a una acción, el espacio para hacerla queda arriba del todo, debajo de lo fijo.
+- El centro dice «A2 de 2» y el árbol muestra posiciones de A3 (EN CONVERSACIÓN).
+
+**Pendientes para otro momento (26 dic):**
+- Que bares y otros espacios se sumen a la app como posibles puntos de encuentro (quién los suma y cómo).
+- Un buscador dentro de «Más árboles de la red».
 
 **Escribir primero, consultar después (opciones 1a, 2a y 3a de Virginia, 26 dic; PUBLICADO EN LA PRUEBA, versión 87; la principal no se toca):**
 - Propuesta: título «Escribir la propuesta de tu tríada A<k>», los nombres debajo, el recuadro, enlaces y botones. Abajo, siempre visible, «Para tener en cuenta»: el acuerdo del árbol y los aportes de la tríada (o las tres propuestas que llegaron).
