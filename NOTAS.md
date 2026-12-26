@@ -178,6 +178,11 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
+**Escribir primero, consultar después (opciones 1a, 2a y 3a de Virginia, 26 dic; SIN PROGRAMAR, falta su «pasalo»):**
+- Propuesta: título «Escribir la propuesta de tu tríada A<k>», los nombres debajo, el recuadro, enlaces y botones. Abajo, siempre visible, «Para tener en cuenta»: el acuerdo del árbol y los aportes de la tríada (o las tres propuestas que llegaron).
+- Mismo orden al escribir el aporte y el nuevo acuerdo (abajo, las tres propuestas y las reservas).
+- «(vos)» pasa a «(tú)» en toda la app, y se revisan las demás frases con voseo.
+
 **Propuestas de las tríadas a la vista (decidido por Virginia el 26 dic; PUBLICADO EN LA PRUEBA, versión 86; la principal no se toca):**
 - El recuadro muestra cada propuesta que llegó, con los nombres de su tríada, y «Todavía no escribieron:» con las que faltan. Reemplaza a «N de 3 tríadas ya envió su propuesta». Siempre son tres como máximo: las que le llegan al acuerdo o, en alcances siguientes, a la tríada que las reúne.
 - El botón de la semilla aparece solo cuando llegaron las tres, debajo de ellas: «Escribir el nuevo acuerdo». Ya no se guarda un acuerdo a medias. Reemplaza a «Sumar la(s) N propuesta(s) al acuerdo» y a «Guardar» mientras falten propuestas.
