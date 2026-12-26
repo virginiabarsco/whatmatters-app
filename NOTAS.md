@@ -178,7 +178,8 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
-**Próxima tanda (SIN PROGRAMAR; falta su «pasalo»). Observaciones de Virginia desde el celular, 26 dic:**
+**Observaciones de Virginia desde el celular, 26 dic (PUBLICADO EN LA PRUEBA, versión 88; la principal no se toca):**
+Se sumaron dos columnas al final de la pestaña Personas: «Apodo» y «Nombre del lugar». Las columnas «Alcance de entrada» y «Un lugar que te guste» conservan su nombre hasta pasar a la principal. Los correos automáticos diarios son compartidos, así que ya dicen «altura».
 - «El nuevo acuerdo» una sola vez (título, sin repetirlo sobre el recuadro).
 - Las líneas «Borrado el…» no van en «Para tener en cuenta»; solo al tocar a la persona.
 - Punto de encuentro: «Nombre del lugar» (Café Brasilero) y «Dirección» (Ituzaingó 1447). En el perfil: «Café Brasilero · Ituzaingó 1447».
