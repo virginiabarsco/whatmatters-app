@@ -178,6 +178,12 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
+**Acciones: textos y flechita (26 dic; propuesto, SIN PROGRAMAR, falta su «pasalo»):**
+- La flechita de «Convocar…» (y el enlace «Convocar» de Propuestas) lleva al recuadro para convocar (`#ficha`), a la vista, con el árbol encuadrado en su tríada y no en el interior de la posición vacía.
+- Textos: Convocar a N personas para tu tríada en el árbol · Convocar a una persona para la posición X en el árbol · Escribir la propuesta de tu tríada en el árbol · Responder a la propuesta de tu tríada en el árbol · Su(s) respuesta(s) a la propuesta de su tríada en el árbol · Su(s) respuesta(s) a la convocatoria en el árbol · Responder a la convocatoria en el árbol · Anotar el tema y el lugar del árbol · Responder a la solicitud de X para sumarse al árbol.
+- Los botones de adentro del árbol quedan sin «en el árbol» (decidido por Virginia).
+- «Reunir…», «Sumar N propuestas…», «Pedir las respuestas…» y «Decidir si te quedás…»: Virginia los revisa cuando haya un caso real. Caso: en t1 faltan los aportes de Trailer (tríada 3), Primi (tríada 2), Fabiana y Mercedes (tríada 1).
+
 **Revisión de la versión 82 (decidido por Virginia el 25 dic; PUBLICADO EN LA PRUEBA, versión 83; la principal no se toca):**
 - Encabezado: «WhatMatters» más grande (de 17 a 22) y el logo a la par; en el celular, que siga entrando en un renglón con los botones.
 - Pestaña «Tus árboles» → «Árboles».
