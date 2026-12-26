@@ -189,7 +189,6 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Dejar fija toda la parte de arriba (logo, botones y pestañas), no solo las pestañas.
 - «Más árboles de la red» en un renglón y sin contador.
 - La flecha de la acción «convocar» deja el título y el recuadro arriba, debajo de lo fijo.
-- «Por convocar · P2.2» no coincide con «2.2.1» del árbol.
 
 **Escribir primero, consultar después (opciones 1a, 2a y 3a de Virginia, 26 dic; PUBLICADO EN LA PRUEBA, versión 87; la principal no se toca):**
 - Propuesta: título «Escribir la propuesta de tu tríada A<k>», los nombres debajo, el recuadro, enlaces y botones. Abajo, siempre visible, «Para tener en cuenta»: el acuerdo del árbol y los aportes de la tríada (o las tres propuestas que llegaron).
