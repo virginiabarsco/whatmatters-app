@@ -178,6 +178,8 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
+**Corrección del 26 dic, 20:40 (PUBLICADO EN LA PRUEBA, versión 90):** una posición vacía nunca se divide en el árbol, tampoco al acercarse para convocar; «A3 T…» no aparece hasta que haya alguien. Apenas alguien acepta una posición, esa puede dividirse.
+
 **Tanda del 26 dic, noche (PUBLICADO EN LA PRUEBA, versión 89; la principal no se toca):**
 1. Propuestas de las tríadas: tres renglones, uno por tríada, cada uno con su estado y sin repetir la propia. «A2 T1 · Albert: Faltan 2 personas», «A2 T2 · Tu tríada: Faltan 2 personas · Convocar», «A2 T3 · Amanda y Trailer: Falta 1 persona». Completa: «Propuesta por escribir»; después se lee la propuesta, o «Mantiene el acuerdo». Se va «Todavía no escribieron».
 2. Triángulos del medio del árbol: «A2 T1», en dos renglones si no entra en uno; el centro sigue diciendo «A1»; en los muy chicos aparece al acercarse.
