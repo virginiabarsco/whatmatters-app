@@ -178,6 +178,8 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
+**Simplificar el camino del acuerdo (26 dic; PROPUESTO por Claude, falta que Virginia decida):** 1) aporte personal opcional, la tríada escribe directo; 2) la propuesta de la tríada se envía al guardarla, sin aceptaciones; 3) las respuestas se piden solas al guardar la versión que suma todas las propuestas. Sigue la respuesta de cada persona al acuerdo. Si se acepta, cambian los textos de acciones de abajo.
+
 **Acciones: textos y flechita (26 dic; propuesto, SIN PROGRAMAR, falta su «pasalo»):**
 - La flechita de «Convocar…» (y el enlace «Convocar» de Propuestas) lleva al recuadro para convocar (`#ficha`), a la vista, con el árbol encuadrado en su tríada y no en el interior de la posición vacía.
 - Textos: Convocar a N personas para tu tríada en el árbol · Convocar a una persona para la posición X en el árbol · Escribir la propuesta de tu tríada en el árbol · Responder a la propuesta de tu tríada en el árbol · Su(s) respuesta(s) a la propuesta de su tríada en el árbol · Su(s) respuesta(s) a la convocatoria en el árbol · Responder a la convocatoria en el árbol · Anotar el tema y el lugar del árbol · Responder a la solicitud de X para sumarse al árbol.
@@ -239,6 +241,8 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 **Orden de trabajo:** 1) mudanza con "Cómo funciona"; 2) espacios para escribir; 3) presupuesto y recompensas simuladas; 4) financiación real. Entre 2 y 3, una prueba con 9 personas.
 
 ## Cómo trabajamos
+
+**Principio de Virginia (26 dic 2026), para revisar cada propuesta:** la dinámica de WhatMatters se mantiene lo más simple posible. Se quiere fomentar el diálogo en la vida real; la app es el espacio para dejar constancia del acuerdo al que se llega ahí. Cuantos menos pasos y vueltas en la app, mejor.
 
 - **Primero comentamos, después implementamos.** Ante cada propuesta, dar consideraciones antes de hacer nada.
 - **No se publica nada sin un pedido explícito** ("pasalo a la prueba", "pasala a la principal").
