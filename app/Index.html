@@ -1152,7 +1152,16 @@ function goList(pid) {
   }
   setTimeout(function () { FLASH = ''; Array.prototype.forEach.call(document.querySelectorAll('tr.flash'), function (t) { t.classList.remove('flash'); }); }, 2500);
 }
+// Lleva a donde se escribe el correo para convocar, con el árbol encuadrado en la tríada.
+function irConvocar(pid) {
+  if (TAB !== 'mapa') { TAB = 'mapa'; lsSet('wm_tab', TAB); render(); }
+  MSEL = { type: 'p', pid: pid }; mfocus(mlen(pid) > 1 ? mparent(pid) : pid); mcard();
+  var f = $('#ficha'), n = $('.nav'), c = $('#ficha form.inv input'); if (!f) return;
+  window.scrollBy({ top: f.getBoundingClientRect().top - Math.max((n ? n.offsetHeight + 18 : 12), window.innerHeight * 0.4), behavior: 'smooth' });
+  if (c && window.matchMedia && matchMedia('(hover: hover)').matches) c.focus({ preventScroll: true });
+}
 function goMap(pid) {
+  if (!M.people[pid] && M.lug[pid] && M.lug[pid].puedoInvitar) { irConvocar(pid); return; }
   if (TAB !== 'mapa') { TAB = 'mapa'; lsSet('wm_tab', TAB); render(); }
   // se acerca a lo que creció desde la persona; si ya es el último alcance dibujado, a la tríada donde entró
   MSEL = { type: 'p', pid: pid }; mfocus(mlen(pid) >= M.D ? mparent(pid) : pid); mcard();
@@ -1182,7 +1191,7 @@ function bindSearch() {
 // Un solo acuerdo por árbol, que se enriquece con las propuestas de las tríadas. Muestra el acuerdo, lo propio y, al tocar el dibujo, a la persona o la unión elegida.
 // ESC: lo que se está escribiendo; el borrador queda guardado en este navegador hasta guardarlo o cancelar.
 var ESC = null, HIST = {}, VER = {}, QAP = null, QCAM = '';
-var E_0 = { aportes: {}, sumadas: {}, idos: [], alcance: 0, ronda: 1, propuestas: {}, reservas: [], caminos: [], liberar: [] };
+var E_0 = { aportes: {}, idos: [], alcance: 0, ronda: 1, propuestas: {}, reservas: [], caminos: [], liberar: [] };
 function E_() { return (S && S.escritos) || E_0; }
 function borrKey(tipo, b) { return 'wm_borr_' + (S.arbol ? S.arbol.id : '') + '_' + tipo + '_' + b; }
 function juntar(l) { l = l.map(function (n) { return String(n || '').split(' ')[0]; }); if (l.length < 2) return l[0] || ''; var u = l.pop(); return l.join(', ') + (/^h?i(?![aeou])/i.test(u) ? ' e ' : ' y ') + u; }
@@ -1195,13 +1204,8 @@ function propDe(b) { return E_().propuestas[b] || null; }
 function enviada(p) { return !!p && (p.estado === 'Lista' || p.estado === 'Integrada'); }
 function propAhora(b) { var p = propDe(b); return p && p.actual ? p : null; }
 function tieneAporte(p) { var x = E_().aportes[p]; return !!x && !x.quitado; }
-function seSumo(p) { return !tieneAporte(p) && !!(E_().sumadas || {})[p]; }
-function suParte(p) { return tieneAporte(p) || seSumo(p); }
-function sumadaTxt(p) { return (p === M.me ? 'Te sumaste' : 'Se sumó') + ' al acuerdo del alcance ' + E_().sumadas[p].alcance + '.'; }
-// Se ofrece desde el alcance 2, con un acuerdo ya hecho, a quien no escribió ni se sumó.
-function botonSumarme(p) { return p === M.me && mlen(p) > 1 && !!E_().hecho && !suParte(p) ? '<button type="button" class="xlink" data-sumarme="1">Me sumo al acuerdo</button>' : ''; }
 function yaAcordo(b) { return b === '' ? !!E_().hecho : enviada(propDe(b)); }
-function noIntHtml(t) { return t ? '<div class="noint"><span class="small muted">Qué no se integró y por qué</span><div class="esct small">' + esc(t) + '</div></div>' : ''; }
+function noIntHtml(t) { return t ? '<div class="noint"><span class="small muted">Qué no se sumó y por qué</span><div class="esct small">' + esc(t) + '</div></div>' : ''; }
 function enlacesHtml(l) {
   if (!l || !l.length) return '';
   return '<div class="enl"><span class="small muted">Enlaces a material complementario</span>' + l.map(function (e) {
@@ -1219,8 +1223,8 @@ function escritoHtml(x, versiones, etiqueta, compl) {
   h += '<div class="acts"><span class="small muted">' + etiqueta + '</span>' + l.join('') + '</div>';
   if (compl && x.enlaces && x.enlaces.length) h += '<div class="compl">' + enlacesHtml(x.enlaces) + '</div>';
   if (VER[x.id] === 'hist' && HIST[x.id]) h += '<div class="hist">' + HIST[x.id].filter(function (v) { return v.id !== x.id; }).map(function (v) {
-    var est = { Hecho: 'Acordado el ' + v.acordado, 'Próxima': 'Próxima versión', 'En respuesta': 'Esperando respuestas', Retirado: 'Retirada', Integrada: 'Integrada', Lista: 'Enviada', Propuesto: 'En la tríada', Anterior: 'Versión anterior' }[v.estado] || '';
-    return '<div><span class="small muted">Versión ' + v.v + ' · ' + esc(v.fecha) + (v.estado ? (v.alcance ? ' · Alcance ' + v.alcance : '') + ' · ' + (v.sola ? 'Se sumaron ' : 'Escribió ') + esc(v.nombre) + ' · ' + esc(est) : '') + '</span><div class="esct">' + esc(v.texto) + '</div>' + enlacesHtml(v.enlaces) + noIntHtml(v.noInt) + '</div>';
+    var est = { Hecho: 'Acordado el ' + v.acordado, 'Próxima': 'En preparación', 'En respuesta': 'Esperando respuestas', Retirado: 'Retirada', Integrada: 'Sumada', Lista: 'Enviada', Anterior: 'Versión anterior' }[v.estado] || '';
+    return '<div><span class="small muted">Versión ' + v.v + ' · ' + esc(v.fecha) + (v.estado ? (v.alcance ? ' · Alcance ' + v.alcance : '') + ' · ' + 'Escribió ' + esc(v.nombre) + ' · ' + esc(est) : '') + '</span><div class="esct">' + esc(v.texto) + '</div>' + enlacesHtml(v.enlaces) + noIntHtml(v.noInt) + '</div>';
   }).join('') + '</div>';
   return h;
 }
@@ -1238,43 +1242,51 @@ function entradasHtml(x, propios) {
 }
 var BORRAR = null, CAMBIAR = false;
 function btnAportar(clase) { return '<button type="button"' + (clase ? ' class="' + clase + '"' : '') + ' data-aportar="1">Aportar</button>'; }
-function tituloAp(p) { return seSumo(p) ? '' : listaDe(E_().aportes[p]).length > 1 ? 'Aportes de ' : 'Aporte de '; }
+function tituloAp(p) { return listaDe(E_().aportes[p]).length > 1 ? 'Aportes de ' : 'Aporte de '; }
 function aporteDe(p) {
   var x = E_().aportes[p];
-  return '<div class="aporte"><b class="small">' + tituloAp(p) + esc(M.people[p]) + (p === M.me ? ' (vos)' : '') + '</b>' + (seSumo(p) ? '<span class="small muted">' + sumadaTxt(p) + '</span>' : '') + (listaDe(x).length ? entradasHtml(x, false) : seSumo(p) ? '' : '<span class="small muted">Todavía no está.</span>') + '</div>';
+  return '<div class="aporte"><b class="small">' + tituloAp(p) + esc(M.people[p]) + (p === M.me ? ' (vos)' : '') + '</b>' + entradasHtml(x, false) + '</div>';
 }
+// Los aportes escritos de una tríada; quien no escribió no falta: es opcional.
+function aportesDe(ps) { return ps.filter(function (p) { return listaDe(E_().aportes[p]).length; }).map(aporteDe).join(''); }
 function propHtml(b, p) { return '<div class="aporte"><b class="small">Propuesta · ' + esc(triNom(b)) + '</b>' + escritoHtml(p, p.versiones, esc(p.fecha)) + '</div>'; }
 function hechoHtml() { var a = E_().hecho; return a ? '<div class="partida"><b class="small">El acuerdo hasta ahora</b>' + escritoHtml(a, 0, 'Logrado el ' + esc(a.fecha), true) + '</div>' : ''; }
 
 // ---- escribir ----
 function escConEnlaces() { return ESC.tipo === 'aporte' || ESC.tipo === 'propuesta' || ESC.tipo === 'acuerdo'; }
 function escConNoInt() { return (ESC.tipo === 'propuesta' && alcTri(ESC.base) < E_().ronda) || (ESC.tipo === 'acuerdo' && E_().ronda > 1); }
+// Al guardar el acuerdo, la app pregunta a todas las personas si ya están sumadas las propuestas de las tres tríadas.
+function preguntaAlGuardar() { return E_().ronda === 1 || ['1', '2', '3'].every(function (b) { var p = propAhora(b); return p && (p.estado === 'Integrada' || ESC.sin.indexOf(p.id) < 0); }); }
+function botAcuerdo() { var R = E_().ronda, n = Object.keys(M.people).filter(function (p) { return mlen(p) <= R; }).length; return preguntaAlGuardar() ? 'Guardar y preguntar a las ' + n + ' personas' : 'Guardar'; }
+// Cuántas personas ya respondieron, sin contar a quien escribió ni a quien está mirando.
+function yaRespondieron() { var p = E_().prox; return p && p.pide ? p.total - p.faltan.length - (p.mia && !p.mio ? 1 : 0) : 0; }
 function recibidas() { return ['1', '2', '3'].filter(function (b) { var p = propAhora(b); return p && p.estado === 'Lista'; }); }
 // Al escribir se ve solo lo necesario: de qué se parte y el formulario.
 function escVista() {
-  var e = E_(), t = ESC.tipo, R = e.ronda, h = '', tit = { aporte: ESC.base ? 'Modificar tu aporte' : 'Tu aporte', propuesta: 'La propuesta de ' + juntar(pidsDe(ESC.base).map(function (p) { return M.people[p]; })), acuerdo: R === 1 ? 'El acuerdo' : 'La próxima versión', reserva: 'Tu reserva', camino: 'Tomar otro camino' }[t];
+  var e = E_(), t = ESC.tipo, R = e.ronda, h = '', tit = { aporte: ESC.base ? 'Modificar tu aporte' : 'Tu aporte', propuesta: 'La propuesta de ' + juntar(pidsDe(ESC.base).map(function (p) { return M.people[p]; })), acuerdo: R === 1 ? 'El acuerdo' : 'El nuevo acuerdo', reserva: 'Tu reserva', camino: 'Tomar otro camino' }[t];
   if (t === 'aporte') h += e.hecho ? hechoHtml() : mlen(M.me) > 1 ? '<p class="small muted">Todavía no hay acuerdo. El aporte se puede escribir a partir del tema: ' + esc(S.arbol.tema) + '.</p>' : '';
-  if (t === 'aporte' && e.prox) h += '<div class="partida"><b class="small">' + (R === 1 ? 'El acuerdo' : 'La próxima versión') + '</b>' + escritoHtml(e.prox, 0, esc(e.prox.fecha)) + '</div>';
-  if (t === 'propuesta') h += hechoHtml() + (alcTri(ESC.base) === R ? pidsDe(ESC.base).map(aporteDe).join('') : slotsOf(ESC.base).map(function (b) { var p = propAhora(b); return p ? propHtml(b, p) : ''; }).join(''));
+  if (t === 'aporte' && e.prox) h += '<div class="partida"><b class="small">' + (R === 1 ? 'El acuerdo' : 'El nuevo acuerdo') + '</b>' + escritoHtml(e.prox, 0, esc(e.prox.fecha)) + '</div>';
+  if (t === 'propuesta') h += hechoHtml() + (alcTri(ESC.base) === R ? aportesDe(pidsDe(ESC.base)) : slotsOf(ESC.base).map(function (b) { var p = propAhora(b); return p ? propHtml(b, p) : ''; }).join(''));
   if (t === 'acuerdo') {
-    if (R === 1) h += pidsDe('').map(aporteDe).join('');
+    if (R === 1) h += aportesDe(pidsDe(''));
     else {
-      h += recibidas().map(function (b) { var p = propAhora(b); return propHtml(b, p) + '<label class="tilde"><input type="checkbox" data-integra="' + esc(p.id) + '"' + (ESC.sin.indexOf(p.id) < 0 ? ' checked' : '') + '><span>Esta versión la tiene en cuenta</span></label>'; }).join('');
+      h += recibidas().map(function (b) { var p = propAhora(b); return propHtml(b, p) + '<label class="tilde"><input type="checkbox" data-integra="' + esc(p.id) + '"' + (ESC.sin.indexOf(p.id) < 0 ? ' checked' : '') + '><span>Sumarla al acuerdo</span></label>'; }).join('');
       var rs = e.reservas.filter(function (r) { return !r.borrada && (r.alcance === R || r.alcance === R - 1); });
       if (rs.length) h += '<b class="small">Reservas para tener en cuenta</b>' + rs.map(objHtml).join('');
     }
   }
-  if (t === 'reserva' || t === 'camino') { var v = e.prox || e.hecho; if (v) h += '<div class="partida"><b class="small">' + (e.prox ? (R === 1 ? 'El acuerdo' : 'La próxima versión') : 'El acuerdo') + '</b>' + escritoHtml(v, 0, esc(v.fecha)) + '</div>'; }
-  var lab = { aporte: 'Tu aporte', propuesta: 'La propuesta para enriquecer el acuerdo', acuerdo: R === 1 ? 'El acuerdo' : 'El texto de la próxima versión', reserva: '¿Qué convendría tener en cuenta más adelante?', camino: 'Por qué' }[t];
-  var bot = { aporte: 'Guardar mi aporte', propuesta: 'Guardar la propuesta', acuerdo: R === 1 ? 'Guardar el acuerdo' : 'Actualizar la próxima versión', reserva: 'Guardar mi reserva', camino: 'Guardar' }[t];
-  var nota = { propuesta: 'Se envía cuando la aceptan las otras dos personas.', acuerdo: R === 1 ? 'Queda logrado cuando responden las tres personas.' : '', reserva: '' }[t] || '';
+  if (t === 'reserva' || t === 'camino') { var v = e.prox || e.hecho; if (v) h += '<div class="partida"><b class="small">' + (e.prox ? (R === 1 ? 'El acuerdo' : 'El nuevo acuerdo') : 'El acuerdo') + '</b>' + escritoHtml(v, 0, esc(v.fecha)) + '</div>'; }
+  var lab = { aporte: 'Tu aporte', propuesta: 'La propuesta para enriquecer el acuerdo', acuerdo: R === 1 ? 'El acuerdo' : 'El nuevo acuerdo', reserva: '¿Qué convendría tener en cuenta más adelante?', camino: 'Por qué' }[t];
+  var bot = { aporte: 'Guardar mi aporte', propuesta: 'Guardar la propuesta', acuerdo: botAcuerdo(), reserva: 'Guardar mi reserva', camino: 'Guardar' }[t];
+  var nota = t === 'acuerdo' && !yaRespondieron() ? 'Queda logrado cuando responden todas las personas.' : '';
+  if (t === 'acuerdo' && yaRespondieron()) h += '<p class="small aviso">' + (yaRespondieron() === 1 ? 'Ya respondió una persona. Si el acuerdo cambia, va' : 'Ya respondieron ' + yaRespondieron() + ' personas. Si el acuerdo cambia, van') + ' a tener que responder de nuevo.</p>';
   if (t === 'camino') {
     var opc = function (v, b, d) { return '<label class="opc"><input type="radio" name="cam" value="' + v + '" required' + (ESC.cam === v ? ' checked' : '') + '><span><b>' + b + '</b><span class="small muted">' + d + '</span></span></label>'; };
     return '<h3>Tomar otro camino</h3><form id="camForm" class="escf">' + opc('irme', 'Irme de este árbol', 'Mi posición queda libre para otra persona.') + opc('plantar', 'Plantar otro árbol con el mismo tema', 'Convoco a dos personas para empezar el nuevo.') +
       '<label>¿Qué te lleva a tomar otro camino? <span class="small muted" style="font-weight:400">Opcional</span><textarea id="escTxt" rows="4">' + esc(ESC.texto) + '</textarea></label><div class="btns"><button type="submit" id="camOk">' + (ESC.cam === 'plantar' ? 'Continuar' : 'Confirmar') + '</button><button type="button" class="ghost" id="escNo">Cancelar</button></div></form>';
   }
   h = '<h3>' + esc(tit) + '</h3>' + h + '<form id="escForm" class="escf"><label>' + lab + '<textarea id="escTxt" rows="6" required>' + esc(ESC.texto) + '</textarea></label>';
-  if (escConNoInt()) h += '<label>Qué no se integró y por qué <span class="small muted" style="font-weight:400">Opcional.</span><textarea id="escNoInt" class="corta" rows="3">' + esc(ESC.noInt) + '</textarea></label>';
+  if (escConNoInt()) h += '<label>Qué no se sumó y por qué <span class="small muted" style="font-weight:400">Opcional.</span><textarea id="escNoInt" class="corta" rows="3">' + esc(ESC.noInt) + '</textarea></label>';
   if (escConEnlaces()) h += '<div class="enlf"><span class="small" style="font-weight:700">Enlaces a material complementario <span class="muted" style="font-weight:400">Opcional: documentos, videos, etc.</span></span>' +
     ESC.enlaces.map(function (x, i) { return '<div class="enlr"><input data-enlt="' + i + '" placeholder="Título" aria-label="Título del enlace ' + (i + 1) + '" maxlength="120" value="' + esc(x.titulo) + '"><input data-enlu="' + i + '" placeholder="https://" aria-label="Dirección del enlace ' + (i + 1) + '" inputmode="url" autocapitalize="off" value="' + esc(x.url) + '"><button type="button" class="ghost" data-enlx="' + i + '" aria-label="Quitar el enlace ' + (i + 1) + '">×</button></div>'; }).join('') +
     (ESC.enlaces.length < 20 ? '<button type="button" class="xlink" id="enlMas">+ Sumar un enlace</button>' : '') + '</div>';
@@ -1301,13 +1313,11 @@ function aycVer(arriba) {
 // ---- en qué está la propuesta de una tríada ----
 function estadoProp(b) {
   var e = E_(), k = alcTri(b), R = e.ronda, p = propAhora(b), ps = pidsDe(b), falta;
-  if (p && p.estado === 'Integrada') return { t: 'Integrada en la próxima versión.', ok: true };
+  if (p && p.estado === 'Integrada') return { t: k === 2 ? 'Ya se sumó al acuerdo.' : 'Ya se sumó a la propuesta de la tríada que la recibe.', ok: true };
   if (p && p.estado === 'Lista') return { t: 'Enviada.', ok: true, llega: true };
-  if (p && p.espero) return { t: p.nombre + ' escribió la propuesta y espera tu respuesta.', llama: true };
-  if (p) return { t: p.faltan.length ? 'Falta que la acepte' + (p.faltan.length > 1 ? 'n ' : ' ') + juntar(p.faltan) + '.' : 'En la tríada.' };
   if (k > R) return { t: 'La propuesta se escribe cuando estén todas las respuestas al acuerdo' + (k > 2 ? ' del alcance ' + (k - 1) : '') + '.' };
   if (ps.length < 3) return { t: 'Espera a que la tríada esté completa.' };
-  if (k === R) { falta = ps.filter(function (x) { return !suParte(x); }); if (falta.length) return { t: 'Falta' + (falta.length > 1 ? 'n los aportes de ' : ' el aporte de ') + juntar(falta.map(function (x) { return M.people[x]; })) + '.', llama: falta.indexOf(M.me) >= 0 }; return { t: (ps.every(tieneAporte) ? 'Están los tres aportes: ya' : 'Ya') + ' se puede escribir la propuesta.', listo: true, llama: ps.indexOf(M.me) >= 0 }; }
+  if (k === R) return { t: 'Todavía no está escrita.', listo: true, llama: ps.indexOf(M.me) >= 0 };
   falta = slotsOf(b).filter(function (x) { return !enviada(propAhora(x)); });
   if (falta.length) return { t: 'Llegaron ' + (3 - falta.length) + ' de 3 propuestas del alcance ' + (k + 1) + '.' };
   return { t: 'Llegaron las tres propuestas: ya se pueden reunir.', listo: true, llama: ps.indexOf(M.me) >= 0 };
@@ -1318,7 +1328,7 @@ function linea(tit, txt, acc, llama) { return '<div class="escl' + (llama ? ' ll
 // Bajo el título: cómo se lee cada cosa. Cada frase aparece cuando ya hay algo para leer.
 function pistaHtml() {
   if (!S.arbol || !S.arbol.acordado) return '';
-  var e = E_(), ap = Object.keys(e.aportes).some(tieneAporte) || Object.keys(e.sumadas || {}).length, ac = e.hecho || e.prox, pr = e.ronda > 1, f = [];
+  var e = E_(), ap = Object.keys(e.aportes).some(tieneAporte), ac = e.hecho || e.prox, pr = e.ronda > 1, f = [];
   if (TAB !== 'mapa') { if (ap) f.push('Al tocar un nombre en la lista se ' + (pr ? 'leen su aporte y la propuesta de su tríada.' : 'lee su aporte.')); }
   else {
     if (ap) f.push('Al tocar a una persona en el árbol se lee su aporte.');
@@ -1345,26 +1355,17 @@ function miAporteHtml() {
     var vivos = l.filter(function (a) { return !a.borrado; }), ult = vivos[0] || l[0], resto = l.filter(function (a) { return a !== ult; });
     h = entradasHtml({ lista: ANTERIORES ? [ult].concat(resto) : [ult] }, true) +
       (resto.length ? '<div class="acts"><button type="button" class="xlink" id="verAnt">' + (ANTERIORES ? 'Ocultar los anteriores' : 'Ver los anteriores') + '</button></div>' : '');
-  } else h = '<span class="small muted">' + (seSumo(M.me) ? sumadaTxt(M.me) : 'Todavía no lo escribiste.') + '</span>' +
-    (seSumo(M.me) ? '<div class="acts"><button type="button" class="xlink" data-aportar="1">Escribir mi aporte</button></div>' :
-      '<div class="btns"><button type="button" id="apEscribir">Escribir mi aporte</button>' + botonSumarme(M.me) + '</div>');
-  return '<div class="lista mio caja"><h3>' + (ti && l.length > 1 ? 'Tus aportes' : 'Tu aporte') + '</h3>' + h + '</div>';
+  } else h = '<div class="btns"><button type="button" class="ghost" id="apEscribir">Escribir mi aporte</button></div>';
+  return '<div class="lista mio caja"><h3>' + (ti && l.length > 1 ? 'Tus aportes' : 'Tu aporte') + (ti ? '' : ' <span class="small muted" style="font-weight:400">Opcional</span>') + '</h3>' + h + '</div>';
 }
 // La tríada de una persona en el alcance en curso (la base de sus tres lugares).
 function triadaDe(pid) { var R = E_().ronda, b = pid; if (R < 2 || mlen(b) > R) return null; if (mlen(b) === R) return mparent(b); while (mlen(b) < R - 1) b += '.1'; return b; }
-function faltanDeTriada(b) {
-  var f = pidsDe(b).filter(function (p) { return !suParte(p); }), yo = f.indexOf(M.me) >= 0, otros = f.filter(function (p) { return p !== M.me; }).map(function (p) { return M.people[p]; });
-  if (!f.length) return '';
-  if (yo) return !otros.length ? 'falta tu aporte' : 'faltan tu aporte y ' + (otros.length === 1 ? 'el de ' : 'los de ') + juntar(otros);
-  return (otros.length === 1 ? 'falta el aporte de ' : 'faltan los aportes de ') + juntar(otros);
-}
 function miTriadaTxt() {
   var b = triadaDe(M.me); if (b === null) return '';
   if (pidsDe(b).length < 3) return faltaGente(b).t;
   var p = propAhora(b); if (enviada(p)) return 'la propuesta ya llegó.';
-  if (p || alcTri(b) < E_().ronda) return estadoProp(b).t.replace(/^(Falta|En |La |Llegaron|Espera|Integrada|Enviada)/, function (m) { return m.toLowerCase(); });
-  var f = faltanDeTriada(b); if (f) return f + '.';
-  return pidsDe(b).every(tieneAporte) ? 'ya están los tres aportes.' : 'ya se puede escribir la propuesta.';
+  if (alcTri(b) < E_().ronda) return estadoProp(b).t.replace(/^(Falta|En |La |Llegaron|Espera|Integrada|Enviada)/, function (m) { return m.toLowerCase(); });
+  return 'todavía no escribió su propuesta.';
 }
 // Qué falta para completar la tríada: convocar (y quién) o que acepten.
 function faltaGente(b) {
@@ -1381,19 +1382,18 @@ function propDeSuTriada(pid) {
   var ps = pidsDe(b), mia = M.me && ps.indexOf(M.me) >= 0 && pid === M.me, p = propDe(b);
   var h = '<div class="aporte triadap"><b class="small">Propuesta de ' + (mia ? 'tu' : 'su') + ' tríada <span class="muted" style="font-weight:400">(' + esc(juntar(ps.map(function (x) { return M.people[x]; }))) + ')</span></b>';
   if (p && p.actual) return h + escritoHtml(p, p.versiones, esc(p.fecha)) + '<span class="small muted">' + esc(estadoProp(b).t) + '</span></div>';
-  var f = ps.length < 3 ? '' : faltanDeTriada(b);
-  return h + '<span class="small muted">' + esc(ps.length < 3 ? 'Todavía no está: la tríada no está completa.' : f ? 'Todavía no está: ' + f + '.' : 'Todavía no está escrita.') + '</span></div>';
+  return h + '<span class="small muted">' + (ps.length < 3 ? 'Todavía no está: la tríada no está completa.' : 'Todavía no está escrita.') + '</span></div>';
 }
-// arriba: el acuerdo logrado y, si espera respuestas, la versión nueva. abajo: la próxima versión mientras se arma (va con las propuestas).
+// arriba: el acuerdo logrado y, si espera respuestas, el nuevo. abajo: el nuevo acuerdo mientras se le suman propuestas (va con ellas).
 function acuerdoPanel() {
   var nom = '<b class="name">El acuerdo</b>', e = E_(), a = e.hecho, p = e.prox, R = e.ronda, base = pidsDe(''), h = '', abajo = '';
   if (a) h += '<div class="acuerdo hecho">' + nom + escritoHtml(a, e.versiones, 'Acuerdo del alcance ' + a.alcance + ' logrado el ' + esc(a.fecha) + (a.reservas ? ' · ' + a.reservas + ' con reservas' : ''), true) + '</div>';
   if (R === 1 && !p) {
-    var falta = base.filter(function (x) { return !tieneAporte(x); }), listo = base.length === 3 && !falta.length;
-    return { arriba: h + '<div class="acuerdo">' + nom + '<span class="small">' + (base.length < 3 ? 'Lo empiezan las tres primeras personas, cuando estén.' : falta.length ? 'Lo empiezan las tres primeras personas. Falta' + (falta.length > 1 ? 'n los aportes de ' : ' el aporte de ') + esc(juntar(falta.map(function (x) { return M.people[x]; }))) + '.' : 'Están los tres aportes: ' + esc(juntar(base.map(function (x) { return M.people[x]; }))) + ' ya pueden escribir el acuerdo.') + '</span>' +
+    var listo = base.length === 3;
+    return { arriba: h + '<div class="acuerdo">' + nom + '<span class="small">' + (listo ? 'Lo conversan ' + esc(juntar(base.map(function (x) { return M.people[x]; }))) + ', y lo escribe una de las tres personas.' : 'Lo empiezan las tres primeras personas, cuando estén.') + '</span>' +
       (listo && esBase() ? '<div class="btns"><button type="button" data-acmod="1">Escribir el acuerdo</button></div>' : '') + '</div>', abajo: '' };
   }
-  var caja = '<div class="acuerdo"><b class="name">' + (R === 1 ? 'El acuerdo' : 'La próxima versión') + '</b>';
+  var caja = '<div class="acuerdo"><b class="name">' + (R === 1 ? 'El acuerdo' : 'El nuevo acuerdo') + '</b>';
   if (p) {
     caja += escritoHtml(p, a ? 0 : e.versiones, (p.mio ? (R === 1 ? 'Escribiste el acuerdo' : 'Actualizaste el acuerdo') : (R === 1 ? 'Escribió ' : 'Actualizó ') + esc(p.nombre)) + ' el ' + esc(p.fecha), true);
     if (p.de.length) caja += '<span class="small muted">Reúne las propuestas de: ' + esc(p.de.join(' · ')) + '</span>';
@@ -1401,26 +1401,27 @@ function acuerdoPanel() {
   }
   var extra = '';
   if (esBase() && R > 1) {
-    var ll = recibidas().length, todas = ['1', '2', '3'].every(function (b) { var q = propAhora(b); return q && q.estado === 'Integrada'; });
-    if (ll) extra += '<span class="small">' + (ll === 1 ? 'Hay una propuesta que todavía no se integró.' : 'Hay ' + ll + ' propuestas que todavía no se integraron.') + '</span>';
-    if (ll || p) extra += '<div class="btns">' + (p && todas ? '<button type="button" id="pedirResp">Pedir las respuestas</button>' : '') + '<button type="button" class="' + (ll ? '' : 'ghost') + '" data-acmod="1">' + (p ? 'Actualizar la próxima versión' : 'Escribir la próxima versión') + '</button></div>';
+    var ll = recibidas().length;
+    if (ll || p) extra += '<div class="btns"><button type="button" class="' + (ll ? '' : 'ghost') + '" data-acmod="1">' + (!ll ? 'Modificar' : ll === 1 ? 'Sumar la propuesta al acuerdo' : 'Sumar las ' + num(ll) + ' propuestas al acuerdo') + '</button></div>';
   }
   if (R === 1) return { arriba: h + caja + extra + '</div>', abajo: '' };
   abajo = p ? caja + extra + '</div>' : extra;
   return { arriba: h, abajo: abajo };
 }
 // Las propuestas se leen tocando el árbol: acá, cuántas llegaron y lo que a la persona le toca.
+// Para la tríada que conversó y no quiere cambiar nada (o que recibió tres propuestas de mantenerlo).
+function btnMantener(b) { return alcTri(b) === E_().ronda || slotsOf(b).every(function (c) { var q = propAhora(c); return q && q.mantiene; }) ? '<button type="button" class="ghost" data-mantener="' + b + '">Mantener el acuerdo</button>' : ''; }
 function propuestasHtml(abajo) {
   var R = E_().ronda, tri = [''], k;
   for (k = 1; k < R; k++) tri = [].concat.apply([], tri.map(function (b) { return ['1', '2', '3'].map(function (n) { return b ? b + '.' + n : n; }); }));
   var llegaron = tri.filter(function (b) { return enviada(propAhora(b)); }).length;
-  var mias = !M.me ? '' : Object.keys(M.open).filter(function (b) { return b && pidsDe(b).length > 1 && pidsDe(b).indexOf(M.me) >= 0; }).map(function (b) {
-    var s = estadoProp(b), p = propDe(b), t = p && p.actual && p.espero ? 'Responder a la propuesta de tu tríada' : s.listo && s.llama ? (alcTri(b) < R ? 'Reunir las tres propuestas que llegaron' : 'Escribir la propuesta de tu tríada') : '';
-    return t ? '<div class="btns"><button type="button" data-goac="' + b + '">' + t + '</button></div>' : '';
+  var mias = !M.me ? '' : Object.keys(M.open).filter(function (b) { return b && pidsDe(b).length === 3 && pidsDe(b).indexOf(M.me) >= 0; }).map(function (b) {
+    var s = estadoProp(b), t = s.listo && s.llama ? (alcTri(b) < R ? 'Reunir las tres propuestas que llegaron' : 'Escribir la propuesta de tu tríada') : '';
+    return t ? '<div class="btns"><button type="button" data-prmod="' + b + '">' + t + '</button>' + btnMantener(b) + '</div>' : '';
   }).join('');
   var total = llegaron === 0 ? 'ninguna tríada envió su propuesta todavía.' : llegaron + ' de ' + num(tri.length) + (llegaron === 1 ? ' tríadas ya envió su propuesta.' : ' tríadas ya enviaron su propuesta.');
   var mt = M.me ? miTriadaTxt() : '', mb = M.me ? triadaDe(M.me) : null, fg = mb !== null && pidsDe(mb).length < 3 ? faltaGente(mb).slot : '';
-  return '<div class="lista prop caja"><h3>Propuestas de las tríadas</h3><span class="small">Cada tríada reúne los aportes de sus tres personas en una propuesta para enriquecer el acuerdo.</span>' + (mt ? '<span class="small"><b>Tu tríada:</b> ' + esc(mt) + '</span>' : '') + (fg ? '<div class="acts"><button type="button" class="xlink" data-gomap="' + fg + '">Convocar</button></div>' : '') + '<span class="small"><b>Todo el árbol:</b> ' + total + '</span>' + mias + (abajo || '') + '</div>';
+  return '<div class="lista prop caja"><h3>Propuestas de las tríadas</h3><span class="small">Cada tríada conversa cómo enriquecer el acuerdo, y una persona escribe la propuesta.</span>' + (mt ? '<span class="small"><b>Tu tríada:</b> ' + esc(mt) + '</span>' : '') + (fg ? '<div class="acts"><button type="button" class="xlink" data-gomap="' + fg + '">Convocar</button></div>' : '') + '<span class="small"><b>Todo el árbol:</b> ' + total + '</span>' + mias + (abajo || '') + '</div>';
 }
 function faltanTxt(f) {
   if (!f.length) return '';
@@ -1439,7 +1440,7 @@ function faltanTxt(f) {
 function misReservas() { return E_().reservas.filter(function (r) { return r.mio && !r.borrada; }).length; }
 function respuestasHtml(p) {
   var falta = faltanTxt(p.faltan).trim(), h = falta ? '<span class="small muted">' + falta + '</span>' : '';
-  var mod = E_().ronda === 1 && p.puedeMod ? '<button type="button" class="ghost" data-acmod="1">Modificar</button>' : '';
+  var mod = p.puedeMod ? '<button type="button" class="ghost" data-acmod="1">Modificar</button>' : '';
   if (p.mio) return h + (mod ? '<div class="btns">' + mod + '</div>' : '');
   if (!p.respondo || E_().miCamino) return h;
   if (p.mia) {
@@ -1488,7 +1489,7 @@ function aporteHtml(pid) {
   if (M.people[pid] && S.arbol && S.arbol.acordado) {
     h += '<div class="aporte"><b class="small">' + tituloAp(pid) + esc(M.people[pid]) + (pid === M.me ? ' (vos)' : '') + '</b>';
     var propio = pid === M.me;
-    if (!tieneAporte(pid)) h += '<span class="small muted">' + (seSumo(pid) ? sumadaTxt(pid) : 'Todavía no lo ' + (propio ? 'escribiste' : 'escribió') + '.') + '</span>' + (propio ? '<div class="acts"><button type="button" class="xlink" data-aportar="1">Escribir mi aporte</button>' + botonSumarme(pid) + '</div>' : '') + entradasHtml(x, false);
+    if (!tieneAporte(pid)) h += '<span class="small muted">' + 'Todavía no lo ' + (propio ? 'escribiste' : 'escribió') + '.' + '</span>' + (propio ? '<div class="acts"><button type="button" class="xlink" data-aportar="1">Escribir mi aporte</button></div>' : '') + entradasHtml(x, false);
     else h += entradasHtml(x, propio) + (propio ? '' : quitarApHtml(x));
     h += '</div>' + liberarHtml(function (l) { return l.pos === pid; });
   }
@@ -1507,15 +1508,15 @@ function unionHtml(b) {
   if (!S.arbol || !S.arbol.acordado || !M.open[b]) return '';
   var pids = pidsDe(b), sl = slotsOf(b).map(pidOfSlot), h = '', n = S.arbol.personas || 0;
   if (b === '') return '';
-  var ap = pids.map(aporteDe).join('') + idosHtml(function (o) { return sl.indexOf(o.pos) >= 0; }), rec = '';
+  var ap = aportesDe(pids) + idosHtml(function (o) { return sl.indexOf(o.pos) >= 0; }), rec = '';
   var p = propDe(b), act = p && p.actual, s = estadoProp(b), mio = pids.indexOf(M.me) >= 0, R = E_().ronda, k = alcTri(b);
   if (k < R) rec = slotsOf(b).map(function (c) { var q = propAhora(c); return enviada(q) ? propHtml(c, q) : ''; }).join('');
   h += '<div class="acuerdo' + (enviada(p) ? ' hecho' : '') + '"><b class="name">Propuesta para enriquecer el acuerdo</b>';
-  if (p) h += escritoHtml(p, p.versiones, (act ? '' : 'Para el acuerdo del alcance ' + p.alcance + ' · ') + (p.sola ? 'Se sumaron ' + esc(p.nombre) + '. Enviada' : 'Escribió ' + esc(p.nombre)) + ' el ' + esc(p.fecha));
-  if (!(p && act && p.sola && p.estado === 'Lista') && (!p || !act || p.estado !== 'Propuesto' || !p.espero)) h += '<span class="small muted">' + esc(s.t) + '</span>';
+  if (p) h += escritoHtml(p, p.versiones, (act ? '' : 'Para el acuerdo del alcance ' + p.alcance + ' · ') + 'Escrita por ' + esc(p.nombre) + ' el ' + esc(p.fecha));
+  if (!(p && act && p.estado === 'Lista')) h += '<span class="small muted">' + esc(s.t) + '</span>';
   if (mio && pids.length === 3) {
-    if (act && (p.estado === 'Propuesto' || p.estado === 'Lista')) h += '<div class="btns">' + (p.estado === 'Propuesto' && p.espero ? '<button type="button" data-prok="' + esc(p.id) + '">Aceptar</button>' : '') + (p.puedeMod ? '<button type="button" class="ghost" data-prmod="' + b + '">Modificar</button>' : btnAportar('ghost')) + (p.estado === 'Propuesto' && p.mia ? '<button type="button" class="ghost" data-prret="' + esc(p.id) + '">Retirar la propuesta</button>' : '') + '</div>';
-    else if (s.listo) h += '<div class="btns"><button type="button" data-prmod="' + b + '">' + (k < R ? 'Reunir las propuestas' : 'Escribir la propuesta') + '</button></div>';
+    if (act) h += p.puedeMod ? '<div class="btns"><button type="button" class="ghost" data-prmod="' + b + '">Modificar</button>' + (p.mantiene ? '' : btnMantener(b)) + '</div>' : '';
+    else if (s.listo) h += '<div class="btns"><button type="button" data-prmod="' + b + '">' + (k < R ? 'Reunir las propuestas' : 'Escribir la propuesta') + '</button>' + btnMantener(b) + '</div>';
   }
   return h + '</div>' + rec + ap;
 }
@@ -1559,11 +1560,9 @@ function escBind() {
   each('[data-resbok]', function (b) { b.onclick = function () { BORRAR = null; HIST = {}; hacer(misReservas() > 1 ? 'Reserva borrada.' : 'Reserva borrada. Estás de acuerdo.', ['borrarReserva', TOKEN, ARBOL, b.getAttribute('data-resbok')]); }; });
   each('[data-resmod]', function (b) { b.onclick = function () { var id = b.getAttribute('data-resmod'), r = E_().reservas.filter(function (x) { return x.id === id; })[0]; if (r) textoDe(r, function (t) { escAbrir('reserva', id, r, t); }); }; });
   each('[data-cambiar]', function (b) { b.onclick = function () { CAMBIAR = true; mcard(); }; });
-  each('[data-sumarme]', function (b) { b.onclick = function () { hacer('Te sumaste al acuerdo.', ['sumarseAlAcuerdo', TOKEN, ARBOL]); }; });
   each('[data-acmod]', function (b) { b.onclick = function () { var x = E_().prox || E_().hecho; conTexto(x, function (t) { escAbrir('acuerdo', '', x || null, t); if (ESC && !E_().prox && !lsGet(borrKey('acuerdo', ''))) { ESC.noInt = ''; mcard(); } }); }; });
-  each('[data-prmod]', function (b) { b.onclick = function () { var k = b.getAttribute('data-prmod'), x = propAhora(k); conTexto(x, function (t) { escAbrir('propuesta', k, x, t); }); }; });
-  each('[data-prok]', function (b) { b.onclick = function () { hacer(function (r) { return r.lista ? 'La propuesta ya se envió.' : 'Aceptada. Falta una persona.'; }, ['aceptarPropuesta', TOKEN, ARBOL, b.getAttribute('data-prok')]); }; });
-  each('[data-prret]', function (b) { b.onclick = function () { hacer('Propuesta retirada.', ['retirarPropuesta', TOKEN, ARBOL, b.getAttribute('data-prret')]); }; });
+  each('[data-prmod]', function (b) { b.onclick = function () { var k = b.getAttribute('data-prmod'), x = propAhora(k); conTexto(x, function (t) { escAbrir('propuesta', k, x, x && x.mantiene ? '' : t); }); }; });
+  each('[data-mantener]', function (b) { b.onclick = function () { var k = b.getAttribute('data-mantener'), x = propAhora(k); hacer('Enviada: tu tríada propone mantener el acuerdo.', ['mantenerAcuerdo', TOKEN, ARBOL, k, x ? x.id : '']); }; });
   each('[data-resp]', function (b) { b.onclick = function () {
     var q = b.getAttribute('data-resp'), p = E_().prox;
     CAMBIAR = false;
@@ -1572,7 +1571,6 @@ function escBind() {
     if (q === 'si') { hacer(function (r) { return r.hecho ? 'Respondieron todas las personas: el acuerdo está logrado.' : 'Respuesta guardada.'; }, ['responder', TOKEN, ARBOL, 'si', '', p ? p.id : '']); return; }
     escAbrir(q, '', p && p.pide && p.respondo ? { id: p.id } : null, '');
   }; });
-  var pr = $('#pedirResp'); if (pr) pr.onclick = function () { hacer('Las respuestas ya se pidieron: cada persona recibe el aviso.', ['pedirRespuestas', TOKEN, ARBOL, E_().prox.id]); };
   var sb = $('#sigoBtn'); if (sb) sb.onclick = function () { hacer('Listo, seguís en el árbol.', ['sigoEnElArbol', TOKEN, ARBOL]); };
   each('[data-lib]', function (b) { b.onclick = function () { hacer(function (r) { return r.avisada ? 'Listo: la persona recibe un correo y tiene 3 días para responder.' : 'Listo: la otra persona de la tríada recibe el aviso.'; }, ['liberarPosicion', TOKEN, ARBOL, b.getAttribute('data-lib')]); }; });
   each('[data-cam]', function (b) { b.onclick = function () { QCAM = b.getAttribute('data-cam'); mcard(); }; });
@@ -1608,7 +1606,7 @@ function escBind() {
   if (f && ESC) {
     $('#escTxt').oninput = function () { ESC.texto = this.value; escBorrador(); };
     var ni = $('#escNoInt'); if (ni) ni.oninput = function () { ESC.noInt = ni.value; escBorrador(); };
-    each('[data-integra]', function (i) { i.onchange = function () { var id = i.getAttribute('data-integra'); ESC.sin = ESC.sin.filter(function (x) { return x !== id; }); if (!i.checked) ESC.sin.push(id); }; });
+    each('[data-integra]', function (i) { i.onchange = function () { var id = i.getAttribute('data-integra'); ESC.sin = ESC.sin.filter(function (x) { return x !== id; }); if (!i.checked) ESC.sin.push(id); f.querySelector('button[type=submit]').textContent = botAcuerdo(); }; });
     each('[data-enlt]', function (i) { i.oninput = function () { ESC.enlaces[+i.getAttribute('data-enlt')].titulo = i.value; escBorrador(); }; });
     each('[data-enlu]', function (i) { i.oninput = function () { ESC.enlaces[+i.getAttribute('data-enlu')].url = i.value; escBorrador(); }; });
     each('[data-enlx]', function (b) { b.onclick = function () { ESC.enlaces.splice(+b.getAttribute('data-enlx'), 1); escBorrador(); mcard(); }; });
@@ -1616,12 +1614,12 @@ function escBind() {
     $('#escNo').onclick = function () { escCerrar(); mcard(); aycVer(true); };
     f.onsubmit = function (ev) {
       ev.preventDefault(); if (BUSY || !ESC) return; busy(true);
-      var t = ESC.tipo, R = E_().ronda, integra = t === 'acuerdo' ? recibidas().map(function (b) { return propAhora(b).id; }).filter(function (id) { return ESC.sin.indexOf(id) < 0; }) : [];
+      var t = ESC.tipo, integra = t === 'acuerdo' ? recibidas().map(function (b) { return propAhora(b).id; }).filter(function (id) { return ESC.sin.indexOf(id) < 0; }) : [];
       (t === 'aporte' ? call('guardarAporte', TOKEN, ARBOL, ESC.texto, ESC.enlaces, ESC.base) : t === 'reserva' && ESC.base ? call('modificarReserva', TOKEN, ARBOL, ESC.base, ESC.texto) : t === 'propuesta' ? call('guardarPropuesta', TOKEN, ARBOL, ESC.base, ESC.texto, ESC.enlaces, ESC.noInt, ESC.desde) :
         t === 'acuerdo' ? call('guardarAcuerdo', TOKEN, ARBOL, ESC.texto, ESC.enlaces, ESC.noInt, integra, ESC.desde) : call('responder', TOKEN, ARBOL, t, ESC.texto, ESC.desde)).then(function (r) {
         busy(false); escCerrar(); LAST_STATE = ''; HIST = {};
-        toast(r.igual ? 'El texto quedó igual.' : t === 'aporte' ? 'Aporte guardado.' : t === 'propuesta' ? 'Guardada. Las otras dos personas reciben el aviso para responder.' :
-          t === 'acuerdo' ? (R === 1 ? 'Guardado. Las otras dos personas reciben el aviso para responder.' : 'La próxima versión está actualizada.') : t === 'reserva' ? (r.hecho ? 'Respondieron todas las personas: el acuerdo está logrado.' : 'Reserva guardada.') : 'Guardado. Tu tríada recibe un aviso para poder hablarlo.');
+        toast(r.igual ? 'Quedó igual.' : t === 'aporte' ? 'Aporte guardado.' : t === 'propuesta' ? 'Propuesta enviada.' :
+          t === 'acuerdo' ? (r.pide ? 'Guardado. ' + (r.avisadas === 1 ? 'La otra persona recibe' : 'Las otras ' + num(r.avisadas) + ' personas reciben') + ' el aviso para responder.' : 'Guardado.') : t === 'reserva' ? (r.hecho ? 'Respondieron todas las personas: el acuerdo está logrado.' : 'Reserva guardada.') : 'Guardado. Tu tríada recibe un aviso para poder hablarlo.');
         return load();
       }).catch(function (err) {
         falla(err);
@@ -1679,7 +1677,7 @@ function irLugar(arbol, ir) {
     else if (ir === 'tema') a('.tema');
     else if (ir === 'pedidos') a('.pedidos');
     else if (ir.indexOf('t:') === 0) goUnion(ir.slice(2));
-    else if (ir.indexOf('p:') === 0) { goMap(ir.slice(2)); if (suParte(pidOfSlot(ir.slice(2)))) aycVer(true); }
+    else if (ir.indexOf('p:') === 0) { goMap(ir.slice(2)); if (tieneAporte(pidOfSlot(ir.slice(2)))) aycVer(true); }
     else a('#arbolSel');
   });
 }

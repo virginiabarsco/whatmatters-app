@@ -39,14 +39,14 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('borrado: queda la constancia sin el texto', !!e.aportes['1'].lista[0].borrado && !e.aportes['1'].lista[0].t && e.aportes['1'].t === 'Aporte uno cambiado' && !/Aporte dos de v/.test(await ev(() => hoja())), JSON.stringify(e.aportes['1']));
   ok('sin historial de versiones', await ev(() => verEscrito('t1', st('w').aportes['1'].id).length === 1));
   await ev(() => borrarAporte(T.m, 't1', st('m').aportes['3'].id));
-  ok('si borra el único, vuelve a faltar', await ev(() => st('x').aportes['3'].quitado) && /tres aportes/.test(await t("guardarAcuerdo(T.v,'t1','x',[],'',[],'')")));
+  ok('si borra el único, vuelve a faltar', await ev(() => st('x').aportes['3'].quitado));
   await ev(() => guardarAporte(T.m, 't1', 'De nuevo', []));
   // --- primer acuerdo: quien escribió, quien responde
   await ev(() => guardarAcuerdo(T.w, 't1', 'La palabra.', [], '', [], ''));
   await ver('w'); let a = await txt('#ayc');
   ok('quien escribió: sin responder, con Modificar', /Escribiste el acuerdo el/.test(a) && /Faltan las respuestas de/.test(a) && !/Respondieron/.test(a) && !/Respondiste/.test(a) && await page.locator('#ayc [data-resp]').count() === 0 && await page.locator('#ayc [data-acmod]').innerText() === 'Modificar', a);
   await ver('v'); a = await txt('#ayc');
-  ok('quien responde: cuatro botones y sin Modificar', /Falta[n]? tu respuesta y la de/.test(a) && await page.locator('#ayc .resp4 button').allInnerTexts().then(l => l.join('|')) === 'De acuerdo|Aportar|Sigo, con una reserva|Tomo otro camino' && await page.locator('#ayc [data-acmod]').count() === 0, a);
+  ok('quien responde: cuatro botones y, por ser de la semilla, Modificar', /Falta[n]? tu respuesta y la de/.test(a) && await page.locator('#ayc .resp4 button').allInnerTexts().then(l => l.join('|')) === 'De acuerdo|Aportar|Sigo, con una reserva|Tomo otro camino' && await page.locator('#ayc [data-acmod]').count() === 1, a);
   await page.screenshot({ path: SHOT('resp-cuatro'), fullPage: true });
   const n = await ev(() => nm());
   await clic('#ayc .resp4 [data-aportar]');
@@ -101,10 +101,12 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('ficha ajena sin botones de cambio', await page.locator('#mcard [data-apmod], #mcard [data-borrar], #mcard [data-aportar]').count() === 0, await txt('#mcard'));
   // --- propuestas de tríada
   await ev(() => { putRow_(sheet_(), HEAD, sheet_().getLastRow() + 1, ['1.2', 2, 'Ana Alves', 'a@x.com', '1', 'Aceptada', new Date(), new Date(), 'Algo', 't1', 'Montevideo, Uruguay', '', '', ''], FORMATS[0]); putRow_(sheet_(), HEAD, sheet_().getLastRow() + 1, ['1.3', 2, 'Beto Bas', 'b@x.com', '1', 'Aceptada', new Date(), new Date(), 'Algo', 't1', 'Montevideo, Uruguay', '', '', ''], FORMATS[0]); login('a', 'a@x.com'); login('b', 'b@x.com'); guardarAporte(T.a, 't1', 'De Ana', []); guardarAporte(T.b, 't1', 'De Beto', []); guardarPropuesta(T.a, 't1', '1', 'Propuesta de Ana', [], '', ''); });
-  ok('solo modifica quien escribió la propuesta', /quien la escribió/.test(await t("guardarPropuesta(T.b,'t1','1','Otra',[],'',st('b').propuestas['1'].id)")));
-  await ver('b'); await ev(() => goUnion('1')); await page.waitForTimeout(600);
-  ok('las otras dos: Aceptar y Aportar', await page.locator('#mcard [data-prok]').count() === 1 && await page.locator('#mcard [data-aportar]').count() === 1 && await page.locator('#mcard [data-prmod]').count() === 0, await txt('#mcard'));
+  ok('la modifica cualquiera de la tríada', /"igual":false/.test(await t("guardarPropuesta(T.b,'t1','1','Otra',[],'',st('b').propuestas['1'].id)")));
   await ver('a'); await ev(() => goUnion('1')); await page.waitForTimeout(600);
-  ok('quien la escribió: Modificar y Retirar', await page.locator('#mcard [data-prmod]').count() === 1 && await page.locator('#mcard [data-prret]').count() === 1 && await page.locator('#mcard [data-aportar]').count() === 0, await txt('#mcard'));
+  ok('propuesta enviada: Modificar o Mantener el acuerdo, sin aceptar', await page.locator('#mcard [data-prmod]').count() === 1 && await page.locator('#mcard [data-mantener]').count() === 1 && /Escrita por Beto/.test(await txt('#mcard')) && !/Aceptar|Retirar/.test(await txt('#mcard')), await txt('#mcard'));
+  await clic('#mcard [data-mantener]'); await ev(() => goUnion('1')); await page.waitForTimeout(600);
+  ok('mantener: queda enviada con un toque', await ev(() => st('x').propuestas['1'].mantiene && st('x').propuestas['1'].estado === 'Lista') && /Mantener el acuerdo\./.test(await txt('#mcard')) && await page.locator('#mcard [data-mantener]').count() === 0, await txt('#mcard'));
+  await page.screenshot({ path: SHOT('resp-mantener'), fullPage: true });
+  await clic('#mcard [data-prmod]'); ok('al modificarla empieza vacía', await page.inputValue('#escTxt') === '');
   await b.close(); console.log(fallas ? fallas + ' FALLAS' : 'TODO BIEN');
 })();

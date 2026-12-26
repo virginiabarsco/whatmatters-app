@@ -20,10 +20,8 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('sin tema: lo anota la posición 1 y nadie más', /Anotar el tema/.test(await J('mias', 'v')) && !/tema/.test(await J('mias', 'w')), await J('mias', 'v'));
   ok('sin tema no se piden aportes', !/aporte/i.test(await J('mias', 'w') + await J('esp', 'v')));
   await ev(() => anotarTema(T.v, 't1', 'Confianza', 'Todo el planeta'));
-  ok('te toca tu aporte', /Escribir tu aporte/.test(await J('mias', 'v')), await J('mias', 'v'));
-  ok('se espera a las de tus tríadas, en plural', /Ana Torres\+Bruno Díaz: Sus aportes/.test(await J('esp', 'v')) && !/Carla/.test(await J('esp', 'v')), await J('esp', 'v'));
-  ok('Ana espera también a Carla', /Carla Ruiz/.test(await J('esp', 'w')), await J('esp', 'w'));
-  ok('sin correos de otras personas en el estado', await ev(() => !/[wm]@x\.com/.test(JSON.stringify(st('v').acciones) + JSON.stringify(st('v').novedades))));
+  ok('el aporte es opcional: no está en Acciones, y el acuerdo ya se puede escribir', !/aporte/i.test(await J('mias', 'v') + await J('esp', 'v')) && /Escribir el acuerdo del árbol/.test(await J('mias', 'v')), await J('mias', 'v'));
+    ok('sin correos de otras personas en el estado', await ev(() => !/[wm]@x\.com/.test(JSON.stringify(st('v').acciones) + JSON.stringify(st('v').novedades))));
   ok('quien no entró no recibe nada de esto', await ev(() => { const s = getState('', '', 't1'); return s.acciones === null && s.novedades === null && s.correos === null; }));
   // solicitudes: le toca a quien coordina y su tríada lo ve
   await ev(() => { __clearWait(); pedirSumarme('', 't1', 'Nora', 'nora@x.com', 'Clima', ''); confirmarPedido(readPedidos_().filter(q => q.correo === 'nora@x.com')[0].clave); });
@@ -43,9 +41,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { __clearWait(); pedirCodigo('m@x.com'); }); ok('el correo para entrar llega siempre', await ev(() => __mails[__mails.length - 1].to) === 'm@x.com');
   await ev(() => { responder(T.w, 't1', 'si', '', getState(T.w, '', 't1').escritos.prox.id); responder(T.m, 't1', 'reserva', 'Plazos', getState(T.m, '', 't1').escritos.prox.id); });
   ok('acuerdo hecho', /El acuerdo del alcance 1 está logrado/.test(await J('nov', 'i')) && /dejó una reserva/.test(await J('nov', 'i')));
-  ok('ahora toca convocar el alcance 2', /Convocar a 2 personas/.test(await J('mias', 'v')) && /posición 2\.2/.test(await J('mias', 'w')), await J('mias', 'v') + await J('mias', 'w'));
+  ok('ahora toca convocar el alcance 2', /Convocar a 2 personas para tu tríada en el árbol/.test(await J('mias', 'v')) && /posición 2\.2 en el árbol/.test(await J('mias', 'w')), await J('mias', 'v') + await J('mias', 'w'));
   await ev(() => invitar(T.w, 't1', '2.2', 'nueva@x.com'));
-  ok('se espera la respuesta a la convocatoria, solo para quien convocó', /nueva@x\.com: Su respuesta a la convocatoria/.test(await J('esp', 'w')) && !/nueva@/.test(await J('esp', 'v')));
+  ok('se espera la respuesta a la convocatoria, solo para quien convocó', /nueva@x\.com: Su respuesta a la convocatoria en el árbol/.test(await J('esp', 'w')) && !/nueva@/.test(await J('esp', 'v')));
   // resumen diario
   n = await ev(() => __mails.length); await ev(() => { guardarCorreos(T.w, true, false); resumenDiario_(); });
   let rs = await ev(n => __mails.slice(n).map(m => ({ to: m.to, s: m.subject, h: m.htmlBody })), n);
@@ -67,6 +65,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('Acciones muestra solo la lista', /Lo que te toca/.test(await txt('#app')) && !(await page.$('#map')) && !(await page.$('#ayc')));
   await page.screenshot({ path: SHOT('nav-acciones') });
   await page.click('.paso >> nth=0'); await page.waitForTimeout(700); ok('lleva al lugar: convocar', await page.locator('#ficha form.inv').count() === 1, await txt('#ficha'));
+  await page.waitForTimeout(600); ok('el lugar para el correo queda a la vista', await ev(() => { const r = document.querySelector('#ficha form.inv').getBoundingClientRect(), n = document.querySelector('.nav').getBoundingClientRect(); return r.top > n.bottom && r.bottom < innerHeight; }), await ev(() => JSON.stringify(document.querySelector('#ficha form.inv').getBoundingClientRect()))); await page.screenshot({ path: SHOT('ir-convocar') });
   await page.click('[data-nav="novedades"]'); await page.waitForTimeout(150);
   ok('Novedades destaca lo nuevo y el número se va', await page.locator('.nueva').count() > 0 && !/Novedades \d/.test(await txt('.nav')), await txt('.nav'));
   await page.screenshot({ path: SHOT('nav-novedades') });
@@ -75,9 +74,6 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.click('.paso:has-text("escribió el acuerdo"), .paso:has-text("acuerdo del alcance")'); await page.waitForTimeout(600); ok('una novedad del acuerdo lleva a la sección', await ev(() => NAV) === 'arboles' && /El acuerdo/.test(await txt('#ayc')) && await ev(() => document.querySelector('#ayc').getBoundingClientRect().top >= document.querySelector('.nav').getBoundingClientRect().bottom - 1 || window.scrollY === 0), await ev(() => document.querySelector('#ayc').getBoundingClientRect().top + ' ' + document.querySelector('.nav').getBoundingClientRect().bottom));
   await page.click('[data-perfil]'); await page.waitForTimeout(150); ok('Mi perfil: tres opciones de correo', await page.locator('[data-correo]:checked').count() === 3);
   await page.uncheck('[data-correo="r"]'); await page.waitForTimeout(200); ok('se guarda al tocar', await ev(() => { const p = pref_('v@x.com'); return p.a && !p.r; })); await page.screenshot({ path: SHOT('nav-perfil'), fullPage: true });
-  // carla escribe desde Acciones
-  await ev(() => { TOKEN = T.i; LAST_STATE = ''; PERFIL = false; NAV = 'acciones'; return load(); }); await page.waitForTimeout(250); await page.click('.paso:has-text("Escribir tu aporte")'); await page.waitForTimeout(500);
-  ok('escribir tu aporte abre el formulario', await page.locator('#escTxt').count() === 1);
   // salir: novedad para la tríada; árbol que desaparece no deja novedades
   await ev(() => irseDelArbol(T.i, 't1')); ok('al irse alguien, su tríada se entera sin correo', /Carla Ruiz ya no está en el árbol\. La posición 2\.3 vuelve a Por convocar/.test(await J('nov', 'w')) && !/Carla/.test(await J('nov', 'm')), await J('nov', 'w'));
   await b.close(); console.log(fallas ? fallas + ' FALLAS' : 'TODO BIEN');
