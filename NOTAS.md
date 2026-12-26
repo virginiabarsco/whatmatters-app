@@ -178,12 +178,13 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
-**Escribir primero, consultar después (opciones 1a, 2a y 3a de Virginia, 26 dic; SIN PROGRAMAR, falta su «pasalo»):**
+**Escribir primero, consultar después (opciones 1a, 2a y 3a de Virginia, 26 dic; PUBLICADO EN LA PRUEBA, versión 87; la principal no se toca):**
 - Propuesta: título «Escribir la propuesta de tu tríada A<k>», los nombres debajo, el recuadro, enlaces y botones. Abajo, siempre visible, «Para tener en cuenta»: el acuerdo del árbol y los aportes de la tríada (o las tres propuestas que llegaron).
 - Mismo orden al escribir el aporte y el nuevo acuerdo (abajo, las tres propuestas y las reservas).
 - «(vos)» pasa a «(tú)» en toda la app, y se revisan las demás frases con voseo.
 - El aviso al plantar con el correo propio pasa a «Ese es tu correo. Aquí va el de otra persona.»
 - El resumen diario pasa a estar sin marcar para todas las personas, las que ya están y las que entren (1a y 2a, 26 dic). «Cuando se espera algo de mí» y «Mensajes» no cambian. Técnico: `setPref_` guarda `r: true` aunque nadie lo haya elegido (por ejemplo al marcar novedades vistas), así que no alcanza con cambiar el valor de entrada: usar una clave nueva para el resumen. La tarea diaria es compartida: el resumen deja de salir también para quienes usan la principal, cuya pantalla lo sigue mostrando marcado hasta que se actualice.
+- Cómo quedó: el resumen diario se guarda en la propiedad `resumen_<correo>` (solo si se elige). En la reserva, el acuerdo se sigue mostrando arriba del recuadro.
 - Más frases con voseo: «Seguís», «Podés solicitarla acá», «Pensás», «ocupás», «pasás», «acá» (revisar a mano, no solo con la lista de verbos).
 
 **Propuestas de las tríadas a la vista (decidido por Virginia el 26 dic; PUBLICADO EN LA PRUEBA, versión 86; la principal no se toca):**
