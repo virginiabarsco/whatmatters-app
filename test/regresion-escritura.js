@@ -75,13 +75,8 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   n = await ev(() => nm()); await ev(() => guardarPropuesta(T.b, 't1', '1', 'Sumar un encuentro por mes.', [], '', st('b').propuestas['1'].id)); ms = await ev(x => desde(x), n);
   ok('la cambia otra de la tríada y solo se entera su tríada', ms.length === 2 && ms.every(m => /cambió la propuesta/.test(m)), ms.join('|'));
   ok('en el alcance más nuevo no hay "no se integró"', await ev(() => st('x').propuestas['1'].noInt === ''));
-  ok('sin tildarla no se suma', await ev(() => { guardarAcuerdo(T.w, 't1', 'Borrador', [], '', [], st('w').hecho.id); return st('w').propuestas['1'].estado; }) === 'Lista');
-  n = await ev(() => nm());
-  ok('solo la base actualiza', /tres primeras personas/.test(await t("guardarAcuerdo(T.a,'t1','x',[],'',[],st('a').prox.id)")));
-  await ev(() => guardarAcuerdo(T.m, 't1', 'La palabra dada, con un encuentro por mes.', [], 'El horario fijo: se conversa en cada grupo.', [st('m').propuestas['1'].id], st('m').prox.id));
-  e = await ev(() => st('x'));
-  ok('próxima versión a la vista y el acuerdo sigue', e.hecho.t === 'Primero, la palabra dada.' && e.prox.de[0] === 'Virginia, Mercedes y Primi' && /horario/.test(e.prox.noInt) && e.propuestas['1'].estado === 'Integrada' && !e.prox.pide, JSON.stringify(e.prox));
-  ok('integrada ya no cambia', /ya se sumó\. Se puede conversar con Virginia, Ana y Bruno para cambiar el acuerdo/.test(await t("guardarPropuesta(T.a,'t1','1','x',[],'',st('a').propuestas['1'].id)")));
+  ok('sin las tres propuestas no se escribe el nuevo acuerdo', /cuando lleguen las tres propuestas/.test(await t("guardarAcuerdo(T.w,'t1','Borrador',[],'',[st('w').propuestas['1'].id],st('w').hecho.id)")));
+  ok('solo la base lo escribe', /tres primeras personas/.test(await t("guardarAcuerdo(T.a,'t1','x',[],'',[],st('a').hecho.id)")));
   await ev(() => responder(T.e, 't1', 'reserva', 'Que no sea siempre de noche.', ''));
   await ev(() => { [['2', 'c', ['w', 'i']], ['3', 'd', ['m', 'e']]].forEach(x => { guardarPropuesta(T[x[1]], 't1', x[0], 'Propuesta ' + x[0], [], '', ''); }); });
   // --- pantalla de la base, con dos propuestas por integrar
@@ -93,22 +88,23 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('nada nuevo entre el tema y las pestañas', await page.locator('.escri').count() === 0);
   const pan = await txt('#ayc');
   const pista = await ev(() => document.querySelector('#mcard [data-info="ayc"]').textContent);
-  ok('panel', /Aportes y Acuerdos/.test(pan) && !/Al tocar a una persona/.test(pan) && /Al tocar a una persona en el árbol se lee su aporte\. Al tocar el triángulo del centro/.test(pista) && /El acuerdo\n/.test(pan) && /El nuevo acuerdo/.test(pan) && /Sumar las 2 propuestas al acuerdo/.test(pan) && /Todo el árbol: 3 de 3 tríadas ya enviaron su propuesta\./.test(pan) && !/Cada tríada conversa|la propuesta ya llegó|Actualiz|Reúne las|logrado el|Tu aporte|Alcance 2 · Virginia|Tus tríadas/.test(pan), pan);
+  ok('panel', /Aportes y Acuerdos/.test(pan) && !/Al tocar a una persona/.test(pan) && /Al tocar a una persona en el árbol se lee su aporte\. Al tocar el triángulo del centro/.test(pista) && /El acuerdo\n/.test(pan) && !/El nuevo acuerdo\n/.test(pan) && /A2 · Virginia, Mercedes y Primi\s+Sumar un encuentro por mes\./.test(pan) && /Propuesta 2/.test(pan) && /Propuesta 3/.test(pan) && /Escribir el nuevo acuerdo/.test(pan) && !/Todavía no escribieron|de 3 tríadas|Sumar la|Cada tríada conversa|logrado el|Tu aporte|Tu tríada/.test(pan), pan);
   await page.click('#ayc [data-i="ayc"]'); ok('la «i» del título abre cómo se lee', /Al tocar a una persona/.test(await txt('#ayc')));
   await page.click('#ayc [data-i="ayc"]');
   ok('sin los textos que se sacaron', !/cualquiera que vea|brevedad|compartidos|te gustaría que pase/i.test(await ev(() => document.body.innerText)));
   ok('uniones encendidas: centro y tres tríadas', await page.locator('.luz').count() === 4, await page.locator('.luz').count());
   await page.screenshot({ path: SHOT('esc-panel'), fullPage: true });
   await page.click('#ayc [data-acmod]'); await page.waitForTimeout(600);
-  ok('actualizar: propuestas, reservas y no se integró', /Propuesta 2/.test(await txt('#ayc')) && /Reservas para tener/.test(await txt('#ayc')) && await page.locator('[data-integra]').count() === 2 && await page.locator('#escNoInt').count() === 1);
+  ok('al escribirlo: las tres propuestas, reservas y no se sumó, sin casillas', /Sumar un encuentro/.test(await txt('#ayc')) && /Propuesta 2/.test(await txt('#ayc')) && /Reservas para tener/.test(await txt('#ayc')) && await page.locator('[data-integra], #escForm input[type=checkbox]').count() === 0 && await page.locator('#escNoInt').count() === 1);
   await page.screenshot({ path: SHOT('esc-proxima'), fullPage: true });
-  await page.fill('#escTxt', 'La palabra dada, con un encuentro por mes, de día.'); ok('el botón dice a cuántas pregunta', await page.locator('#escForm button[type=submit]').innerText() === 'Guardar y preguntar a las 9 personas'); await page.uncheck('[data-integra] >> nth=1'); ok('si queda una sin sumar, solo guarda', await page.locator('#escForm button[type=submit]').innerText() === 'Guardar');
+  await page.fill('#escTxt', 'La palabra dada, con un encuentro por mes, de día.'); await page.fill('#escNoInt', 'El horario fijo: se conversa en cada grupo.');
+  ok('el botón dice a cuántas pregunta', await page.locator('#escForm button[type=submit]').innerText() === 'Guardar y preguntar a las 9 personas');
   await ev(() => render()); ok('el borrador no se pierde', /de día/.test(await ev(() => document.querySelector('#escTxt').value)));
-  await page.click('#escForm button[type=submit]'); await page.waitForTimeout(300);
-  ok('una integrada, otra no', await ev(() => st('x').propuestas['2'].estado + st('x').propuestas['3'].estado) === 'IntegradaLista');
-  n = await ev(() => nm());
-  await page.click('#ayc [data-acmod]'); await page.waitForTimeout(200); await page.click('#escForm button[type=submit]'); await page.waitForTimeout(400);
-  ok('al sumar la última pregunta a las otras ocho', (await ev(x => desde(x), n)).length === 8, (await ev(x => desde(x), n)).join('|'));
+  n = await ev(() => nm()); await page.click('#escForm button[type=submit]'); await page.waitForTimeout(400);
+  ok('las tres quedan sumadas y se pregunta a las otras ocho', await ev(() => ['1', '2', '3'].map(k => st('x').propuestas[k].estado).join()) === 'Integrada,Integrada,Integrada' && (await ev(x => desde(x), n)).length === 8, (await ev(x => desde(x), n)).join('|'));
+  e = await ev(() => st('x'));
+  ok('el nuevo acuerdo espera y el anterior sigue', e.hecho.t === 'Primero, la palabra dada.' && e.prox.pide && /horario/.test(e.prox.noInt), JSON.stringify(e.prox));
+  ok('integrada ya no cambia', /ya se sumó\. Se puede conversar con Virginia, Ana y Bruno para cambiar el acuerdo/.test(await t("guardarPropuesta(T.a,'t1','1','x',[],'',st('a').propuestas['1'].id)")));
   // --- respuestas desde la pantalla
   await ver('a'); ok('le toca responder', /Faltan \d+ respuestas\./.test(await txt('#ayc')) && !/las de/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
   await page.screenshot({ path: SHOT('esc-responder'), fullPage: true });
@@ -167,7 +163,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { [['1.1.2', 'Uno', 'f@x.com', '1'], ['1.1.3', 'Dos', 'g@x.com', '1'], ['1.2.2', 'Tres', 'h@x.com', '1.2'], ['1.2.3', 'Cuatro', 'j@x.com', '1.2'], ['1.3.2', 'Cinco', 'k@x.com', '1.3'], ['1.3.3', 'Seis', 'l@x.com', '1.3']].forEach(p => { sumar(p[0], p[1], p[2], p[3]); login(p[2][0], p[2]); guardarAporte(T[p[2][0]], 't1', 'Aporte ' + p[1], []); }); });
   ok('la intermedia espera las tres', /tres propuestas/.test(await t("guardarPropuesta(T.v,'t1','1','x',[],'',''  )")), await t("guardarPropuesta(T.v,'t1','1','x',[],'','')"));
   await ev(() => { [['1.1', 'v', 'fg'], ['1.2', 'a', 'hj'], ['1.3', 'b', 'kl']].forEach(x => { guardarPropuesta(T[x[1]], 't1', x[0], 'De ' + x[0], [], '', ''); }); });
-  await ver('v'); ok('sus tríadas y la de reunir', /Todo el árbol: 3 de 9 tríadas ya enviaron su propuesta\./.test(await txt('#ayc')) && /Reunir las tres propuestas que llegaron/.test(await txt('#ayc')), await txt('#ayc'));
+  await ver('v'); ok('sus tríadas y la de reunir', /Todavía no escribieron:\s+A2 · Virginia/.test(await txt('#ayc')) && /Llegaron a tu tríada A2:\s+A3 · /.test(await txt('#ayc')) && /Reunir las tres propuestas que llegaron/.test(await txt('#ayc')), await txt('#ayc'));
   await ev(() => goUnion('1')); await page.waitForTimeout(700);
   ok('la unión muestra las tres propuestas recibidas', /De 1\.1/.test(await txt('#mcard')) && /De 1\.3/.test(await txt('#mcard')) && /Reunir las propuestas/.test(await txt('#mcard')), await txt('#mcard'));
   await page.screenshot({ path: SHOT('esc-union'), fullPage: true });

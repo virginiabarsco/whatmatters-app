@@ -393,6 +393,7 @@ html.claro .cambio { color: #9A4B00; }
 .ayc .acuerdo b.name { font-size: 17px; }
 .compl .enl .muted { color: var(--ink); font-weight: 700; }
 .lista.mio, .triadap { display: grid; gap: 8px; }
+.faltan { display: grid; gap: 2px; margin-top: 8px; }
 .compl { display: grid; gap: 4px; border-top: 2px solid var(--line); padding-top: 8px; }
 .tit { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; } .tit > :first-child { min-width: 0; margin: 0; }
 button.ib { flex: none; width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--accent); background: transparent; color: var(--accent); font: italic 700 15px/1 Georgia, serif; box-shadow: none; display: grid; place-items: center; position: relative; }
@@ -1272,19 +1273,18 @@ function fechasAp(x) { return listaDe(x).filter(function (a) { return !a.borrado
 function tituloAp(p) { return listaDe(E_().aportes[p]).length > 1 ? 'Aportes de ' : 'Aporte de '; }
 function aporteDe(p) {
   var x = E_().aportes[p];
-  return '<div class="aporte">' + conInfo('<b class="small">' + tituloAp(p) + esc(M.people[p]) + (p === M.me ? ' (vos)' : '') + '</b>', 'ap-' + p, fechasAp(x)) + entradasHtml(x, false) + '</div>';
+  return '<div class="aporte"><b class="small">' + tituloAp(p) + esc(M.people[p]) + (p === M.me ? ' (vos)' : '') + '</b>' + entradasHtml(x, false) + '</div>';
 }
 // Los aportes escritos de una tríada; quien no escribió no falta: es opcional.
 function aportesDe(ps) { return ps.filter(function (p) { return listaDe(E_().aportes[p]).length; }).map(aporteDe).join(''); }
-function propHtml(b, p) { return '<div class="aporte">' + conInfo('<b class="small">Propuesta · ' + esc(triNom(b)) + '</b>', 'pr-' + p.id, renglon(esc(p.fecha)) + versionesHtml(p, p.versiones)) + escritoHtml(p) + '</div>'; }
+function propHtml(b, p) { return '<div class="aporte">' + conInfo('<b class="small">' + esc(triCorto(b)) + '</b>', 'pr-' + p.id, renglon(esc(p.fecha)) + versionesHtml(p, p.versiones)) + escritoHtml(p) + '</div>'; }
 function hechoHtml() { var a = E_().hecho; return a ? '<div class="partida"><b class="small">El acuerdo hasta ahora</b>' + escritoHtml(a, '', true) + '</div>' : ''; }
 
 // ---- escribir ----
 function escConEnlaces() { return ESC.tipo === 'aporte' || ESC.tipo === 'propuesta' || ESC.tipo === 'acuerdo'; }
 function escConNoInt() { return (ESC.tipo === 'propuesta' && alcTri(ESC.base) < E_().ronda) || (ESC.tipo === 'acuerdo' && E_().ronda > 1); }
-// Al guardar el acuerdo, la app pregunta a todas las personas si ya están sumadas las propuestas de las tres tríadas.
-function preguntaAlGuardar() { return E_().ronda === 1 || ['1', '2', '3'].every(function (b) { var p = propAhora(b); return p && (p.estado === 'Integrada' || ESC.sin.indexOf(p.id) < 0); }); }
-function botAcuerdo() { var R = E_().ronda, n = Object.keys(M.people).filter(function (p) { return mlen(p) <= R; }).length; return preguntaAlGuardar() ? 'Guardar y preguntar a las ' + n + ' personas' : 'Guardar'; }
+// Al guardar el acuerdo, la app pregunta a todas las personas.
+function botAcuerdo() { var R = E_().ronda, n = Object.keys(M.people).filter(function (p) { return mlen(p) <= R; }).length; return 'Guardar y preguntar a las ' + n + ' personas'; }
 // Cuántas personas ya respondieron, sin contar a quien escribió ni a quien está mirando.
 function yaRespondieron() { var p = E_().prox; return p && p.pide ? p.total - p.faltan.length - (p.mia && !p.mio ? 1 : 0) : 0; }
 function recibidas() { return ['1', '2', '3'].filter(function (b) { var p = propAhora(b); return p && p.estado === 'Lista'; }); }
@@ -1297,7 +1297,7 @@ function escVista() {
   if (t === 'acuerdo') {
     if (R === 1) h += aportesDe(pidsDe(''));
     else {
-      h += recibidas().map(function (b) { var p = propAhora(b); return propHtml(b, p) + '<label class="tilde"><input type="checkbox" data-integra="' + esc(p.id) + '"' + (ESC.sin.indexOf(p.id) < 0 ? ' checked' : '') + '><span>Sumarla al acuerdo</span></label>'; }).join('');
+      h += ['1', '2', '3'].map(function (b) { var p = propAhora(b); return enviada(p) ? propHtml(b, p) : ''; }).join('');
       var rs = e.reservas.filter(function (r) { return !r.borrada && (r.alcance === R || r.alcance === R - 1); });
       if (rs.length) h += '<b class="small">Reservas para tener en cuenta</b>' + rs.map(objHtml).join('');
     }
@@ -1321,7 +1321,7 @@ function escVista() {
 }
 function escAbrir(tipo, b, x, texto) {
   var g = null; try { g = JSON.parse(lsGet(borrKey(tipo, b)) || 'null'); } catch (e) {}
-  ESC = { tipo: tipo, base: b, desde: x ? x.id : '', texto: g ? String(g.texto || '') : texto || '', noInt: g ? String(g.noInt || '') : (x && x.noInt) || '', sin: [], enlaces: g && Array.isArray(g.enlaces) ? g.enlaces : (x ? x.enlaces || [] : []).map(function (e) { return { titulo: e.titulo, url: e.url }; }) };
+  ESC = { tipo: tipo, base: b, desde: x ? x.id : '', texto: g ? String(g.texto || '') : texto || '', noInt: g ? String(g.noInt || '') : (x && x.noInt) || '', enlaces: g && Array.isArray(g.enlaces) ? g.enlaces : (x ? x.enlaces || [] : []).map(function (e) { return { titulo: e.titulo, url: e.url }; }) };
   mcard(); aycVer(true);
   var t = $('#escTxt'); if (t) t.focus({ preventScroll: true });
 }
@@ -1412,7 +1412,7 @@ function faltaGente(b) {
 function propDeSuTriada(pid) {
   var b = triadaDe(pid); if (b === null) return '';
   var ps = pidsDe(b), mia = M.me && ps.indexOf(M.me) >= 0 && pid === M.me, p = propDe(b);
-  var tit = '<b class="small">Propuesta de ' + (mia ? 'tu' : 'su') + ' tríada <span class="muted" style="font-weight:400">(' + esc(juntar(ps.map(function (x) { return M.people[x]; }))) + ')</span></b>';
+  var tit = '<b class="small">Propuesta de ' + (mia ? 'tu' : 'su') + ' tríada A' + alcTri(b) + ' <span class="muted" style="font-weight:400">(' + esc(juntar(ps.map(function (x) { return M.people[x]; }))) + ')</span></b>';
   if (p && p.actual) return '<div class="aporte triadap">' + conInfo(tit, 'su-' + p.id, renglon(esc(estadoProp(b).t)) + renglon(esc(p.fecha)) + versionesHtml(p, p.versiones)) + escritoHtml(p) + '</div>';
   var h = '<div class="aporte triadap">' + tit;
   return h + '<span class="small muted">' + (ps.length < 3 ? 'Todavía no está: la tríada no está completa.' : 'Todavía no está escrita.') + '</span></div>';
@@ -1437,13 +1437,9 @@ function acuerdoPanel() {
     return { arriba: '<div class="acuerdo">' + conInfo(nom, 'ac-' + p.id, r.info + autorAc(p, R) + versionesHtml(p, a ? 0 : e.versiones)) + escritoHtml(p, '', true) + r.html + previo + '</div>' + (VERPREVIO && a ? hechoCaja(a, e.versiones) : ''), abajo: '' };
   }
   var extra = '', que = '';
-  if (esBase() && R > 1) {
-    var ll = recibidas().length;
-    if (ll || p) {
-      var bt = !ll ? 'Modificar' : ll === 1 ? 'Sumar la propuesta al acuerdo' : 'Sumar las ' + num(ll) + ' propuestas al acuerdo';
-      extra = '<div class="btns"><button type="button" class="' + (ll ? '' : 'ghost') + '" data-acmod="1">' + bt + '</button></div>';
-      que = queHace(bt, ll ? 'la semilla conversa lo que llegó y lo suma al acuerdo.' : 'lo puede cambiar cualquiera de las tres personas de la semilla.');
-    }
+  if (esBase() && R > 1 && llegaronTres()) {
+    extra = '<div class="btns"><button type="button" data-acmod="1">Escribir el nuevo acuerdo</button></div>';
+    que = queHace('Escribir el nuevo acuerdo', 'la semilla conversa las tres propuestas y lo escribe.');
   }
   var caja = p ? '<div class="acuerdo">' + conInfo(nom, 'ac-' + p.id, que + autorAc(p, R) + versionesHtml(p, a ? 0 : e.versiones)) + escritoHtml(p, '', true) + extra + '</div>' : '';
   if (R === 1) return { arriba: h + caja, abajo: '' };
@@ -1452,20 +1448,30 @@ function acuerdoPanel() {
 // Las propuestas se leen tocando el árbol: acá, cuántas llegaron y lo que a la persona le toca.
 // Para la tríada que conversó y no quiere cambiar nada (o que recibió tres propuestas de mantenerlo).
 function btnMantener(b) { return alcTri(b) === E_().ronda || slotsOf(b).every(function (c) { var q = propAhora(c); return q && q.mantiene; }) ? '<button type="button" class="ghost" data-mantener="' + b + '">Mantener el acuerdo</button>' : ''; }
+// Nombre corto de una tríada: su alcance y quiénes la forman.
+function triCorto(b) { var p = pidsDe(b); return 'A' + alcTri(b) + (p.length ? ' · ' + juntar(p.map(function (x) { return M.people[x]; })) : ''); }
+function llegaronTres() { return ['1', '2', '3'].every(function (b) { return enviada(propAhora(b)); }); }
+// Las propuestas que llegaron y, debajo, las tríadas que todavía no escribieron. Siempre son tres.
+function tresHtml(l) {
+  var si = l.filter(function (b) { return enviada(propAhora(b)); }), no = l.filter(function (b) { return !enviada(propAhora(b)); });
+  return si.map(function (b) { return '<div class="aporte"><b class="small">' + esc(triCorto(b)) + '</b>' + escritoHtml(propAhora(b)) + '</div>'; }).join('') +
+    (no.length ? '<div class="faltan"><span class="small"><b>Todavía no escribieron:</b></span>' + no.map(function (b) { return '<span class="small muted">' + esc(triCorto(b)) + '</span>'; }).join('') + '</div>' : '');
+}
 function propuestasHtml(abajo) {
-  var R = E_().ronda, tri = [''], k;
-  for (k = 1; k < R; k++) tri = [].concat.apply([], tri.map(function (b) { return ['1', '2', '3'].map(function (n) { return b ? b + '.' + n : n; }); }));
-  var llegaron = tri.filter(function (b) { return enviada(propAhora(b)); }).length;
-  var que = '';
+  var R = E_().ronda, p = E_().prox, esperando = !!(p && p.pide), que = '';
   var mias = !M.me ? '' : Object.keys(M.open).filter(function (b) { return b && pidsDe(b).length === 3 && pidsDe(b).indexOf(M.me) >= 0; }).map(function (b) {
-    var s = estadoProp(b), t = s.listo && s.llama ? (alcTri(b) < R ? 'Reunir las tres propuestas que llegaron' : 'Escribir la propuesta de tu tríada') : '';
-    if (t) que += queHace(t, alcTri(b) < R ? 'la tríada conversa las tres y una persona las reúne en una.' : 'la tríada conversó y quiere enriquecer el acuerdo. La escribe una de las tres personas.') + (btnMantener(b) ? queHace('Mantener el acuerdo', 'la tríada conversó y no quiere cambiar nada.') : '');
-    return t ? '<div class="btns"><button type="button" data-prmod="' + b + '">' + t + '</button>' + btnMantener(b) + '</div>' : '';
+    var s = estadoProp(b), t = s.listo && s.llama ? (alcTri(b) < R ? 'Reunir las tres propuestas que llegaron' : 'Escribir la propuesta de tu tríada A' + alcTri(b)) : '';
+    if (!t) return '';
+    que += queHace(t, alcTri(b) < R ? 'la tríada conversa las tres y una persona las reúne en una.' : 'la tríada conversó y quiere enriquecer el acuerdo. La escribe una de las tres personas.') + (btnMantener(b) ? queHace('Mantener el acuerdo', 'la tríada conversó y no quiere cambiar nada.') : '');
+    return (alcTri(b) < R ? '<span class="small"><b>Llegaron a tu tríada A' + alcTri(b) + ':</b></span>' + tresHtml(slotsOf(b)) : '') + '<div class="btns"><button type="button" data-prmod="' + b + '">' + t + '</button>' + btnMantener(b) + '</div>';
   }).join('');
-  var total = llegaron === 0 ? 'ninguna tríada envió su propuesta todavía.' : llegaron + ' de ' + num(tri.length) + (llegaron === 1 ? ' tríadas ya envió su propuesta.' : ' tríadas ya enviaron su propuesta.');
-  var mt = M.me ? miTriadaTxt() : '', mb = M.me ? triadaDe(M.me) : null, fg = mb !== null && pidsDe(mb).length < 3 ? faltaGente(mb).slot : '';
-  if (mias) mt = '';
-  return '<div class="lista prop caja">' + conInfo('<h3>Propuestas de las tríadas</h3>', 'props', renglon('Cada tríada conversa cómo enriquecer el acuerdo, y una persona escribe la propuesta.') + que) + (mt ? '<span class="small"><b>Tu tríada:</b> ' + esc(mt) + '</span>' : '') + (fg ? '<div class="acts"><button type="button" class="xlink" data-gomap="' + fg + '">Convocar</button></div>' : '') + '<span class="small"><b>Todo el árbol:</b> ' + total + '</span>' + mias + (abajo || '') + '</div>';
+  // Con el nuevo acuerdo esperando respuestas, las propuestas ya sumadas se leen en el árbol.
+  if (esperando && !mias) return abajo || '';
+  var mb = M.me ? triadaDe(M.me) : null, mt = '', fg = '';
+  if (mb !== null && pidsDe(mb).length < 3) { mt = faltaGente(mb).t; fg = faltaGente(mb).slot; }
+  else if (mb !== null && alcTri(mb) < R && !mias) mt = miTriadaTxt();
+  return '<div class="lista prop caja">' + conInfo('<h3>Propuestas de las tríadas</h3>', 'props', renglon('Cada tríada conversa cómo enriquecer el acuerdo, y una persona escribe la propuesta. Con las tres, la semilla escribe el nuevo acuerdo.') + que) +
+    (esperando ? '' : tresHtml(['1', '2', '3'])) + (mt ? '<span class="small"><b>Tu tríada A' + alcTri(mb) + ':</b> ' + esc(mt) + '</span>' : '') + (fg ? '<div class="acts"><button type="button" class="xlink" data-gomap="' + fg + '">Convocar</button></div>' : '') + mias + (abajo || '') + '</div>';
 }
 function faltanTxt(f) {
   if (!f.length) return '';
@@ -1621,7 +1627,7 @@ function escBind() {
   each('[data-cambiar]', function (b) { b.onclick = function () { CAMBIAR = true; mcard(); }; });
   each('[data-acmod]', function (b) { b.onclick = function () { var x = E_().prox || E_().hecho; conTexto(x, function (t) { escAbrir('acuerdo', '', x || null, t); if (ESC && !E_().prox && !lsGet(borrKey('acuerdo', ''))) { ESC.noInt = ''; mcard(); } }); }; });
   each('[data-prmod]', function (b) { b.onclick = function () { var k = b.getAttribute('data-prmod'), x = propAhora(k); conTexto(x, function (t) { escAbrir('propuesta', k, x, x && x.mantiene ? '' : t); }); }; });
-  each('[data-mantener]', function (b) { b.onclick = function () { var k = b.getAttribute('data-mantener'), x = propAhora(k); hacer('Enviada: tu tríada propone mantener el acuerdo.', ['mantenerAcuerdo', TOKEN, ARBOL, k, x ? x.id : '']); }; });
+  each('[data-mantener]', function (b) { b.onclick = function () { var k = b.getAttribute('data-mantener'), x = propAhora(k); hacer('Enviada: tu tríada A' + alcTri(k) + ' propone mantener el acuerdo.', ['mantenerAcuerdo', TOKEN, ARBOL, k, x ? x.id : '']); }; });
   each('[data-resp]', function (b) { b.onclick = function () {
     var q = b.getAttribute('data-resp'), p = E_().prox;
     CAMBIAR = false;
@@ -1665,7 +1671,6 @@ function escBind() {
   if (f && ESC) {
     $('#escTxt').oninput = function () { ESC.texto = this.value; escBorrador(); };
     var ni = $('#escNoInt'); if (ni) ni.oninput = function () { ESC.noInt = ni.value; escBorrador(); };
-    each('[data-integra]', function (i) { i.onchange = function () { var id = i.getAttribute('data-integra'); ESC.sin = ESC.sin.filter(function (x) { return x !== id; }); if (!i.checked) ESC.sin.push(id); f.querySelector('button[type=submit]').textContent = botAcuerdo(); }; });
     each('[data-enlt]', function (i) { i.oninput = function () { ESC.enlaces[+i.getAttribute('data-enlt')].titulo = i.value; escBorrador(); }; });
     each('[data-enlu]', function (i) { i.oninput = function () { ESC.enlaces[+i.getAttribute('data-enlu')].url = i.value; escBorrador(); }; });
     each('[data-enlx]', function (b) { b.onclick = function () { ESC.enlaces.splice(+b.getAttribute('data-enlx'), 1); escBorrador(); mcard(); }; });
@@ -1673,7 +1678,7 @@ function escBind() {
     $('#escNo').onclick = function () { escCerrar(); mcard(); aycVer(true); };
     f.onsubmit = function (ev) {
       ev.preventDefault(); if (BUSY || !ESC) return; busy(true);
-      var t = ESC.tipo, integra = t === 'acuerdo' ? recibidas().map(function (b) { return propAhora(b).id; }).filter(function (id) { return ESC.sin.indexOf(id) < 0; }) : [];
+      var t = ESC.tipo, integra = t === 'acuerdo' ? recibidas().map(function (b) { return propAhora(b).id; }) : [];
       (t === 'aporte' ? call('guardarAporte', TOKEN, ARBOL, ESC.texto, ESC.enlaces, ESC.base) : t === 'reserva' && ESC.base ? call('modificarReserva', TOKEN, ARBOL, ESC.base, ESC.texto) : t === 'propuesta' ? call('guardarPropuesta', TOKEN, ARBOL, ESC.base, ESC.texto, ESC.enlaces, ESC.noInt, ESC.desde) :
         t === 'acuerdo' ? call('guardarAcuerdo', TOKEN, ARBOL, ESC.texto, ESC.enlaces, ESC.noInt, integra, ESC.desde) : call('responder', TOKEN, ARBOL, t, ESC.texto, ESC.desde)).then(function (r) {
         busy(false); escCerrar(); LAST_STATE = ''; HIST = {};

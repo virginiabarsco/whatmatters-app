@@ -1285,7 +1285,7 @@ function enviarPropuesta_(token, arbol, base, texto, enlaces, noInt, desde, mant
     appendEsc_({ arbol: arbol, tipo: 'Propuesta', clave: base, v: ultimaVersion_(a.esc, 'Propuesta', base) + 1, nombre: a.me.nombre, correo: a.me.correo, texto: texto, enlaces: enlaces, noInt: noInt, estado: 'Lista', alc: R, datos: mantiene ? { mantiene: 1 } : null });
     reune.forEach(function (p) { if (p.estado !== 'Integrada') setEsc_(p, 11, 'Integrada'); });
     cancelarLiberar_(a.esc, a.me.correo);
-    var suyas = correosDe_(ms), que = (ant ? 'cambió' : 'escribió') + ' la propuesta de su tríada';
+    var suyas = correosDe_(ms), que = (ant ? 'cambió' : 'escribió') + ' la propuesta de su tríada A' + k;
     novedad_({ arbol: arbol, nombre: a.me.nombre, correos: [a.me.correo], que: que, pos: base, todos: k === 2, ir: 't:' + base });
     return { de: a.me.nombre, tema: a.tree.tema, que: que, quienes: juntarNombres_(ms), triada: correosDe_(ms, a.me.correo),
       recibe: ant ? [] : correosDe_(miembros_(a.map, parent_(base))).filter(function (c) { return suyas.indexOf(c) < 0; }) };
@@ -1310,8 +1310,12 @@ function guardarAcuerdo(token, arbol, texto, enlaces, noInt, integra, desde) {
     }
     if ((ult ? ult.id : '') !== desde) fail_('Mientras tanto se guardó otra versión del acuerdo. Lo que escribiste no se perdió: conviene mirar la nueva antes de guardar.');
     var props = SEMILLA.map(function (b) { return propuestaDe_(a.esc, b, R); });
+    if (R > 1) {
+      if (!props.every(enviada_)) fail_('El nuevo acuerdo se escribe cuando lleguen las tres propuestas.');
+      if (props.some(function (p) { return p.estado === 'Lista' && integra.indexOf(p.id) < 0; })) fail_('Mientras tanto cambió una propuesta: conviene leerla antes de guardar.');
+    }
     var nuevas = props.filter(function (p) { return p && p.estado === 'Lista' && integra.indexOf(p.id) >= 0; });
-    var pide = R === 1 || props.every(function (p) { return p && (p.estado === 'Integrada' || nuevas.indexOf(p) >= 0); });
+    var pide = true;
     if (!nuevas.length && mismoTexto_(ult, texto, enlaces, noInt) && (cambia || !pide)) return { igual: true };
     var de = (a.ac.prox && R > 1 ? a.ac.prox.datos.de || [] : []).concat(nuevas.map(function (p) { return juntarNombres_(miembros_(a.map, p.clave)); }));
     if (a.ac.prox) setEsc_(a.ac.prox, 11, 'Anterior');
@@ -1549,19 +1553,21 @@ function accionesDe_(c, p) {
     basesDe_(p.pos, R).forEach(function (b) {
       var k = alcanceTriada_(b), ms = miembros_(c.map, b); if (k < 2 || k > R || ms.length < 3) return;
       if (propuestaDe_(c.esc, b, R)) return;
-      if (k === R) add('Escribir la propuesta de tu tríada en el árbol', 't:' + b);
+      if (k === R) add('Escribir la propuesta de tu tríada A' + k + ' en el árbol', 't:' + b);
       else if (slotsOf_(b).every(function (s) { return enviada_(propuestaDe_(c.esc, s, R)); })) add('Reunir las tres propuestas que llegaron', 't:' + b);
     });
     if (R > 1 && p.alcance === 1 && !c.ac.pide) {
-      var ps = SEMILLA.map(function (b) { return propuestaDe_(c.esc, b, R); }), n = ps.filter(function (q) { return q && q.estado === 'Lista'; }).length;
-      if (n) add(n === 1 ? 'Sumar una propuesta al acuerdo del árbol' : 'Sumar ' + n + ' propuestas al acuerdo del árbol', 'acuerdo');
+      if (SEMILLA.every(function (b) { return enviada_(propuestaDe_(c.esc, b, R)); })) add('Escribir el nuevo acuerdo del árbol', 'acuerdo');
     }
     companierasDe_(c.map, p.pos).forEach(function (o) { var lo = liberarDe_(c.esc, o.correo); if (lo && lo.estado === 'Propuesta' && lo.aceptaron.indexOf(p.correo) < 0) add('Responder sobre la posición de ' + o.nombre, 'p:' + o.pos); });
   }
   c.pedidos.forEach(function (q) { if (q.estado === 'Asignada' ? q.asignado === p.pos : coordina_(c.people, p)) add('Responder a la solicitud de ' + q.nombre + ' para sumarse al árbol', 'pedidos', 'solicitud:' + q.nombre); });
   // Convocar, solo lo que hace falta para el alcance que se está pensando.
   var lib = c.libres.filter(function (f) { return f.dueno === p.pos && depth_(f.pos) <= R; });
-  if (lib.length) add(lib.length === 1 ? 'Convocar a una persona para la posición ' + lib[0].pos + ' en el árbol' : 'Convocar a ' + lib.length + ' personas para tu tríada en el árbol', 'p:' + lib[0].pos);
+  // Una acción por tríada: se puede estar en más de una a la vez.
+  var porTri = {}, tris = [];
+  lib.forEach(function (f) { var k = parent_(f.pos); if (!porTri[k]) { porTri[k] = []; tris.push(k); } porTri[k].push(f); });
+  tris.forEach(function (k) { var l = porTri[k]; add(l.length === 1 ? 'Convocar a una persona para la posición ' + l[0].pos + ' en el árbol' : 'Convocar a ' + l.length + ' personas para tu tríada A' + depth_(l[0].pos) + ' en el árbol', 'p:' + l[0].pos); });
   return out;
 }
 var ESPERA_ = { acuerdo: ['Su respuesta al acuerdo del árbol', 'Sus respuestas al acuerdo del árbol'], convocatoria: ['Su respuesta a la convocatoria en el árbol', 'Sus respuestas a la convocatoria en el árbol'] };
@@ -1825,7 +1831,7 @@ function asignarPedido(token, id, lugar) {
     return { invitada: true };
   }
   try {
-    sendAviso_(d.dueno.correo, d.q.nombre + ' quiere sumarse a tu tríada en WhatMatters',
+    sendAviso_(d.dueno.correo, d.q.nombre + ' quiere sumarse a tu tríada A' + depth_(lugar) + ' en WhatMatters',
       [escHtml_(d.de) + ', que coordina las solicitudes del árbol «' + escHtml_(d.label) + '», propone que ' + escHtml_(d.q.nombre) + ' se sume en la posición ' + lugar + ' de tu tríada.',
        'Lo que importa: <b>' + escHtml_(d.q.loQueImporta) + '</b>' + (d.q.mensaje ? '<br>Su mensaje: «' + escHtml_(d.q.mensaje) + '»' : ''),
        'En la app, junto a la solicitud, están las opciones para convocarla o para avisar que no podés.'],
@@ -2032,7 +2038,7 @@ function solicitarDesdeVencida(inv, nombre, loQueImporta, mensaje) {
   });
   try {
     if (r.directa) {
-      sendAviso_(r.convoco.correo, r.q.nombre + ' quiere sumarse a tu tríada en WhatMatters',
+      sendAviso_(r.convoco.correo, r.q.nombre + ' quiere sumarse a tu tríada A' + depth_(r.pos) + ' en WhatMatters',
         [escHtml_(r.q.nombre) + ' tenía una convocatoria tuya a la posición ' + r.pos + ' del árbol «' + escHtml_(treeLabel_(r.tree, r.people)) + '», que venció, y solicita sumarse de nuevo.',
          'Lo que importa: <b>' + escHtml_(r.q.loQueImporta) + '</b>' + (r.q.mensaje ? '<br>Su mensaje: «' + escHtml_(r.q.mensaje) + '»' : ''),
          'En la app, junto a la solicitud, están las opciones para convocarla de nuevo o para avisar que no podés.'],

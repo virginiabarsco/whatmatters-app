@@ -41,7 +41,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { __clearWait(); pedirCodigo('m@x.com'); }); ok('el correo para entrar llega siempre', await ev(() => __mails[__mails.length - 1].to) === 'm@x.com');
   await ev(() => { responder(T.w, 't1', 'si', '', getState(T.w, '', 't1').escritos.prox.id); responder(T.m, 't1', 'reserva', 'Plazos', getState(T.m, '', 't1').escritos.prox.id); });
   ok('acuerdo hecho', /El acuerdo del alcance 1 está logrado/.test(await J('nov', 'i')) && /dejó una reserva/.test(await J('nov', 'i')));
-  ok('ahora toca convocar el alcance 2', /Convocar a 2 personas para tu tríada en el árbol/.test(await J('mias', 'v')) && /posición 2\.2 en el árbol/.test(await J('mias', 'w')), await J('mias', 'v') + await J('mias', 'w'));
+  ok('ahora toca convocar el alcance 2', /Convocar a 2 personas para tu tríada A2 en el árbol/.test(await J('mias', 'v')) && /posición 2\.2 en el árbol/.test(await J('mias', 'w')), await J('mias', 'v') + await J('mias', 'w'));
   await ev(() => invitar(T.w, 't1', '2.2', 'nueva@x.com'));
   ok('se espera la respuesta a la convocatoria, solo para quien convocó', /nueva@x\.com: Su respuesta a la convocatoria en el árbol/.test(await J('esp', 'w')) && !/nueva@/.test(await J('esp', 'v')));
   // resumen diario
