@@ -308,7 +308,9 @@ button.brand { background: none; border: 0; box-shadow: none; padding: 0; min-he
 #msvg .lbl.pid { font-size: 11px; font-weight: 400; fill: var(--ink); }
 .wm { font-family: var(--display); font-weight: 600; letter-spacing: .03em; color: var(--ink); }
 .wm .o { color: var(--wm-o); font-weight: 600; } .wm .c { color: var(--wm-c); font-weight: 600; }
-.brand .wm { font-size: 17px; }
+.brand .wm { font-size: 22px; } .brand svg { width: 30px; height: 30px; }
+@media (max-width: 420px) { .brand { gap: 5px; } .brand .wm { font-size: 20px; letter-spacing: 0; } .brand svg { width: 27px; height: 27px; } .topr { gap: 6px; } .topr .chip { padding-left: 10px; padding-right: 10px; } }
+@media (max-width: 370px) { .top { gap: 4px; } .topr { gap: 5px; } .brand { gap: 4px; } .brand .wm { font-size: 18px; } .brand svg { width: 24px; height: 24px; } }
 svg.wmlogo .o { stroke: var(--wm-o); } svg.wmlogo .c { stroke: var(--wm-c); } svg.wmlogo .k { stroke: var(--wm-k); opacity: .85; }
 svg.wmlogo .f { fill: var(--accent); stroke: none; }
 svg.wmlogo line { stroke-linecap: round; }
@@ -394,6 +396,8 @@ html.claro .cambio { color: #9A4B00; }
 .compl { display: grid; gap: 4px; border-top: 2px solid var(--line); padding-top: 8px; }
 .opc { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; } .opc input { width: 22px; height: 22px; flex: none; margin-top: 2px; } .opc span { display: grid; }
 .lista.prop { gap: 8px; }
+.adm { display: grid; gap: 4px; margin-top: 6px; }
+.contactadas { display: grid; gap: 6px; margin-top: 14px; } .contactadas h3 { margin: 0; font-family: var(--display); font-size: 18px; } .contactadas .acts { align-items: baseline; }
 .perfil { display: grid; gap: 10px; } .perfil h2, .perfil h3, .perfil p { margin: 0; } .perfil h3 { margin-top: 8px; font-family: var(--display); font-size: 18px; }
 .arbs { display: grid; gap: 8px; } button.arb { display: grid; gap: 2px; text-align: left; background: transparent; color: var(--ink); border: 2px solid var(--line); }
 #vpVolver { justify-self: start; margin: 4px 0; }
@@ -583,33 +587,41 @@ var LO_QUE_IMPORTA_FIELD = '<label>Lo que importa <span class="small muted" styl
 var PERFIL = false;
 var VP = '', VPD = null; // el perfil de otra persona que se está mirando: su posición en este árbol
 function cargarPerfil() {
-  var pos = VP, arbol = ARBOL || (S.arbol && S.arbol.id);
-  if (VPD && VPD.pos === pos && VPD.arbol === arbol) return;
-  VPD = { pos: pos, arbol: arbol, d: null, abierto: false, texto: '' };
+  var clave = VP, partes = VP.split(':'), pos = partes.pop(), arbol = partes[0] || ARBOL || (S.arbol && S.arbol.id);
+  if (VPD && VPD.clave === clave && VPD.arbol === arbol) return;
+  VPD = { clave: clave, pos: pos, arbol: arbol, d: null, abierto: false, texto: '' };
   var yo = VPD;
-  call('perfilDe', TOKEN, arbol, pos).then(function (d) { if (VPD !== yo) return; yo.d = d; if (VP === pos) render(); }).catch(function (e) { if (VPD !== yo) return; VP = ''; VPD = null; toast(errMsg(e), true); render(); });
+  call('perfilDe', TOKEN, arbol, pos).then(function (d) { if (VPD !== yo) return; yo.d = d; if (VP === clave) render(); }).catch(function (e) { if (VPD !== yo) return; VP = ''; VPD = null; toast(errMsg(e), true); render(); });
 }
 function perfilDeHtml() {
-  var h = '<button type="button" class="xlink" id="vpVolver">← Volver al árbol</button><div class="card perfil">', d = VPD && VPD.d;
+  var h = '<button type="button" class="xlink" id="vpVolver">← Volver ' + (PERFIL ? 'a Mi perfil' : 'al árbol') + '</button><div class="card perfil">', d = VPD && VPD.d;
   if (!d) return h + '<p class="small muted">Cargando el perfil…</p></div>';
-  var dato = function (k, v) { return v ? '<p class="small"><b>' + k + ':</b> ' + esc(v) + '</p>' : ''; };
+  var dato = function (k, v) { return '<p class="small"><b>' + k + ':</b> ' + (v ? esc(v) : '<span class="muted">Todavía sin completar</span>') + '</p>'; };
   h += '<h2>' + esc(d.nombre) + '</h2>' + dato('Lo que importa', d.loQueImporta) + dato('Ciudad', d.ciudad) + dato('Un posible punto de encuentro', d.lugar);
-  if (d.contactable) h += VPD.abierto ? '<form id="msgForm" class="escf"><label>Mensaje para ' + esc(d.nombre) + '<textarea id="msgTxt" rows="5" maxlength="1000" required>' + esc(VPD.texto) + '</textarea></label><p class="small muted">' + esc(d.nombre) + ' va a ver tu correo para poder contestarte.</p><div class="btns"><button type="submit">Enviar</button><button type="button" class="ghost" id="msgNo">Cancelar</button></div></form>' : '<div class="btns"><button type="button" id="msgAbrir">Contactar</button></div>';
+  if (d.escrito) h += '<p class="small muted">Le escribiste el ' + esc(d.escrito) + '.</p>';
+  if (d.contactable && d.hoy) h += '<p class="small muted">Mañana se puede volver a escribir.</p>';
+  else if (d.contactable) h += VPD.abierto ? '<form id="msgForm" class="escf"><label>Mensaje para ' + esc(d.nombre) + '<textarea id="msgTxt" rows="5" maxlength="1000" required>' + esc(VPD.texto) + '</textarea></label><p class="small muted" id="msgCuenta">' + VPD.texto.length + ' de 1000 caracteres</p><p class="small muted">' + esc(d.nombre) + ' va a ver tu correo para poder contestarte.</p><div class="btns"><button type="submit">Enviar</button><button type="button" class="ghost" id="msgNo">Cancelar</button></div></form>' : '<div class="btns"><button type="button" id="msgAbrir">Contactar</button></div>';
   var lista = function (tit, l) { return l.length ? '<h3>' + tit + '</h3><div class="arbs">' + l.map(function (t) { return '<button type="button" class="arb" data-vparbol="' + esc(t.id) + '"><b>' + esc(t.titulo) + '</b><span class="small muted">Posición ' + esc(t.pos) + '</span></button>'; }).join('') + '</div>' : ''; };
   var com = d.arboles.filter(function (t) { return t.comun; }), otros = d.arboles.filter(function (t) { return !t.comun; });
   h += lista('Árboles que compartimos', com) + lista((com.length ? 'Otros árboles de ' : 'Árboles de ') + esc(d.nombre), otros);
   return h + '</div>';
 }
+function contactadasHtml() {
+  var l = S.contactadas || []; if (!l.length) return '';
+  return '<div class="contactadas"><h3>Personas contactadas</h3>' + l.map(function (c) { return '<div class="acts"><button type="button" class="xlink" data-vp="' + esc(c.arbol + ':' + c.pos) + '">' + esc(c.nombre) + '</button><span class="small muted">' + esc(c.fecha) + '</span></div>'; }).join('') + '</div>';
+}
 function bindPerfilDe() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-vp]'), function (b) { b.onclick = function () { VP = b.getAttribute('data-vp'); VPD = null; render(); window.scrollTo(0, 0); }; });
   var v = $('#vpVolver'); if (v) v.onclick = function () { VP = ''; VPD = null; render(); };
-  Array.prototype.forEach.call(document.querySelectorAll('[data-vparbol]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-vparbol'), mismo = S.arbol && S.arbol.id === id; VP = ''; VPD = null; if (mismo) { render(); return; } switchTree(id); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-vparbol]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-vparbol'), mismo = S.arbol && S.arbol.id === id; VP = ''; VPD = null; PERFIL = false; ponerNav('arboles'); if (mismo) { render(); return; } switchTree(id); }; });
   var ab = $('#msgAbrir'); if (ab) ab.onclick = function () { VPD.abierto = true; render(); var t = $('#msgTxt'); if (t) t.focus(); };
   var no = $('#msgNo'); if (no) no.onclick = function () { VPD.abierto = false; render(); };
-  var tx = $('#msgTxt'); if (tx) tx.oninput = function () { VPD.texto = tx.value; };
+  var tx = $('#msgTxt'); if (tx) tx.oninput = function () { VPD.texto = tx.value; var c = $('#msgCuenta'); if (c) c.textContent = tx.value.length + ' de 1000 caracteres'; };
   var f = $('#msgForm'); if (f) f.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return; busy(true);
-    call('contactar', TOKEN, VPD.arbol, VPD.pos, $('#msgTxt').value).then(function () { busy(false); VPD.abierto = false; VPD.texto = ''; toast('Mensaje enviado.'); render(); }).catch(function (e) { busy(false); toast(errMsg(e), true); });
+    call('contactar', TOKEN, VPD.arbol, VPD.pos, $('#msgTxt').value).then(function () { busy(false); VPD.abierto = false; VPD.texto = ''; toast('Mensaje enviado.');
+      var f = new Date(), dos = function (n) { return (n < 10 ? '0' : '') + n; }; f = dos(f.getDate()) + '/' + dos(f.getMonth() + 1) + '/' + f.getFullYear();
+      if (VPD.d) { VPD.d.escrito = f; VPD.d.hoy = true; } render(); LAST_STATE = ''; load(); }).catch(function (e) { busy(false); toast(errMsg(e), true); });
   };
 }
 // ---- ciudad y lugar: buscador ----
@@ -989,8 +1001,9 @@ function fichaHtml() {
             h += '<div class="who"><span class="pdot" style="--c:var(--sap)"></span><b class="name">' + esc(M.people[pid]) + (pid === M.me ? ' (vos)' : '') + '</b></div>';
       h += '<span class="small muted">Está en ' + pos.join(' · ') + '.' + (pid === '1' ? ' Plantó la semilla.' : propia ? '' : ' Entró ' + where + '.') + '</span>';
       h += '<div class="acts"><button type="button" class="xlink" data-golist="' + pid + '">Ver en la lista →</button>' +
-        (pid === M.me ? '<button type="button" class="xlink" data-perfil="1">Mi perfil</button>' : '<button type="button" class="xlink" data-vp="' + pid + '">Ver perfil</button>' + (ADMIN() ? '<button type="button" class="xlink" data-rename="' + pid + '">Corregir nombre</button>' : '')) +
-        (ADMIN() && pid !== M.me ? (QCONF === pid ? '<span class="small">¿Quitar a ' + esc(M.people[pid]) + ' de este árbol? <button type="button" class="link" data-quitar-ok="' + pid + '">Sí, quitar</button> · <button type="button" class="link" style="color:var(--ink)" data-quitar-no="1">No</button></span>' : '<button type="button" class="link" data-quitar="' + pid + '">Quitar del árbol</button>') : '') + '</div>';
+        (pid === M.me ? '<button type="button" class="xlink" data-perfil="1">Mi perfil</button>' : '<button type="button" class="xlink" data-vp="' + pid + '">Ver perfil</button>') + '</div>' +
+        (ADMIN() && pid !== M.me ? '<div class="adm"><span class="small muted">Administración</span><div class="acts"><button type="button" class="xlink" data-rename="' + pid + '">Corregir nombre</button>' : '') +
+        (ADMIN() && pid !== M.me ? (QCONF === pid ? '<span class="small">¿Quitar a ' + esc(M.people[pid]) + ' de este árbol? <button type="button" class="link" data-quitar-ok="' + pid + '">Sí, quitar</button> · <button type="button" class="link" style="color:var(--ink)" data-quitar-no="1">No</button></span>' : '<button type="button" class="link" data-quitar="' + pid + '">Quitar del árbol</button>') + '</div></div>' : '');
     } else if (inv) {
       h += '<b class="name">' + (inv.mia ? 'Convocaste a ' + esc(inv.correo || '') : 'Convocada') + '</b><span class="small muted">Posición ' + pid + (propia ? '' : ', ' + where) + '. Todavía no aceptó.</span>';
       if (inv.mia) h += '<div class="small"><button class="link" style="color:var(--ink)" data-resend="' + pid + '">Reenviar convocatoria</button> · <button class="link" data-cancel="' + pid + '">Cancelar</button></div>';
@@ -1415,7 +1428,7 @@ function propuestasHtml(abajo) {
   }).join('');
   var total = llegaron === 0 ? 'ninguna tríada envió su propuesta todavía.' : llegaron + ' de ' + num(tri.length) + (llegaron === 1 ? ' tríadas ya envió su propuesta.' : ' tríadas ya enviaron su propuesta.');
   var mt = M.me ? miTriadaTxt() : '', mb = M.me ? triadaDe(M.me) : null, fg = mb !== null && pidsDe(mb).length < 3 ? faltaGente(mb).slot : '';
-  return '<div class="lista prop caja"><h3>Propuestas de las tríadas</h3><span class="small">Cada tríada reúne los aportes de sus tres personas en una propuesta para enriquecer el acuerdo.</span>' + (mt ? '<span class="small"><b>Tu tríada:</b> ' + esc(mt) + '</span>' : '') + (fg ? '<div class="btns"><button type="button" data-gomap="' + fg + '">Convocar</button></div>' : '') + '<span class="small"><b>Todo el árbol:</b> ' + total + '</span>' + mias + (abajo || '') + '</div>';
+  return '<div class="lista prop caja"><h3>Propuestas de las tríadas</h3><span class="small">Cada tríada reúne los aportes de sus tres personas en una propuesta para enriquecer el acuerdo.</span>' + (mt ? '<span class="small"><b>Tu tríada:</b> ' + esc(mt) + '</span>' : '') + (fg ? '<div class="acts"><button type="button" class="xlink" data-gomap="' + fg + '">Convocar</button></div>' : '') + '<span class="small"><b>Todo el árbol:</b> ' + total + '</span>' + mias + (abajo || '') + '</div>';
 }
 function faltanTxt(f) {
   if (!f.length) return '';
@@ -1634,7 +1647,7 @@ var NAV = 'arboles', VISTAS = null; // VISTAS: hasta dónde había visto al abri
 function nuevas() { return (S.novedades || []).filter(function (x) { return x.f > S.correos.visto; }).length; }
 function navHtml() {
   function b(k, t, n) { return '<button type="button" role="tab" data-nav="' + k + '" aria-selected="' + (NAV === k) + '">' + t + (n ? ' <span class="cuenta">' + (n > 99 ? '99+' : n) + '</span>' : '') + '</button>'; }
-  return '<div class="tabs nav" role="tablist" aria-label="Tu actividad">' + b('arboles', 'Tus árboles', 0) + b('acciones', 'Acciones', S.acciones.mias.length) + b('novedades', 'Novedades', NAV === 'novedades' ? 0 : nuevas()) + '</div>';
+  return '<div class="tabs nav" role="tablist" aria-label="Tu actividad">' + b('arboles', 'Árboles', 0) + b('acciones', 'Acciones', S.acciones.mias.length) + b('novedades', 'Novedades', NAV === 'novedades' ? 0 : nuevas()) + '</div>';
 }
 function irBtn(x, cont) { return '<button type="button" class="paso" data-irarbol="' + esc(x.arbol) + '" data-irlugar="' + esc(x.ir || '') + '">' + cont + '<span class="flecha" aria-hidden="true">→</span></button>'; }
 function accionesHtml() {
@@ -1852,7 +1865,7 @@ function render() {
       ubicHtml() +
       '<p class="small muted" style="margin:0">Tu correo (' + esc(S.yo.correo) + ') no se muestra en la red.</p>' +
       correosHtml() +
-      '<div style="display:flex;gap:8px"><button type="submit">Guardar</button><button type="button" class="ghost" id="perfilCerrar">Cerrar</button></div></form></div>';
+      '<div style="display:flex;gap:8px"><button type="submit">Guardar</button><button type="button" class="ghost" id="perfilCerrar">Cerrar</button></div></form>' + contactadasHtml() + '</div>';
   }
   if (S.yo) h += navHtml();
   if (S.yo && NAV !== 'arboles') h += NAV === 'acciones' ? accionesHtml() : novedadesHtml();

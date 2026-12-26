@@ -178,7 +178,7 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
-**Revisión de la versión 82 (decidido por Virginia el 25 dic; SIN PROGRAMAR, falta su «pasalo»):**
+**Revisión de la versión 82 (decidido por Virginia el 25 dic; PUBLICADO EN LA PRUEBA, versión 83; la principal no se toca):**
 - Encabezado: «WhatMatters» más grande (de 17 a 22) y el logo a la par; en el celular, que siga entrando en un renglón con los botones.
 - Pestaña «Tus árboles» → «Árboles».
 - «Convocar» en Propuestas: enlace (`xlink`) como Modificar, Borrar y Sumar otro aporte, no botón.
