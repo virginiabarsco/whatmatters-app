@@ -183,6 +183,8 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Mismo orden al escribir el aporte y el nuevo acuerdo (abajo, las tres propuestas y las reservas).
 - «(vos)» pasa a «(tú)» en toda la app, y se revisan las demás frases con voseo.
 - El aviso al plantar con el correo propio pasa a «Ese es tu correo. Aquí va el de otra persona.»
+- El resumen diario pasa a estar sin marcar para todas las personas, las que ya están y las que entren (1a y 2a, 26 dic). «Cuando se espera algo de mí» y «Mensajes» no cambian. Técnico: `setPref_` guarda `r: true` aunque nadie lo haya elegido (por ejemplo al marcar novedades vistas), así que no alcanza con cambiar el valor de entrada: usar una clave nueva para el resumen. La tarea diaria es compartida: el resumen deja de salir también para quienes usan la principal, cuya pantalla lo sigue mostrando marcado hasta que se actualice.
+- Más frases con voseo: «Seguís», «Podés solicitarla acá», «Pensás», «ocupás», «pasás», «acá» (revisar a mano, no solo con la lista de verbos).
 
 **Propuestas de las tríadas a la vista (decidido por Virginia el 26 dic; PUBLICADO EN LA PRUEBA, versión 86; la principal no se toca):**
 - El recuadro muestra cada propuesta que llegó, con los nombres de su tríada, y «Todavía no escribieron:» con las que faltan. Reemplaza a «N de 3 tríadas ya envió su propuesta». Siempre son tres como máximo: las que le llegan al acuerdo o, en alcances siguientes, a la tríada que las reúne.
