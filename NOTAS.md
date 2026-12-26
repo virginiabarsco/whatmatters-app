@@ -178,6 +178,19 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
+**Próxima tanda (SIN PROGRAMAR; falta su «pasalo»). Pedida por Virginia el 26 dic:**
+- «El nuevo acuerdo» una sola vez (título, sin repetirlo sobre el recuadro).
+- Las líneas «Borrado el…» no van en «Para tener en cuenta»; solo al tocar a la persona.
+- Punto de encuentro: un campo para el nombre del lugar (ej. «Café Brasilero»). A futuro: bares y espacios que se sumen como puntos de encuentro.
+- Aclarar la frase «Los correos para entrar…».
+- El recuadro del acuerdo no muestra dónde modificarlo.
+- «Tus aportes»: historial de aportes, no dos fechas sueltas.
+- Identificar las tríadas dentro de un alcance (dar opciones).
+- Dejar fija toda la parte de arriba (logo, botones y pestañas), no solo las pestañas.
+- «Más árboles de la red» en un renglón y sin contador.
+- La flecha de la acción «convocar» deja el título y el recuadro arriba, debajo de lo fijo.
+- «Por convocar · P2.2» no coincide con «2.2.1» del árbol.
+
 **Escribir primero, consultar después (opciones 1a, 2a y 3a de Virginia, 26 dic; PUBLICADO EN LA PRUEBA, versión 87; la principal no se toca):**
 - Propuesta: título «Escribir la propuesta de tu tríada A<k>», los nombres debajo, el recuadro, enlaces y botones. Abajo, siempre visible, «Para tener en cuenta»: el acuerdo del árbol y los aportes de la tríada (o las tres propuestas que llegaron).
 - Mismo orden al escribir el aporte y el nuevo acuerdo (abajo, las tres propuestas y las reservas).
