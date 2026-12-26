@@ -55,7 +55,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('lo ya visto en la app no va al resumen', await ev(n => !__mails.slice(n).some(m => m.to === 'v@x.com') && __mails.slice(n).some(m => m.to === 'm@x.com'), n));
   // pantalla
   await ev(() => { const p = 'pref_v@x.com', d = JSON.parse(__props[p]); d.visto = 0; __props[p] = JSON.stringify(d); localStorage.clear(); TOKEN = T.v; ARBOL = 't1'; PROPIO = false; LAST_STATE = ''; return load(); }); await page.waitForTimeout(300);
-  ok('tres pestañas al mismo nivel, con números', /Tus árboles[\s\S]*Acciones \d+[\s\S]*Novedades \d+/.test(await txt('.nav')), await txt('.nav'));
+  ok('tres pestañas al mismo nivel, con números', /Árboles[\s\S]*Acciones \d+[\s\S]*Novedades \d+/.test(await txt('.nav')), await txt('.nav'));
   ok('entran en el celular', await ev(() => { const r = document.querySelector('.nav').getBoundingClientRect(); return r.right <= 390 && r.height < 60 && document.documentElement.scrollWidth <= 390; }));
   ok('Tus árboles: solo el nombre', (await ev(() => document.querySelector('.mis .tcard').innerText.trim())) === 'Confianza', await txt('.mis .tcard'));
   ok('árboles de la red: nombre y lugar', await ev(() => { const d = document.createElement('div'); d.innerHTML = tcardHtml({ id: 'z', titulo: 'Agua', lugar: 'Salto, Uruguay', ajeno: true, personas: 4 }, false); return d.textContent === 'AguaSalto, Uruguay'; }) && !(await ev(() => /están a la vista: al tocar/.test(document.body.innerHTML + todosArboles()))));

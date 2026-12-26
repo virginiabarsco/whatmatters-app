@@ -511,7 +511,7 @@ function buildState_(correo, arbolPedido) {
     alcances: alcances, orden: orden, arbol: arbol, arboles: arboles, maxArboles: MAX_ARBOLES,
     puedoPlantar: !!(yo && mias.length < MAX_ARBOLES), pedidos: pedidos, libres: libres, puedoPedir: puedoPedir, miPedido: miPedido,
     escritos: pick ? escritosState_(pick.id, people, me, trees) : null,
-    acciones: yo ? accionesState_(correo, all, trees) : null, novedades: yo ? novedadesDe_(correo, all, trees, Date.now() - DIAS_NOVEDADES * 864e5).slice(0, 80) : null, correos: yo ? pref_(correo) : null };
+    acciones: yo ? accionesState_(correo, all, trees) : null, novedades: yo ? novedadesDe_(correo, all, trees, Date.now() - DIAS_NOVEDADES * 864e5).slice(0, 80) : null, correos: yo ? pref_(correo) : null, contactadas: yo ? contactadas_(correo, all) : null };
 }
 
 // ---------- correo y sesiones ----------
@@ -1705,6 +1705,23 @@ function personaEn_(all, arbol, pos) {
   if (!p) fail_('No encontramos a esa persona.');
   return p;
 }
+// A quién se le escribió y cuándo. No se guarda el texto. {d: hoy, a: [a quienes hoy], h: {correo: última fecha}}
+function mensajesDe_(correo) {
+  var d = json_(PropertiesService.getScriptProperties().getProperty('msg_' + correo), {});
+  var h = d.h || {}; (d.a || []).forEach(function (c) { if (!h[c]) h[c] = d.d; });
+  return { d: d.d || '', a: d.a || [], h: h };
+}
+function fechaOrden_(f) { return String(f).split('/').reverse().join(''); }
+// La lista para Mi perfil, sin correos: nombre, fecha y por dónde se llega a su perfil.
+function contactadas_(correo, all) {
+  var h = mensajesDe_(correo).h, mios = {};
+  rowsOf_(all, correo).forEach(function (r) { if (r.estado === 'Aceptada') mios[r.arbol] = true; });
+  return Object.keys(h).map(function (c) {
+    var rows = rowsOf_(all, c).filter(function (r) { return r.estado === 'Aceptada'; });
+    var r = rows.filter(function (x) { return mios[x.arbol]; })[0] || rows[0];
+    return r ? { nombre: r.nombre, fecha: h[c], arbol: r.arbol, pos: r.pos } : null;
+  }).filter(Boolean).sort(function (a, b) { return fechaOrden_(b.fecha).localeCompare(fechaOrden_(a.fecha)); });
+}
 // Lo que cada persona cuenta de sí misma y sus árboles. El correo nunca sale de acá.
 function perfilDe(token, arbol, pos) {
   var all = readAll_(), trees = readTrees_(), p = personaEn_(all, arbol, pos);
@@ -1715,27 +1732,38 @@ function perfilDe(token, arbol, pos) {
     var t = r.estado === 'Aceptada' && treeById_(trees, r.arbol); if (!t) return;
     arboles.push({ id: t.id, titulo: treeLabel_(t, peopleOf_(all, t.id)), pos: r.pos, comun: !propio && !!mios[t.id] });
   });
+  var msj = entro && !propio ? mensajesDe_(yo) : null;
   return { nombre: p.nombre, loQueImporta: p.loQueImporta || '', ciudad: p.ciudad || '', lugar: p.lugar || '', arboles: arboles,
+    escrito: (msj && msj.h[p.correo]) || '', hoy: !!(msj && msj.d === fmtDate_(new Date()) && msj.a.indexOf(p.correo) >= 0),
     contactable: entro && !propio && pref_(p.correo).m };
 }
 // Un mensaje por correo: quien lo recibe ve el correo de quien escribe y contesta desde el suyo.
 // Sin enlace para entrar: al responder se citaría, y le daría la sesión a la otra persona.
 function contactar(token, arbol, pos, texto) {
   texto = textoLargo_(texto, 'del mensaje');
-  if (texto.length > MENSAJE_MAX) fail_('El mensaje puede tener hasta ' + MENSAJE_MAX + ' letras.');
+  if (texto.length > MENSAJE_MAX) fail_('El mensaje puede tener hasta ' + MENSAJE_MAX + ' caracteres.');
   return withLock_(function () {
     var all = readAll_(), yo = requireYo_(all, token), p = personaEn_(all, arbol, pos);
     if (p.correo === yo.correo) fail_('Ese perfil es el propio.');
     if (!pref_(p.correo).m) fail_('Esta persona prefiere no recibir mensajes.');
-    var props = PropertiesService.getScriptProperties(), k = 'msg_' + yo.correo, hoy = fmtDate_(new Date()), d = json_(props.getProperty(k), {});
-    if (d.d !== hoy) d = { d: hoy, a: [] };
+    var hoy = fmtDate_(new Date()), d = mensajesDe_(yo.correo);
+    if (d.d !== hoy) d = { d: hoy, a: [], h: d.h };
     if (d.a.indexOf(p.correo) >= 0) fail_('Hoy ya salió un mensaje para ' + p.nombre + '. Se puede volver a escribir mañana.');
     if (d.a.length >= MENSAJES_POR_DIA) fail_('Hoy ya salieron ' + MENSAJES_POR_DIA + ' mensajes. Se puede volver a escribir mañana.');
     if (MailApp.getRemainingDailyQuota() < 20) fail_('Hoy no se pueden enviar más mensajes. Se puede probar mañana.');
     var nombre = yo.activa.nombre;
     sendMail_(p.correo, nombre + ' te escribió en WhatMatters', ['<b>' + escHtml_(nombre) + '</b> (' + escHtml_(yo.correo) + ') te escribió:', escHtml_(texto).replace(/\n/g, '<br>'),
       'Para contestar alcanza con responder este correo.', '<span style="font-size:13px;color:#5C6B63">En Mi perfil se puede elegir no recibir mensajes.</span>'], '', '', null, yo.correo);
-    d.a.push(p.correo); props.setProperty(k, JSON.stringify(d));
+    d.a.push(p.correo); d.h[p.correo] = hoy;
+    // Se guardan las últimas 100 personas: cada propiedad admite poco texto.
+    var viejas = Object.keys(d.h).sort(function (a, b) { return fechaOrden_(d.h[a]).localeCompare(fechaOrden_(d.h[b])); });
+    viejas.slice(0, Math.max(0, viejas.length - 100)).forEach(function (c) { delete d.h[c]; });
+    PropertiesService.getScriptProperties().setProperty('msg_' + yo.correo, JSON.stringify(d));
+    // La copia para quien escribe, sin el correo de la otra persona. Si falla, el mensaje ya salió.
+    try {
+      sendMail_(yo.correo, 'Copia de tu mensaje a ' + p.nombre, ['Le escribiste a <b>' + escHtml_(p.nombre) + '</b> en WhatMatters:', escHtml_(texto).replace(/\n/g, '<br>'),
+        'La respuesta, si llega, viene desde su correo.'], '', '', null);
+    } catch (e) {}
     return true;
   });
 }

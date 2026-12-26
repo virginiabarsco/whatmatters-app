@@ -31,10 +31,10 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.click('#ficha [data-vp]'); await page.waitForTimeout(600);
   let v = await txt('.perfil'); ok('pantalla del perfil', /Árboles que compartimos/.test(v) && /Contactar/.test(v) && !/w@x/.test(v) && !(await page.$('#map')), v);
   await page.click('#msgAbrir'); ok('avisa que se ve el correo propio', /va a ver tu correo/.test(await txt('.perfil')));
-  await page.fill('#msgTxt', 'Hola <b>ahí</b>\nsegundo renglón'); await page.screenshot({ path: SHOT('perfil-otra'), fullPage: true });
+  await page.fill('#msgTxt', 'Hola <b>ahí</b>\nsegundo renglón'); await page.type('#msgTxt', '.'); ok('cuenta caracteres', /\d+ de 1000 caracteres/.test(await txt('#msgCuenta')) && !/^0 /.test(await txt('#msgCuenta'))); await page.screenshot({ path: SHOT('perfil-otra'), fullPage: true });
   const n = await ev(() => __mails.length); await page.click('#msgForm button[type=submit]'); await page.waitForTimeout(500);
   const m = await ev(n => __mails.slice(n), n);
-  ok('sale un correo, con respuesta a quien escribe y sin enlace para entrar', m.length === 1 && m[0].to === 'w@x.com' && m[0].replyTo === 'v@x.com' && !/acc=/.test(m[0].htmlBody + m[0].body) && !/<b>ahí/.test(m[0].htmlBody) && /segundo/.test(m[0].body), JSON.stringify(m));
+  ok('sale un correo, con respuesta a quien escribe y sin enlace para entrar', m.length === 2 && m[1].to === 'v@x.com' && !/w@x/.test(m[1].htmlBody + m[1].body) && !m[1].replyTo && m[0].to === 'w@x.com' && m[0].replyTo === 'v@x.com' && !/acc=/.test(m[0].htmlBody + m[0].body) && !/<b>ahí/.test(m[0].htmlBody) && /segundo/.test(m[0].body), JSON.stringify(m));
   ok('uno por día a la misma persona', /Hoy ya salió/.test(await t("contactar(T.v,'t1','" + pos + "','otra vez')")));
   await page.click('#vpVolver'); await page.waitForTimeout(600); ok('volver deja en el árbol con la persona elegida', !!(await page.$('#map')) && await ev(p => !!MSEL && MSEL.pid === p, pos));
   await ev(() => guardarCorreos(T.w, true, true, false));
@@ -44,6 +44,21 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ver('v'); await ev(() => goMap('1.2')); await page.waitForTimeout(600);
   ok('en la propia tríada no dice de quién es', !/tríada de/.test(await txt('#ficha')), await txt('#ficha'));
   await ver('v'); console.log('tríada propia:', await ev(() => miTriadaTxt()), '| falta:', await ev(() => JSON.stringify(faltaGente(triadaDe(M.me)))));
+  await ver('v'); await ev(p => goMap(p), pos); await page.waitForTimeout(600);
+  ok('administración aparte', /Administración/.test(await txt('#ficha .adm')) && /Quitar del árbol/.test(await txt('#ficha .adm')), await txt('#ficha'));
+  await page.screenshot({ path: SHOT('ficha-adm') });
+  await ev(() => { PERFIL = true; render(); }); await page.waitForTimeout(300);
+  ok('Mi perfil: personas contactadas', /Personas contactadas[\s\S]*Ana Torres/.test(await txt('.contactadas')), await txt('.card'));
+  await page.screenshot({ path: SHOT('mi-perfil'), fullPage: true });
+  await page.click('.contactadas [data-vp]'); await page.waitForTimeout(800);
+  let w = await txt('.perfil'); ok('desde la lista abre el perfil', /Le escribiste el [\d\/-]{10}/.test(w) && /a Mi perfil/.test(await txt('#vpVolver')), w);
+  ok('campos vacíos dichos', /Un posible punto de encuentro:\s*Todavía sin completar/.test(w), w);
+  await page.screenshot({ path: SHOT('perfil-escrito'), fullPage: true });
+  await page.click('#vpVolver'); await page.waitForTimeout(300); ok('vuelve a Mi perfil', !!(await page.$('#perfilForm')));
+  await ev(() => { PERFIL = false; render(); });
+  for (const an of [360, 390]) { await page.setViewportSize({ width: an, height: 800 }); await page.waitForTimeout(300);
+    const r = await ev(() => { const a = document.querySelector('.top .brand').getBoundingClientRect(), b = document.querySelector('.topr').getBoundingClientRect(); return [a.top, a.bottom, a.right, b.top, b.bottom, b.left, document.querySelector('#miPerfil').textContent]; });
+    ok('encabezado en un renglón a ' + an, r[3] < r[1] && r[2] <= r[5], JSON.stringify(r)); await page.screenshot({ path: SHOT('top-' + an), clip: { x: 0, y: 0, width: an, height: 90 } }); }
   console.log(fallas ? 'FALLAS ' + fallas : 'TODO BIEN');
   await b.close();
 })();
