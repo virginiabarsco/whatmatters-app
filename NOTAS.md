@@ -178,11 +178,12 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
-**Propuestas de las tríadas a la vista (decidido por Virginia el 26 dic; SIN PROGRAMAR, falta su «pasalo»):**
+**Propuestas de las tríadas a la vista (decidido por Virginia el 26 dic; PUBLICADO EN LA PRUEBA, versión 86; la principal no se toca):**
 - El recuadro muestra cada propuesta que llegó, con los nombres de su tríada, y «Todavía no escribieron:» con las que faltan. Reemplaza a «N de 3 tríadas ya envió su propuesta». Siempre son tres como máximo: las que le llegan al acuerdo o, en alcances siguientes, a la tríada que las reúne.
 - El botón de la semilla aparece solo cuando llegaron las tres, debajo de ellas: «Escribir el nuevo acuerdo». Ya no se guarda un acuerdo a medias. Reemplaza a «Sumar la(s) N propuesta(s) al acuerdo» y a «Guardar» mientras falten propuestas.
 - Consecuencias avisadas a Virginia: salen los tildes «Sumarla al acuerdo» al escribir (lo que no se incluye va en «Qué no se sumó y por qué»); guardar siempre pregunta a todas las personas; la acción pasa a «Escribir el nuevo acuerdo del árbol» y aparece cuando están las tres.
 - Sale la «i» de los aportes ajenos (solo tenía la fecha).
+- Cómo quedó: `guardarAcuerdo` exige las tres propuestas después del alcance 1. Con el nuevo acuerdo esperando respuestas, el recuadro de propuestas no se muestra (se leen tocando cada tríada). Con varias tríadas para convocar, hay una acción por tríada.
 - **Nombrar el alcance de la tríada, siempre (opciones 1a y 2a, 26 dic):** «Propuesta de tu tríada A2 (Virginia, Fabiana y Mercedes)», «Escribir la propuesta de tu tríada A2 en el árbol», «Convocar a 2 personas para tu tríada A3 en el árbol» y «A2 · nombres» en el recuadro de propuestas. Motivo: una persona puede estar en dos tríadas a la vez. Vale para todo lugar donde «tu/su tríada» pueda dar duda.
 
 **Pantallas más livianas (decidido por Virginia el 26 dic; PUBLICADO EN LA PRUEBA, versión 85; la principal no se toca):** a la vista queda solo lo escrito y lo que se puede hacer ahora; el resto va detrás de un botoncito «i» que abre una ventanita.
