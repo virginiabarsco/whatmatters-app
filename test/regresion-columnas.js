@@ -15,7 +15,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   await ev(() => { ensureSetup_(); });
   const p = await hdr('Personas');
   ok('Personas: Árbol quedó antes de Posición', p[0] === 'Árbol' && p[1] === 'Posición', p.join('|'));
-  ok('Personas: el resto sigue su orden y no queda ningún Árbol suelto', p.filter(x => x === 'Árbol').length === 1 && p.length === 14, p.join('|'));
+  ok('Personas: el resto sigue su orden y no queda ningún Árbol suelto', p.filter(x => x === 'Árbol').length === 1 && p.length === 16 && p[14] === 'Apodo' && p[15] === 'Nombre del lugar', p.join('|'));
   ok('Personas: "Convocada por (posición)"', p.indexOf('Convocada por (posición)') === 5 && p.indexOf('Convocó (posición)') < 0, p.join('|'));
   const datos = await ev(() => readAll_().map(x => x.pos + ':' + x.arbol + ':' + x.nombre + ':' + x.invito + ':' + x.estado).join(' ; '));
   ok('los datos se leen igual después de moverlas', /^1:t1:Virginia Barsco::Aceptada ; 2:t1:Ana Torres:1:Aceptada/.test(datos), datos);

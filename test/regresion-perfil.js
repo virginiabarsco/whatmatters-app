@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
   await ev(() => { PERFIL = true; render(); }); await w(200);
   const txt = await ev(() => $('#perfilForm').innerText);
   ok('perfil: tres temas y punto de encuentro', await ev(() => !!($('#pTema1') && $('#pTema2') && $('#pTema3') && $('#ubLugar'))) && /posible punto de encuentro/i.test(txt), txt);
-  ok('sin posición ni mapa', !/posición|mapa|Obligatoria/i.test(txt), txt);
+  ok('sin posición ni mapa', !/posición|mapa|Obligatoria/i.test(txt.replace(/Estos correos llegan siempre[^\n]*/, '')), txt);
   await page.fill('#pTema1', 'Confianza'); await page.fill('#pTema2', 'Agua · río'); await page.fill('#pTema3', 'Cine');
   if (!(await page.inputValue('#ubCiudad'))) await page.fill('#ubCiudad', 'Montevideo');
   await page.click('#perfilForm button[type=submit]'); await w(600);

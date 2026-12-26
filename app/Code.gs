@@ -6,13 +6,13 @@ var SHEET = 'Personas';
 var SHEET_ARB = 'Árboles';
 var MAX_ALCANCE = 10;
 var MAX_ARBOLES = 3;
-var COLS = 14; // Orden lógico del código: Posición, Alcance de entrada, Nombre, Correo, Convocada por, Estado, Fecha de convocatoria, Fecha de entrada, Lo que importa, Árbol, Ciudad, Un lugar que te guste, Punto del mapa, Recordatorio de vencimiento
-var HEAD = ['Posición', 'Alcance de entrada', 'Nombre', 'Correo', 'Convocada por (posición)', 'Estado', 'Fecha de convocatoria', 'Fecha de entrada', 'Lo que importa', 'Árbol', 'Ciudad', 'Un lugar que te guste', 'Punto del mapa', 'Recordatorio de vencimiento'];
+var COLS = 16; // Orden lógico del código: Posición, Alcance de entrada, Nombre, Correo, Convocada por, Estado, Fecha de convocatoria, Fecha de entrada, Lo que importa, Árbol, Ciudad, Un lugar que te guste, Punto del mapa, Recordatorio de vencimiento, Apodo, Nombre del lugar
+var HEAD = ['Posición', 'Alcance de entrada', 'Nombre', 'Correo', 'Convocada por (posición)', 'Estado', 'Fecha de convocatoria', 'Fecha de entrada', 'Lo que importa', 'Árbol', 'Ciudad', 'Un lugar que te guste', 'Punto del mapa', 'Recordatorio de vencimiento', 'Apodo', 'Nombre del lugar'];
 // Orden de las columnas al crear la hoja Personas (Árbol va antes de Posición). La app las busca por el nombre de la cabecera, así que el orden se puede cambiar a mano.
-var HEAD_FIS = ['Árbol', 'Posición', 'Alcance de entrada', 'Nombre', 'Correo', 'Convocada por (posición)', 'Estado', 'Fecha de convocatoria', 'Fecha de entrada', 'Lo que importa', 'Ciudad', 'Un lugar que te guste', 'Punto del mapa', 'Recordatorio de vencimiento'];
+var HEAD_FIS = ['Árbol', 'Posición', 'Alcance de entrada', 'Nombre', 'Correo', 'Convocada por (posición)', 'Estado', 'Fecha de convocatoria', 'Fecha de entrada', 'Lo que importa', 'Ciudad', 'Un lugar que te guste', 'Punto del mapa', 'Recordatorio de vencimiento', 'Apodo', 'Nombre del lugar'];
 // Nombres anteriores de algunas columnas: la app los sigue reconociendo.
 var COL_ALT = { 'Convocada por (posición)': ['Convocó (posición)'], 'Posición elegida': ['Lugar'], 'Decide (posición)': ['Asignado a (posición)'], 'Por convocar por salida': ['Posiciones por convocar por salida'] };
-var FORMATS = [['@', '0', '@', '@', '@', '@', 'dd/mm/yyyy', 'dd/mm/yyyy', '@', '@', '@', '@', '@', 'dd/mm/yyyy']];
+var FORMATS = [['@', '0', '@', '@', '@', '@', 'dd/mm/yyyy', 'dd/mm/yyyy', '@', '@', '@', '@', '@', 'dd/mm/yyyy', '@', '@']];
 var ACOLS = 12;
 var AHEAD = ['Árbol', 'Tema', 'Lugar', 'Estado', 'Plantó (correo)', 'Fecha', 'Propuesta: tema', 'Propuesta: lugar', 'Propuso (posición)', 'De acuerdo (posiciones)', 'Fecha del acuerdo', 'Por convocar por salida'];
 var SHEET_CIU = 'Ciudades';
@@ -138,7 +138,7 @@ function putCells_(sh, heads, row, first, vals) {
 
 function ensureSetup_() {
   var props = PropertiesService.getScriptProperties();
-  if (props.getProperty('setup_simple_v1') === 'ok' && props.getProperty('setup_tema_v1') === 'ok' && props.getProperty('setup_arboles_v1') === 'ok' && props.getProperty('setup_bloque2_v1') === 'ok' && props.getProperty('setup_columnas_v1') === 'ok') return;
+  if (props.getProperty('setup_simple_v1') === 'ok' && props.getProperty('setup_tema_v1') === 'ok' && props.getProperty('setup_arboles_v1') === 'ok' && props.getProperty('setup_bloque2_v1') === 'ok' && props.getProperty('setup_columnas_v1') === 'ok' && props.getProperty('setup_apodo_v1') === 'ok') return;
   withLock_(function () {
     var ss = SpreadsheetApp.getActive();
     var s = sheet_();
@@ -174,16 +174,26 @@ function ensureSetup_() {
     a = sheetArb_();
     if (a && String(a.getRange(1, 3).getValue()) === 'Tipo') { a.deleteColumn(9); a.deleteColumn(3); }
     if (a) headerStyle_(a.getRange(1, 1, 1, ACOLS).setValues([AHEAD]));
-    headerStyle_(s.getRange(1, 11, 1, 4).setValues([HEAD.slice(10)]));
+    headerStyle_(s.getRange(1, 11, 1, 4).setValues([HEAD.slice(10, 14)]));
     s.getRange('K:M').setNumberFormat('@');
     ciudadesSheet_();
     migrarColumnas_();
+    sumarColumnas_();
   });
   props.setProperty('setup_simple_v1', 'ok');
   props.setProperty('setup_tema_v1', 'ok');
   props.setProperty('setup_arboles_v1', 'ok');
   props.setProperty('setup_bloque2_v1', 'ok');
   props.setProperty('setup_columnas_v1', 'ok');
+  props.setProperty('setup_apodo_v1', 'ok');
+}
+// Columnas que se sumaron después: si falta la cabecera, se agrega al final, sin tocar lo que ya hay.
+function sumarColumnas_() {
+  var s = sheet_();
+  var hdr = s.getRange(1, 1, 1, Math.max(s.getLastColumn(), 1)).getValues()[0].map(function (x) { return String(x == null ? '' : x).trim(); });
+  var faltan = ['Apodo', 'Nombre del lugar'].filter(function (h) { return hdr.indexOf(h) < 0; });
+  if (faltan.length) headerStyle_(s.getRange(1, s.getLastColumn() + 1, 1, faltan.length).setValues([faltan]));
+  resetCols_();
 }
 // Planilla nueva: en Personas la columna Árbol va antes de Posición; cabeceras con nombres más claros; en Quieren sumarse se ocultan Id y Clave (son internas).
 // Es segura de repetir: si ya está hecho, no cambia nada.
@@ -254,7 +264,7 @@ function readAll_(conVencidas) {
   var out = readTable_(s, HEAD, n).map(function (r, i) {
     var p = { row: i + 2, pos: String(r[0]), alcance: Number(r[1]) || depth_(r[0]), nombre: clean_(r[2], 60), correo: normMail_(r[3]),
       invito: String(r[4] || ''), estado: legado_(clean_(r[5])) || 'Convocada', fInv: fmtDate_(r[6]), fInvMs: dateMs_(r[6]), fEnt: fmtDate_(r[7]), loQueImporta: cleanLoQueImporta_(r[8]),
-      arbol: String(r[9] || 't1'), ent: dateMs_(r[7]), ciudad: clean_(r[10], 80), lugar: clean_(r[11], 120), punto: String(r[12] || ''), rec: dateMs_(r[13]) };
+      arbol: String(r[9] || 't1'), ent: dateMs_(r[7]), ciudad: clean_(r[10], 80), lugar: clean_(r[11], 120), punto: String(r[12] || ''), rec: dateMs_(r[13]), apodo: clean_(sinMarca_(r[14]), 12), lugarNombre: clean_(sinMarca_(r[15]), 60) };
     p.vencida = vencida_(p);
     return p;
   }).filter(function (p) { return p.pos && p.pos !== 'undefined'; });
@@ -276,6 +286,8 @@ function readTrees_() {
       acordado: clean_(r[3]) === 'Tema acordado', planto: normMail_(r[4]), fecha: fmtDate_(r[5]), vacantes: lista(r[11]), acu: acu[String(r[0])] || 0 };
   }).filter(function (t) { return t.id; });
 }
+// Cómo se ve a una persona en el árbol y en las listas: su apodo o, si no eligió uno, su nombre. El espacio duro evita que se corte.
+function vis_(p) { return p.apodo ? p.apodo.replace(/ /g, '\u00a0') : (p.nombre || ''); }
 function treeById_(trees, id) { return trees.filter(function (t) { return t.id === id; })[0] || null; }
 function peopleOf_(all, arbol) { return all.filter(function (p) { return p.arbol === arbol; }); }
 function rowsOf_(all, correo) { return all.filter(function (p) { return p.correo === correo; }); }
@@ -297,7 +309,7 @@ function nextTreeId_(trees) {
 function treeLabel_(tree, people) {
   if (tree && tree.acordado && tree.tema) return tree.tema;
   var names = SEMILLA.map(function (pos) { return people.filter(function (p) { return p.pos === pos && p.estado === 'Aceptada'; })[0]; })
-    .filter(Boolean).map(function (p) { return String(p.nombre || '').split(' ')[0]; }).filter(Boolean);
+    .filter(Boolean).map(function (p) { return vis_(p).split(' ')[0]; }).filter(Boolean);
   if (!names.length) return 'Semilla nueva';
   var last = names.pop();
   return 'Semilla de ' + (names.length ? names.join(', ') + (/^h?i[^aeou]/i.test(last) || /^h?i$/i.test(last) ? ' e ' : ' y ') : '') + last;
@@ -333,7 +345,7 @@ function completoA_(people, a) {
 function motivoAlcance_(tree, people, a) {
   if (a <= 1) return '';
   if (!tree || !tree.acordado) return 'Se abre cuando la semilla acuerde el tema.';
-  if (a > (tree.acu || 0) + 2) return 'Se abre cuando esté logrado el acuerdo del alcance ' + (a - 2) + '.';
+  if (a > (tree.acu || 0) + 2) return 'Se abre cuando esté logrado el acuerdo de la altura ' + (a - 2) + '.';
   return '';
 }
 function hayDebajo_(people, base) { return people.some(function (p) { return p.pos.indexOf(base + '.') === 0; }); }
@@ -415,7 +427,7 @@ function buildState_(correo, arbolPedido) {
   var mias = correo ? rowsOf_(all, correo) : [];
   var activas = mias.filter(function (p) { return p.estado === 'Aceptada'; });
   var admin = !!(correo && activas.length && isAdminMail_(correo));
-  var yo = activas.length ? { correo: correo, nombre: activas[0].nombre, loQueImporta: activas[0].loQueImporta, ciudad: activas[0].ciudad, lugar: activas[0].lugar, admin: admin } : null;
+  var yo = activas.length ? { correo: correo, nombre: activas[0].nombre, loQueImporta: activas[0].loQueImporta, ciudad: activas[0].ciudad, lugar: activas[0].lugar, apodo: activas[0].apodo, lugarNombre: activas[0].lugarNombre, admin: admin } : null;
   // Qué árbol se muestra: el pedido, si existe; si no, el primero de la persona; si no, el más antiguo.
   var pick = treeById_(trees, arbolPedido);
   if (!pick && mias.length) pick = treeById_(trees, mias[0].arbol);
@@ -426,7 +438,7 @@ function buildState_(correo, arbolPedido) {
   var me = mine ? { pos: mine.pos, nombre: mine.nombre, correo: mine.correo, estado: mine.estado, loQueImporta: mine.loQueImporta, admin: admin } : null;
   function lugar(slot, owner, motivo) {
     var o = occupant_(map, slot);
-    var l = { pos: slot, pid: o ? o.pos : '', nombre: o ? o.nombre : '', estado: o ? o.estado : 'Por convocar', yo: !!(me && o && o.pos === me.pos) };
+    var l = { pos: slot, pid: o ? o.pos : '', nombre: o ? vis_(o) : '', estado: o ? o.estado : 'Por convocar', yo: !!(me && o && o.pos === me.pos) };
     if (o && o.estado === 'Convocada' && gestionaConvocatoria_(map, o, me)) { l.correo = o.correo; l.mia = true; }
     if (!o && me && me.estado === 'Aceptada') {
       if (owner && owner.pos === me.pos) { if (motivo) l.bloqueo = motivo; else l.puedoInvitar = true; }
@@ -454,7 +466,7 @@ function buildState_(correo, arbolPedido) {
       // Un alcance todavía cerrado se ve solo si es la primera tríada de alguien, si es de quien mira (para que vea por qué) o si ya hay gente en él.
       if (base && motivo && !primera && !mia && !ocupada) return;
       var ls = slots.map(function (s) { return lugar(s, ownerOk ? owner : null, motivo); });
-      triadas.push({ base: base, duenio: ownerOk ? owner.nombre : '', lugares: ls, completa: complete_(map, slots) });
+      triadas.push({ base: base, duenio: ownerOk ? vis_(owner) : '', lugares: ls, completa: complete_(map, slots) });
       ls.forEach(function (l) { if (l.estado === 'Aceptada' || hayDebajo_(people, l.pos)) nextBases.push(l.pos); });
     });
     var personas = people.filter(function (p) { return p.estado === 'Aceptada' && p.alcance <= a; }).length;
@@ -468,11 +480,11 @@ function buildState_(correo, arbolPedido) {
   var orden = people.filter(function (p) { return p.estado === 'Aceptada'; })
     .sort(function (a, b) { return (a.ent - b.ent) || (a.row - b.row); }).map(function (p) { return p.pos; });
   var loQueImporta = {}; people.forEach(function (p) { if (p.estado === 'Aceptada' && p.loQueImporta) loQueImporta[p.pos] = p.loQueImporta; });
-  var ubic = {}; people.forEach(function (p) { if (p.estado === 'Aceptada' && (p.ciudad || p.lugar)) ubic[p.pos] = { ciudad: p.ciudad, lugar: p.lugar }; });
+  var ubic = {}; people.forEach(function (p) { if (p.estado === 'Aceptada' && (p.ciudad || p.lugar)) ubic[p.pos] = { ciudad: p.ciudad, lugar: p.lugar, lugarNombre: p.lugarNombre }; });
 
   var arbol = null;
   if (pick) {
-    var semilla = SEMILLA.map(function (pos) { var p = map[pos]; return { pos: pos, nombre: p && p.estado === 'Aceptada' ? p.nombre : '', activa: !!(p && p.estado === 'Aceptada') }; });
+    var semilla = SEMILLA.map(function (pos) { var p = map[pos]; return { pos: pos, nombre: p && p.estado === 'Aceptada' ? vis_(p) : '', activa: !!(p && p.estado === 'Aceptada') }; });
     var cif = cifrasArbol_(people);
     arbol = { id: pick.id, titulo: treeLabel_(pick, people), acordado: pick.acordado, lugar: pick.acordado ? pick.lugar : '',
       personas: cif.personas, posiciones: cif.posiciones, completo: cif.completo, enProceso: cif.enProceso,
@@ -498,7 +510,7 @@ function buildState_(correo, arbolPedido) {
     pedidos = vig.filter(function (q) { return q.estado === 'Pendiente' || q.estado === 'Asignada'; }).map(function (q) {
       var asig = q.asignado ? map[q.asignado] : null;
       return { id: q.id, nombre: q.nombre, loQueImporta: q.loQueImporta, mensaje: q.mensaje, fecha: q.fechaTxt, estado: q.estado, lugar: q.lugar,
-        asignado: q.asignado, asignadoNombre: asig ? asig.nombre : '', soyP1: soyP1,
+        asignado: q.asignado, asignadoNombre: asig ? vis_(asig) : '', soyP1: soyP1,
         soyAsignada: !!(me && me.estado === 'Aceptada' && q.estado === 'Asignada' && me.pos === q.asignado) };
     });
     if (soyP1 && pedidos.length) libres = libresDe_(people, pick);
@@ -710,7 +722,7 @@ function aceptarInvitacion(inv, nombre, loQueImporta, ubic) {
     var act = rowsOf_(all, info.correo).filter(function (p) { return p.estado === 'Aceptada'; })[0];
     // Quien ya está en otro árbol entra con su perfil de siempre.
     var ub;
-    if (act) { nombre = act.nombre; loQueImporta = act.loQueImporta; ub = { ciudad: act.ciudad, lugar: act.lugar, punto: act.punto }; }
+    if (act) { nombre = act.nombre; loQueImporta = act.loQueImporta; ub = perfilUbic_(act); }
     else { needNombreLoQueImporta_(nombre, loQueImporta); ub = ubicDeFila_(cleanUbic_(ubic, true)); }
     activar_(all, info.correo, info.arbol, nombre, loQueImporta, ub);
   });
@@ -725,7 +737,7 @@ function aceptarEnApp(token, arbol) {
   withLock_(function () {
     var all = readAll_();
     yo = requireYo_(all, token);
-    activar_(all, yo.correo, arbol, yo.activa.nombre, yo.activa.loQueImporta, { ciudad: yo.activa.ciudad, lugar: yo.activa.lugar, punto: yo.activa.punto });
+    activar_(all, yo.correo, arbol, yo.activa.nombre, yo.activa.loQueImporta, perfilUbic_(yo.activa));
   });
   dropInvites_(yo.correo, arbol);
   return true;
@@ -895,7 +907,7 @@ function plantar_(trees, yo) {
   var s = sheet_();
   var row = Math.max(s.getLastRow(), 1) + 1;
   putRow_(s, HEAD, row, pad_(['1', 1, yo.activa.nombre, yo.correo, '', 'Aceptada', new Date(), new Date(), yo.activa.loQueImporta, id]), FORMATS[0]);
-  escribirUbic_(row, { ciudad: yo.activa.ciudad, lugar: yo.activa.lugar, punto: yo.activa.punto });
+  escribirUbic_(row, perfilUbic_(yo.activa));
   return id;
 }
 function plantarArbol(token, correo2, correo3) {
@@ -1013,7 +1025,7 @@ function cleanEnlaces_(l) {
 function slotsOf_(base) { return base ? [base + '.1', base + '.2', base + '.3'] : SEMILLA.slice(); }
 // Las personas aceptadas de una tríada.
 function miembros_(map, base) { return slotsOf_(base).map(function (s) { return occupant_(map, s); }).filter(function (o) { return o && o.estado === 'Aceptada'; }); }
-function juntarNombres_(ps) { var l = ps.map(function (p) { return String(p.nombre || '').split(' ')[0]; }).filter(Boolean), u = l.pop() || ''; return l.length ? l.join(', ') + (/^h?i(?![aeou])/i.test(u) ? ' e ' : ' y ') + u : u; }
+function juntarNombres_(ps) { var l = ps.map(function (p) { return vis_(p).split(' ')[0]; }).filter(Boolean), u = l.pop() || ''; return l.length ? l.join(', ') + (/^h?i(?![aeou])/i.test(u) ? ' e ' : ' y ') + u : u; }
 function alcanceTriada_(base) { return base ? depth_(base) + 1 : 1; }
 // Cada persona puede tener varios aportes (datos.s). Las filas anteriores sin esa marca eran versiones de un solo aporte: cuenta la última.
 // filasAportes_: por correo, los aportes de cada persona (también los borrados o quitados), el más nuevo primero.
@@ -1066,7 +1078,7 @@ function revisarAcuerdo_(arbol) {
   var rs = people.filter(function (p) { return p.estado === 'Aceptada' && p.alcance <= ac.prox.alc; }).map(function (p) { return respuestaDe_(esc, ac.prox.id, p.correo); });
   var d = ac.prox.datos; d.si = rs.filter(function (r) { return r.estado === 'De acuerdo'; }).length; d.reservas = rs.length - d.si;
   setEsc_(ac.prox, 14, JSON.stringify(d)); setEsc_(ac.prox, 13, new Date()); setEsc_(ac.prox, 11, 'Hecho');
-  novedad_({ arbol: arbol, que: 'El acuerdo del alcance ' + ac.prox.alc + ' está logrado', todos: true, ir: 'acuerdo' });
+  novedad_({ arbol: arbol, que: 'El acuerdo de la altura ' + ac.prox.alc + ' está logrado', todos: true, ir: 'acuerdo' });
   return true;
 }
 function vistaTexto_(x) { return { id: x.id, t: x.texto.slice(0, TEXTO_VISTA), mas: x.texto.length > TEXTO_VISTA, enlaces: x.enlaces, fecha: x.fechaTxt, noInt: x.noInt }; }
@@ -1074,7 +1086,7 @@ function vistaTexto_(x) { return { id: x.id, t: x.texto.slice(0, TEXTO_VISTA), m
 function escritosState_(arbol, people, me, trees) {
   var esc = readEsc_(arbol), map = index_(people), ac = acuerdoDe_(esc), out = { aportes: {}, idos: [], alcance: ac.alcance, ronda: ac.ronda, versiones: ac.n, propuestas: {}, reservas: [], caminos: [], liberar: [] };
   var act = {}; people.forEach(function (p) { if (p.estado === 'Aceptada') act[p.correo] = p; });
-  var yo = me && me.estado === 'Aceptada' ? me : null, nom = function (x) { return act[x.correo] ? act[x.correo].nombre : x.nombre; };
+  var yo = me && me.estado === 'Aceptada' ? me : null, nom = function (x) { return act[x.correo] ? vis_(act[x.correo]) : x.nombre; };
   var ap = aportesPorCorreo_(esc), filas = filasAportes_(esc);
   Object.keys(filas).forEach(function (c) {
     var p = act[c], vig = ap[c], l = filas[c].filter(function (x) { return x.estado !== 'Quitado' || x.datos.borrado; }).map(function (x) {
@@ -1098,7 +1110,7 @@ function escritosState_(arbol, people, me, trees) {
     out.prox.nombre = nom(x); out.prox.alcance = x.alc; out.prox.pide = ac.pide; out.prox.de = x.datos.de || [];
     if (ac.pide) {
       out.prox.total = people.filter(function (p) { return p.estado === 'Aceptada' && p.alcance <= x.alc; }).length;
-      out.prox.faltan = faltan.map(function (p) { return { pos: p.pos, nombre: p.nombre, camino: !!caminoPendiente_(esc, p.correo) }; });
+      out.prox.faltan = faltan.map(function (p) { return { pos: p.pos, nombre: vis_(p), camino: !!caminoPendiente_(esc, p.correo) }; });
       out.prox.respondo = !!(yo && depth_(yo.pos) <= x.alc); out.prox.mia = mia ? (mia.estado === 'Reserva' ? 'reserva' : 'si') : '';
       // Quien escribió no responde: no se cuenta ni entre quienes respondieron ni entre quienes faltan.
       out.prox.total = people.filter(function (p) { return p.estado === 'Aceptada' && p.alcance <= x.alc && p.correo !== x.correo; }).length;
@@ -1131,8 +1143,8 @@ function escritosState_(arbol, people, me, trees) {
       var l = liberarDe_(esc, p.correo), otras = companierasDe_(map, p.pos);
       if (p.correo === yo.correo) { if (l && l.estado === 'Avisada') out.miLugar = fmtDate_(new Date(l.fa + DIAS_RESPUESTA * 864e5)); return; }
       if (!otras.some(function (o) { return o.pos === yo.pos; }) || otras.length < 2) return;
-      if (l) out.liberar.push({ pos: p.pos, nombre: p.nombre, estado: l.estado, mio: l.aceptaron.indexOf(yo.correo) >= 0, hasta: l.fa ? fmtDate_(new Date(l.fa + DIAS_RESPUESTA * 864e5)) : '' });
-      else if (viejo && faltan.some(function (f) { return f.pos === p.pos; }) && !caminoPendiente_(esc, p.correo)) out.liberar.push({ pos: p.pos, nombre: p.nombre, estado: '' });
+      if (l) out.liberar.push({ pos: p.pos, nombre: vis_(p), estado: l.estado, mio: l.aceptaron.indexOf(yo.correo) >= 0, hasta: l.fa ? fmtDate_(new Date(l.fa + DIAS_RESPUESTA * 864e5)) : '' });
+      else if (viejo && faltan.some(function (f) { return f.pos === p.pos; }) && !caminoPendiente_(esc, p.correo)) out.liberar.push({ pos: p.pos, nombre: vis_(p), estado: '' });
     });
   }
   return out;
@@ -1269,7 +1281,7 @@ function enviarPropuesta_(token, arbol, base, texto, enlaces, noInt, desde, mant
   var r = withLock_(function () {
     var a = arbolParaEscribir_(token, arbol), ms = miembros_(a.map, base), k = alcanceTriada_(base), R = a.ac.ronda, reune = [];
     if (!ms.some(function (p) { return p.pos === a.me.pos; })) fail_('La propuesta la escriben las personas de la tríada.');
-    if (k > R) fail_('La propuesta se escribe cuando estén todas las respuestas al acuerdo' + (k > 2 ? ' del alcance ' + (k - 1) : '') + '.');
+    if (k > R) fail_('La propuesta se escribe cuando estén todas las respuestas al acuerdo' + (k > 2 ? ' de la altura ' + (k - 1) : '') + '.');
     if (ms.length < 3) fail_('La propuesta se puede escribir cuando la tríada esté completa.');
     if (k === R) noInt = '';
     else {
@@ -1524,13 +1536,14 @@ function posVinculadas_(people, pos) {
   return v;
 }
 function novedadesDe_(correo, all, trees, desde) {
-  var out = [];
+  var out = [], apodos = {};
+  all.forEach(function (p) { if (p.apodo && p.correo) apodos[p.correo] = vis_(p); });
   rowsOf_(all, correo).forEach(function (yo) {
     if (yo.estado !== 'Aceptada') return;
     var people = peopleOf_(all, yo.arbol), v = posVinculadas_(people, yo.pos), t = treeLabel_(treeById_(trees, yo.arbol), people), min = Math.max(desde, yo.ent - 1000);
     readNov_().forEach(function (x) {
       if (x.arbol !== yo.arbol || x.f <= min || x.correos.indexOf(correo) >= 0 || !(x.todos || v[posNorm_(x.pos)])) return;
-      out.push({ f: x.f, nombre: x.nombre, que: x.que, arbol: x.arbol, titulo: t, ir: x.ir });
+      out.push({ f: x.f, nombre: x.nombre && apodos[x.correos[0]] || x.nombre, que: x.que, arbol: x.arbol, titulo: t, ir: x.ir });
     });
   });
   return out.sort(function (a, b) { return b.f - a.f; });
@@ -1581,7 +1594,7 @@ function accionesState_(correo, all, trees) {
     c.people.forEach(function (p) {
       if (p.estado === 'Aceptada') { if (v[p.pos]) accionesDe_(c, p).forEach(function (a) {
         var sol = a.e.indexOf('solicitud:') === 0;
-        if (a.e && !(sol && propias.some(function (m) { return m.e === a.e; }))) sumar(a.e, p.nombre, sol ? 'pedidos' : 'p:' + p.pos); // la solicitud que también le toca a ella ya está en lo suyo
+        if (a.e && !(sol && propias.some(function (m) { return m.e === a.e; }))) sumar(a.e, vis_(p), sol ? 'pedidos' : 'p:' + p.pos); // la solicitud que también le toca a ella ya está en lo suyo
       }); }
       else if (p.invito === yo.pos) sumar('convocatoria', p.correo, 'p:' + p.pos);
     });
@@ -1662,7 +1675,7 @@ function perfilDe(token, arbol, pos) {
     arboles.push({ id: t.id, titulo: treeLabel_(t, peopleOf_(all, t.id)), pos: r.pos, comun: !propio && !!mios[t.id] });
   });
   var msj = entro && !propio ? mensajesDe_(yo) : null;
-  return { nombre: p.nombre, loQueImporta: p.loQueImporta || '', ciudad: p.ciudad || '', lugar: p.lugar || '', arboles: arboles,
+  return { nombre: p.nombre, apodo: p.apodo || '', loQueImporta: p.loQueImporta || '', ciudad: p.ciudad || '', lugar: p.lugar || '', lugarNombre: p.lugarNombre || '', arboles: arboles,
     escrito: (msj && msj.h[p.correo]) || '', hoy: !!(msj && msj.d === fmtDate_(new Date()) && msj.a.indexOf(p.correo) >= 0),
     contactable: entro && !propio && pref_(p.correo).m };
 }
@@ -1879,6 +1892,9 @@ function cambiarPerfil(token, nombre, loQueImporta, ubic) {
   nombre = clean_(nombre, 60); loQueImporta = cleanLoQueImporta_(loQueImporta);
   needNombreLoQueImporta_(nombre, loQueImporta);
   var ub = ubicDeFila_(cleanUbic_(ubic, true));
+  if (ubic && ubic.apodo !== undefined) ub.apodo = clean_(ubic.apodo, 12);
+  if (ubic && ubic.lugarNombre !== undefined) ub.lugarNombre = ub.lugar || clean_(ubic.lugarNombre, 60) ? clean_(ubic.lugarNombre, 60) : '';
+  ensureSetup_(); // por si todavía faltan las columnas nuevas
   return withLock_(function () {
     var yo = requireYo_(readAll_(), token);
     yo.rows.forEach(function (r) { if (r.estado !== 'Aceptada') return; sheet_().getRange(r.row, physCol_(sheet_(), HEAD, 3)).setValue(nombre); sheet_().getRange(r.row, physCol_(sheet_(), HEAD, 9)).setValue(loQueImporta); escribirUbic_(r.row, ub); });
@@ -1934,9 +1950,14 @@ function ubicDeFila_(u) {
   var punto = u.lugar && u.lugarLat !== '' && u.lugarLng !== '' ? u.lugarLat + ',' + u.lugarLng : puntoCiudad_(u.ciudad, u.ciudadLat, u.ciudadLng);
   return { ciudad: u.ciudad, lugar: u.lugar, punto: punto };
 }
+// Lo que pasa de una fila a otra de la misma persona, además del nombre y Lo que importa.
+function perfilUbic_(p) { return { ciudad: p.ciudad, lugar: p.lugar, punto: p.punto, apodo: p.apodo || '', lugarNombre: p.lugarNombre || '' }; }
+// apodo y lugarNombre solo se escriben si vienen: así no se borran cuando se guarda solo la ciudad.
 function escribirUbic_(row, ub) {
   if (!ub) return;
   putCells_(sheet_(), HEAD, row, 11, [ub.ciudad || '', ub.lugar || '', ub.punto || '']);
+  if (ub.apodo !== undefined) putCells_(sheet_(), HEAD, row, 15, [celda_(ub.apodo)]);
+  if (ub.lugarNombre !== undefined) putCells_(sheet_(), HEAD, row, 16, [celda_(ub.lugarNombre)]);
 }
 function quitarVacante_(arbol, pos) {
   var t = treeById_(readTrees_(), arbol);
@@ -2332,10 +2353,10 @@ function ordenarPlanilla() {
     ['Varios árboles', 'Cada persona puede estar en hasta tres árboles, con el mismo perfil. Cualquiera que ya esté en un árbol puede plantar uno nuevo: ocupa la posición 1 y convoca a las posiciones 2 y 3.'],
     ['Tema del árbol', 'Lo acuerdan conversando las tres personas de la semilla. Quien está en la posición 1 lo anota en la app, con su lugar, y lo puede modificar siempre. Hasta que esté anotado no se abren las tríadas siguientes.'],
     ['Quieren sumarse', 'Quien quiere sumarse a un árbol deja un pedido desde la app. La persona 1 del árbol recibe el aviso por correo y decide en qué posición se sumaría: si la posición es suya, convoca en el momento; si es de otra persona, esa persona recibe el aviso para convocar. Los pedidos vencen a los 30 días.'],
-    ['Tu tríada', 'Cada persona tiene su propia tríada en el alcance siguiente: sigue ocupando la primera posición (quien está en 1 también está en 1.1) y convoca a las otras dos (1.2 y 1.3).'],
+    ['Tu tríada', 'Cada persona tiene su propia tríada en la altura siguiente: sigue ocupando la primera posición (quien está en 1 también está en 1.1) y convoca a las otras dos (1.2 y 1.3).'],
     ['Tríadas siguientes', 'Las tríadas que siguen en la cadena de cada persona (1.1.1, 1.1.2, 1.1.3…) se abren cuando se completa la anterior.'],
-    ['Alcance', 'Cada nivel multiplica por tres las posiciones: alcance 1 = 3, alcance 2 = 9, alcance 3 = 27, y así.'],
-    ['Árbol', 'Cuando se completa el alcance 2 (9 personas) ya es un árbol. Desde ahí la semilla pasa a llamarse tríada base del tronco.'],
+    ['Altura', 'Cada nivel multiplica por tres las posiciones: altura 1 = 3, altura 2 = 9, altura 3 = 27, y así.'],
+    ['Árbol', 'Cuando se completa la altura 2 (9 personas) ya es un árbol. Desde ahí la semilla pasa a llamarse tríada base del tronco.'],
     ['Volver a entrar', 'Desde la app se pide un correo con un botón para entrar y un código (sirven una vez y vencen en 15 minutos).'],
     ['Transparencia', 'Todas las personas de la red pueden ver todos los árboles: nombres, Lo que importa a cada quien y sus posiciones. Los correos son privados: solo los ve la administradora en esta planilla (y quien convocó, mientras la convocatoria está pendiente).'],
     ['Administradora', 'Quien creó la red. Puede corregir nombres, cancelar convocatorias y quitar a personas que no tengan a nadie en sus tríadas, en cualquier árbol.'],
@@ -2343,7 +2364,7 @@ function ordenarPlanilla() {
     ['La pestaña Personas', ''],
     ['', 'Una fila por persona y por árbol: quien está en dos árboles tiene dos filas.'],
     ['Posición', 'Posición en su árbol: 1, 2, 1.2, 2.1.3…'],
-    ['Alcance de entrada', 'En qué alcance entró la persona (cuántos números tiene su posición).'],
+    ['Alcance de entrada', 'En qué altura entró la persona (cuántos números tiene su posición).'],
     ['Nombre', 'Cómo la ve el resto.'],
     ['Correo', 'Con el que entra. No se muestra en la app.'],
     ['Convocada por (posición)', 'Posición de quien la convocó, en el mismo árbol.'],

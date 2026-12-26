@@ -44,7 +44,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   // --- primer acuerdo: quien escribió, quien responde
   await ev(() => guardarAcuerdo(T.w, 't1', 'La palabra.', [], '', [], ''));
   await ver('w'); let a = await txt('#ayc');
-  ok('quien escribió: sin responder, con Modificar', /Faltan? \d respuestas?\./.test(a) && !/Escribiste el acuerdo el/.test(a) && !/Respondieron/.test(a) && !/Respondiste/.test(a) && await page.locator('#ayc [data-resp]').count() === 0 && await page.locator('#ayc [data-acmod]').innerText() === 'Modificar', a);
+  ok('quien escribió: sin responder, con Modificar', /Faltan? \d respuestas?\./.test(a) && !/Escribiste el acuerdo el/.test(a) && !/Respondieron/.test(a) && !/Respondiste/.test(a) && await page.locator('#ayc [data-resp]').count() === 0 && await page.locator('#ayc [data-acmod]').innerText() === 'Modificar el acuerdo', a);
   await ver('v'); a = await txt('#ayc');
   ok('quien responde: cuatro botones y, por ser de la semilla, Modificar', /Faltan \d respuestas\./.test(a) && !/tu respuesta y/.test(a) && await page.locator('#ayc .resp4 button').allInnerTexts().then(l => l.join('|')) === 'De acuerdo|Aportar|Sigo, con una reserva|Tomo otro camino' && await page.locator('#ayc [data-acmod]').count() === 1, a);
   await page.screenshot({ path: SHOT('resp-cuatro'), fullPage: true });

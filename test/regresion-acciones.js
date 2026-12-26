@@ -40,7 +40,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('el acuerdo es novedad para todo el árbol', /Virginia Barsco escribió el acuerdo/.test(await J('nov', 'i')));
   await ev(() => { __clearWait(); pedirCodigo('m@x.com'); }); ok('el correo para entrar llega siempre', await ev(() => __mails[__mails.length - 1].to) === 'm@x.com');
   await ev(() => { responder(T.w, 't1', 'si', '', getState(T.w, '', 't1').escritos.prox.id); responder(T.m, 't1', 'reserva', 'Plazos', getState(T.m, '', 't1').escritos.prox.id); });
-  ok('acuerdo hecho', /El acuerdo del alcance 1 está logrado/.test(await J('nov', 'i')) && /dejó una reserva/.test(await J('nov', 'i')));
+  ok('acuerdo hecho', /El acuerdo de la altura 1 está logrado/.test(await J('nov', 'i')) && /dejó una reserva/.test(await J('nov', 'i')));
   ok('ahora toca convocar el alcance 2', /Convocar a 2 personas para tu tríada A2 en el árbol/.test(await J('mias', 'v')) && /posición 2\.2 en el árbol/.test(await J('mias', 'w')), await J('mias', 'v') + await J('mias', 'w'));
   await ev(() => invitar(T.w, 't1', '2.2', 'nueva@x.com'));
   ok('se espera la respuesta a la convocatoria, solo para quien convocó', /nueva@x\.com: Su respuesta a la convocatoria en el árbol/.test(await J('esp', 'w')) && !/nueva@/.test(await J('esp', 'v')));
@@ -62,7 +62,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('árboles de la red: nombre y lugar', await ev(() => { const d = document.createElement('div'); d.innerHTML = tcardHtml({ id: 'z', titulo: 'Agua', lugar: 'Salto, Uruguay', ajeno: true, personas: 4 }, false); return d.textContent === 'AguaSalto, Uruguay'; }) && !(await ev(() => /están a la vista: al tocar/.test(document.body.innerHTML + todosArboles()))));
   await page.screenshot({ path: SHOT('nav-arboles') });
   await ev(() => window.scrollTo(0, 900)); await page.waitForTimeout(150);
-  ok('quedan fijas al bajar y se pueden tocar', await ev(() => { const r = document.querySelector('.nav').getBoundingClientRect(), e = document.elementFromPoint(r.left + 20, r.top + 20); return window.scrollY > 500 && r.top >= 0 && r.top < 12 && !!e.closest('.nav'); }), await ev(() => window.scrollY + ' ' + document.querySelector('.nav').getBoundingClientRect().top));
+  ok('quedan fijas al bajar y se pueden tocar', await ev(() => { const r = document.querySelector('.nav').getBoundingClientRect(), c = document.querySelector('.cabeza').getBoundingClientRect(), e = document.elementFromPoint(r.left + 20, r.top + 20); return window.scrollY > 500 && c.top === 0 && r.top < 90 && !!e.closest('.nav') && !!document.elementFromPoint(40, 25).closest('.cabeza'); }), await ev(() => window.scrollY + ' ' + document.querySelector('.nav').getBoundingClientRect().top));
   await page.screenshot({ path: SHOT('nav-fijas') });
   await page.click('[data-nav="acciones"]'); await page.waitForTimeout(150);
   ok('Acciones muestra solo la lista', /Lo que te toca/.test(await txt('#app')) && !(await page.$('#map')) && !(await page.$('#ayc')));
@@ -74,7 +74,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.screenshot({ path: SHOT('nav-novedades') });
   await ev(() => { LAST_STATE = ''; return load(); }); await page.waitForTimeout(200); ok('sigue destacado mientras se mira', await page.locator('.nueva').count() > 0);
   await page.click('[data-nav="acciones"]'); await page.click('[data-nav="novedades"]'); await page.waitForTimeout(100); ok('al volver ya no', await page.locator('.nueva').count() === 0);
-  await page.click('.paso:has-text("escribió el acuerdo"), .paso:has-text("acuerdo del alcance")'); await page.waitForTimeout(600); ok('una novedad del acuerdo lleva a la sección', await ev(() => NAV) === 'arboles' && /El acuerdo/.test(await txt('#ayc')) && await ev(() => document.querySelector('#ayc').getBoundingClientRect().top >= document.querySelector('.nav').getBoundingClientRect().bottom - 1 || window.scrollY === 0), await ev(() => document.querySelector('#ayc').getBoundingClientRect().top + ' ' + document.querySelector('.nav').getBoundingClientRect().bottom));
+  await page.click('.paso:has-text("escribió el acuerdo"), .paso:has-text("acuerdo de la altura")'); await page.waitForTimeout(600); ok('una novedad del acuerdo lleva a la sección', await ev(() => NAV) === 'arboles' && /El acuerdo/.test(await txt('#ayc')) && await ev(() => document.querySelector('#ayc').getBoundingClientRect().top >= document.querySelector('.nav').getBoundingClientRect().bottom - 1 || window.scrollY === 0), await ev(() => document.querySelector('#ayc').getBoundingClientRect().top + ' ' + document.querySelector('.nav').getBoundingClientRect().bottom));
   await page.click('[data-perfil]'); await page.waitForTimeout(150); ok('Mi perfil: tres opciones de correo', await page.locator('[data-correo]:checked').count() === 3);
   await page.uncheck('[data-correo="r"]'); await page.waitForTimeout(200); ok('se guarda al tocar', await ev(() => { const p = pref_('v@x.com'); return p.a && !p.r; })); await page.screenshot({ path: SHOT('nav-perfil'), fullPage: true });
   // salir: novedad para la tríada; árbol que desaparece no deja novedades

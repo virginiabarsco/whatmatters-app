@@ -40,7 +40,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   ok('la convocada del alcance 3 se ve en el árbol entero', await ev(() => MHITS.leaves.some(l => l.slot === '1.1.2' && M.invited['1.1.2'])));
   ok('N = alcance más alto con alguien aceptado, X = personas', d.top >= 1 && d.n >= 3, JSON.stringify(d));
   const txt = await ev(() => Array.from(document.querySelectorAll('#mfg text.un')).map(t => t.textContent).join('|'));
-  ok('la unión central dice solo "A1 de N"', txt.indexOf('A1 de ' + d.top) >= 0 && txt.indexOf('personas') < 0, txt);
+  ok('la unión central dice solo "A1"', txt.split('|').indexOf('A1') >= 0 && txt.indexOf(' de ') < 0 && txt.indexOf('personas') < 0, txt);
   ok('no queda ningún color por alcance dibujado en el árbol', await ev(() => !/var\(--s\d+\)/.test($('#mfg').innerHTML)));
   // --- toque
   const sel = await ev(() => { var l = MHITS.leaves.find(x => x.pid === '1'); var c = l.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return { sel: MSEL, cian: ($('#mfg').innerHTML.match(/stroke="var\(--accent\)"/g) || []).length, acercar: !!document.querySelector('[data-acercar="1"]') }; });
@@ -50,7 +50,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   await page.waitForTimeout(700);
   ok('el acercamiento lleva a lo que creció desde la persona', z === '1' && await ev(() => MV.z) > 1, z);
   ok('al acercar se ve un alcance más en esa región', await ev(() => MHITS.leaves.some(l => l.slot.split('.').length === 3)));
-  ok('en esa vista la unión central dice "A2 de N"', (await ev(() => Array.from(document.querySelectorAll('#mfg text.un')).map(t => t.textContent).join('|'))).indexOf('A2 de ' + d.top) >= 0, 'A2 de N');
+  ok('en esa vista la unión central dice "A2"', (await ev(() => Array.from(document.querySelectorAll('#mfg text.un')).map(t => t.textContent).join('|'))).split('|').indexOf('A2') >= 0, 'A2');
   await ev(() => document.querySelector('#zfit').click());
   ok('Todo vuelve al árbol entero', await ev(() => MV.focus === '' && !MSEL));
   const u = await ev(() => { var un = MHITS.unions.find(x => x.b === ''); var c = un.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return MSEL; });
