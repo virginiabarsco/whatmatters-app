@@ -178,12 +178,12 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
-**Próxima tanda (26 dic, tarde; SIN PROGRAMAR; falta su «pasalo»):**
+**Tanda del 26 dic, noche (PUBLICADO EN LA PRUEBA, versión 89; la principal no se toca):**
 1. Propuestas de las tríadas: tres renglones, uno por tríada, cada uno con su estado y sin repetir la propia. «A2 T1 · Albert: Faltan 2 personas», «A2 T2 · Tu tríada: Faltan 2 personas · Convocar», «A2 T3 · Amanda y Trailer: Falta 1 persona». Completa: «Propuesta por escribir»; después se lee la propuesta, o «Mantiene el acuerdo». Se va «Todavía no escribieron».
 2. Triángulos del medio del árbol: «A2 T1», en dos renglones si no entra en uno; el centro sigue diciendo «A1»; en los muy chicos aparece al acercarse.
 3. Mi perfil: «Cerrar» arriba a la derecha del título; los datos y justo debajo «Guardar mis datos»; después los correos; después Apariencia, con el botón al lado de la palabra. Los árboles de la persona siguen abajo.
 4. Título arriba de los árboles de la persona: «Tus árboles» («Tu árbol» si es uno solo).
-5. EN CONVERSACIÓN: que el perfil de las otras personas también muestre en qué andan (qué se ve de cada árbol).
+5. Perfil de otras personas: un recuadro por árbol (primero los compartidos) con altura, posición, tríada, su último aporte, la propuesta de su tríada si ya la escribió, y «Ver en el árbol», que va directo a su posición. No se muestran sus tareas pendientes. El perfil propio queda igual.
 
 **Observaciones de Virginia desde el celular, 26 dic (PUBLICADO EN LA PRUEBA, versión 88; la principal no se toca):**
 Se sumaron dos columnas al final de la pestaña Personas: «Apodo» y «Nombre del lugar». Las columnas «Alcance de entrada» y «Un lugar que te guste» conservan su nombre hasta pasar a la principal. Los correos automáticos diarios son compartidos, así que ya dicen «altura».
