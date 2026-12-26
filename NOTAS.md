@@ -183,13 +183,14 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Las líneas «Borrado el…» no van en «Para tener en cuenta»; solo al tocar a la persona.
 - Punto de encuentro: «Nombre del lugar» (Café Brasilero) y «Dirección» (Ituzaingó 1447). En el perfil: «Café Brasilero · Ituzaingó 1447».
 - Frase de los correos: «Estos correos llegan siempre: el enlace para entrar, las convocatorias y los avisos si tu posición en un árbol está por quedar libre.»
-- Dos botones distintos para la semilla: «Modificar el acuerdo» mientras no esté logrado; «Escribir el nuevo acuerdo» cuando ya está logrado y se reescribe después de las propuestas. Si todavía faltan propuestas, el segundo se ve igual y explica cuáles faltan (esto último, propuesto a Virginia, falta confirmar).
+- Dos botones distintos para la semilla: «Modificar el acuerdo» mientras no esté logrado; «Escribir el nuevo acuerdo» cuando ya está logrado y se reescribe después de las propuestas. Si todavía faltan propuestas, el segundo se ve igual y explica cuáles faltan (confirmado).
 - Tus aportes: se ve el último y «Ver historial» abre los anteriores, cada uno con su fecha (opción a). Salen las fechas de la «i».
-- Códigos (opción a): A = alcance (o altura, EN CONVERSACIÓN), T = tríada, P = posición. Ej.: «A2 T1 · Virginia, Fabiana y Mercedes», «A2 P1.1». En el árbol: A2 en el centro y P1.1 en cada persona. Siempre además de los nombres.
+- Códigos (opción a): A = altura, T = tríada, P = posición. Ej.: «A2 T1 · Virginia, Fabiana y Mercedes», «A2 P1.1». En el árbol: A2 en el centro y P1.1 en cada persona. Siempre además de los nombres.
 - Parte de arriba fija: logo, botones y pestañas. El nombre que abre el perfil queda arriba. El botón de modo claro/oscuro sale de ahí y pasa a Mi perfil.
-- Apodo opcional (opción a): se ve en el árbol, las listas y el botón de arriba; el nombre real queda en el perfil y en las convocatorias. Menos de 20 caracteres (propuesto: 12, falta confirmar).
+- Apodo opcional (opción a): se ve en el árbol, las listas y el botón de arriba; el nombre real queda en el perfil y en las convocatorias. Hasta 12 caracteres (confirmado).
 - «Más árboles de la red» en un renglón y sin contador.
 - Regla general: siempre que un botón lleve a una acción, el espacio para hacerla queda arriba del todo, debajo de lo fijo.
+- **«Alcance» pasa a «altura»** en toda la app y los correos (decidido el 26 dic). En redes, alcance es a cuánta gente se llega, sin compromiso. Ej.: «Altura: A2 Completo», «Acuerdo de la altura 2, logrado el…». La altura es del árbol, no de una persona. Todas las personas están en la altura máxima del árbol; quienes coordinan (enlaces) están además más abajo, hacia el tronco: no es una jerarquía. Las columnas de la planilla se renombran al pasar a la principal.
 - Sale el «de 2» del centro del árbol. Las posiciones vacías se siguen dibujando divididas (Virginia no quiere cambiarlo).
 
 **Pendientes para otro momento (26 dic):**
