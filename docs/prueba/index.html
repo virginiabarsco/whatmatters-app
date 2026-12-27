@@ -423,6 +423,8 @@ button.ib[aria-expanded="true"] { background: var(--accent); color: var(--bg); }
 @media (max-width: 480px) { .cabeza .nav { align-self: stretch; } }
 @media (min-width: 700px) { html.claro:not(.inicio) .cabeza { margin: -18px -24px 0; padding-left: 24px; padding-right: 24px; background: #FFFCF6; } }
 .apariencia { display: flex; align-items: center; gap: 12px; }
+.convo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ficha .convo button { padding: 6px 12px; font-size: 14px; min-height: 0; }
 .mis-tit { margin: 0; font-family: var(--display); font-size: 20px; }
 .filat { display: grid; gap: 2px; }
 .arbol-de { display: grid; gap: 4px; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; justify-items: start; }
@@ -583,7 +585,7 @@ function load() {
     if (PROPIO && S.yo) {
       PROPIO = false;
       var propio = S.arboles.filter(function (t) { return !t.ajeno && t.estado === 'Aceptada'; })[0];
-      if (!S.me && propio && !INV) return switchTree(propio.id);
+      if ((!S.me || S.me.estado === 'Convocada') && propio && !INV) return switchTree(propio.id);
     }
     render();
   }).catch(function (e) { if (n !== PEDIDO) return; if (S && S.arbol && S.arbol.id !== ARBOL) { ARBOL = S.arbol.id; render(); }
@@ -740,7 +742,7 @@ function loginCard() {
   }
   if (inv && inv.estado === 'Convocada' && !LOGIN) {
     h += '<h2>' + esc(inv.de || 'Alguien') + ' te convocó a su tríada</h2><p class="small muted">' + convocaTxt(inv, true) + '</p>';
-    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' : '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true)) + '<button type="submit">Aceptar la convocatoria</button></form>';
+    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' : '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true)) + '<button type="submit">Aceptar la convocatoria</button></form><div class="convo">' + ahoraNoHtml('inv') + '</div>';
     return h + '</div>';
   }
   if (ACCN && !LOGIN) {
@@ -778,7 +780,7 @@ function otherSessionCard() {
   if (!S.yo || !inv || inv.estado !== 'Convocada') return '';
   if (inv.correo === S.yo.correo) return '<div class="card" style="border-color:var(--sap)"><h2>' + esc(inv.de || 'Alguien') + ' te convocó a su tríada</h2>' +
     '<p class="small muted">' + convocaTxt(inv, false) + ' Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' +
-    '<button type="button" data-aceptar="' + esc(inv.arbol) + '">Aceptar la convocatoria</button></div>';
+    '<div class="convo"><button type="button" data-aceptar="' + esc(inv.arbol) + '">Aceptar la convocatoria</button>' + ahoraNoHtml('inv') + '</div></div>';
   return '<div class="card" style="border-color:var(--sap)"><h2>Esta convocatoria es para ' + esc(inv.correo) + '</h2>' +
     '<p class="small muted">En este dispositivo está conectada la cuenta de ' + esc(S.yo.nombre || S.yo.correo) + '. Para aceptar la convocatoria hay que salir primero.</p>' +
     '<button id="switchUser">Salir y aceptar como ' + esc(inv.correo) + '</button></div>';
@@ -1800,6 +1802,7 @@ function irLugar(arbol, ir) {
     if (ir === 'aporte') abrirAporte();
     else if (ir === 'acuerdo') aycVer(true);
     else if (ir === 'tema') a('.tema');
+    else if (ir === 'convocatoria') { var cv = $('.convo'); if (cv) window.scrollBy({ top: cv.getBoundingClientRect().top - altoCabeza() - 90, behavior: 'smooth' }); }
     else if (ir === 'pedidos') a('.pedidos');
     else if (ir.indexOf('t:') === 0) goUnion(ir.slice(2));
     else if (ir.indexOf('m:') === 0) { goMap(ir.slice(2)); a('#map'); }
@@ -1834,12 +1837,13 @@ function arbolInfo() {
 function tcardHtml(t, propio) {
   var cur = S.arbol && t.id === S.arbol.id;
   var h = '<button type="button" class="tcard' + (cur ? ' cur' : '') + '" data-tree="' + esc(t.id) + '"' + (cur ? ' aria-current="true"' : '') + '><b>' + esc(t.titulo) + '</b><span class="tl small muted">' + (propio ? '' : esc(t.lugar || '')) + '</span></button>';
-  if (t.estado === 'Convocada') h += '<button type="button" data-aceptar="' + esc(t.id) + '">Aceptar la convocatoria a este árbol</button>';
   return h;
 }
 // Arriba del todo, después de entrar: los árboles de la persona (hasta tres) y la opción de plantar.
 function misArboles() {
-  var mios = S.arboles.filter(function (t) { return !t.ajeno; });
+  // Un árbol pasa a estar entre los propios recién al aceptar la convocatoria.
+  var mios = S.arboles.filter(function (t) { return !t.ajeno && t.estado !== 'Convocada'; });
+  var pendiente = S.arboles.some(function (t) { return t.estado === 'Convocada'; });
   var h = '<section class="mis" aria-label="Tus árboles">';
   if (mios.length) h += '<h2 class="mis-tit">' + (mios.length === 1 ? 'Tu árbol' : 'Tus árboles') + '</h2>';
   h += '<div class="tlist">' + mios.map(function (t) { return tcardHtml(t, true); }).join('') + '</div>';
@@ -1856,12 +1860,12 @@ function misArboles() {
     } else {
       h += '<button type="button" class="plant" id="plantSi">+ Plantar un árbol nuevo</button>';
     }
-  }
+  } else if (pendiente) h += '<p class="small muted">Tienes una convocatoria esperando respuesta.</p>';
   return h + '</section>';
 }
 // El desplegable con los árboles de la red: con sesión, solo los que no son de la persona ("Tus árboles" va arriba).
 function todosArboles() {
-  var otros = !!S.yo, lista = (S.arboles || []).filter(function (t) { return !otros || t.ajeno; });
+  var otros = !!S.yo, lista = (S.arboles || []).filter(function (t) { return !otros || t.ajeno || t.estado === 'Convocada'; });
   if (!lista.length) return '';
   var icon = wmMini(24);
   return '<details class="otros"' + (OTROS ? ' open' : '') + '><summary><span class="oicon">' + icon + '</span><span class="otit">' + (otros ? 'Más árboles de la red' : 'Árboles de la red') + '</span></summary>' +
@@ -1937,6 +1941,12 @@ function alturaTxt(a) {
   for (var k = (a.completo || 0) + 1; k <= top; k++) faltan.push('A' + k);
   return !top ? '' : faltan.length ? juntar(faltan) + ' En proceso' : 'A' + top + ' Completo';
 }
+var NOAC = ''; // «Ahora no» pide una confirmación: qué convocatoria la está esperando
+function ahoraNoHtml(clave) {
+  return NOAC === clave ? '<span class="small">¿Dejar libre la posición?</span><button type="button" data-noacsi="' + esc(clave) + '">Sí, dejarla libre</button><button type="button" class="ghost" data-noacno="1">Cancelar</button>'
+    : '<button type="button" class="ghost" data-noac="' + esc(clave) + '">Ahora no</button>';
+}
+function respConvHtml(id) { return (NOAC === id ? '' : '<button type="button" data-aceptar="' + esc(id) + '">Aceptar</button>') + ahoraNoHtml(id); }
 function subtituloHtml() {
   var a = S.arbol;
   if (!a) return '<div><h1>' + nPers(S.activos || 0) + '</h1></div>';
@@ -1950,7 +1960,7 @@ function subtituloHtml() {
   var cif = [dato('Personas', num(a.personas || 0) + (top ? ' de ' + num(Math.pow(3, top)) : '')), dato('Posiciones', num(a.posiciones || 0) + (top ? ' de ' + num((Math.pow(3, top + 1) - 3) / 2) : ''))];
   if (S.me && S.me.estado !== 'Convocada') cif.push(dato('Tu posición', esc(S.me.pos)));
   h += ren(cif);
-  if (S.me && S.me.estado === 'Convocada') h += '<div>Te convocaron a la posición <b>' + esc(S.me.pos) + '</b></div>';
+  if (S.me && S.me.estado === 'Convocada') h += '<div class="convo"><span>Te convocaron a la posición <b>P' + esc(S.me.pos) + '</b></span>' + (S.yo ? '<span class="convo">' + respConvHtml(a.id) + '</span>' : '') + '</div>';
   return h + '</div>';
 }
 function ciudadCard() {
@@ -2185,6 +2195,16 @@ function bind() {
       return switchTree(res.arbol);
     }).catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-noac]'), function (b) { b.onclick = function () { NOAC = b.getAttribute('data-noac'); render(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-noacno]'), function (b) { b.onclick = function () { NOAC = ''; render(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-noacsi]'), function (b) {
+    b.onclick = function () {
+      if (BUSY) return; busy(true); var k = b.getAttribute('data-noacsi');
+      (k === 'inv' ? call('rechazarInvitacion', INV) : call('rechazarEnApp', TOKEN, k)).then(function () {
+        busy(false); NOAC = ''; INV = ''; LAST_STATE = ''; PROPIO = true; toast('Listo: la posición quedó libre.'); window.scrollTo(0, 0); return load();
+      }).catch(function (err) { busy(false); NOAC = ''; toast(errMsg(err), true); render(); });
+    };
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-aceptar]'), function (b) {
     b.onclick = function () {
       if (BUSY) return; busy(true); var id = b.getAttribute('data-aceptar');

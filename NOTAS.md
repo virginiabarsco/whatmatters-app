@@ -178,6 +178,12 @@ Las reglas están en el doc "WhatMatters: el árbol, el bosque y cómo se decide
 - Al tocar a otra persona: salen «Lo que importa» y el lugar; enlace «Ver perfil» que lleva a una pantalla con su perfil.
 - «Está en 3.2. Entró en la tríada de Amanda.»: en la propia tríada queda solo «Está en 3.2.»
 
+**Responder la convocatoria (26 dic, 21:48; PUBLICADO EN LA PRUEBA, versión 92; la principal no se toca):**
+- Un árbol está en «Tus árboles» recién al aceptar (mientras tanto se ve en «Más árboles de la red» y en Acciones, que lleva adentro). Sin el botón grande en la lista.
+- Adentro del árbol: «Te convocaron a la posición P2.2» · «Aceptar» · «Ahora no». También en la pantalla a la que lleva el correo.
+- «Ahora no» pide una confirmación («¿Dejar libre la posición?»; quedó la opción a porque no eligió), libera la posición y avisa en Novedades a la tríada.
+- La convocatoria pendiente sigue ocupando uno de los tres lugares; si no queda lugar para plantar: «Tienes una convocatoria esperando respuesta».
+
 **Regla para convocar (26 dic, 21:28; PUBLICADO EN LA PRUEBA, versión 91; la principal no se toca):**
 - Regla para convocar. Árbol: hasta dos alturas por encima del último acuerdo logrado (como está). Persona: puede convocar en una altura cuando su tríada de la altura anterior está completa, es decir, con las otras dos personas ACEPTADAS (no alcanza con convocadas). Otras personas con su tríada completa avanzan igual.
 - La posición cerrada no muestra «+»; al tocarla: «Se abre cuando tu tríada A2 T2 esté completa.» Tampoco aparece como acción pendiente.
