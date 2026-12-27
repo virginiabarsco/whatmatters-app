@@ -1449,6 +1449,8 @@ function faltaGente(b) {
   var mio = libres.filter(function (s) { return M.lug[s] && M.lug[s].puedoInvitar; })[0];
   var sin = 3 - pidsDe(b).length, pers = function (n) { return n === 1 ? 'una persona' : 'dos personas'; };
   if (!libres.length) return { t: 'falta que ' + pers(sin) + (sin === 1 ? ' acepte' : ' acepten') + ' la convocatoria.', slot: '' };
+  var cerrada = libres.map(function (s) { return M.lug[s] && M.lug[s].bloqueo; }).filter(Boolean)[0];
+  if (cerrada) return { t: cerrada.charAt(0).toLowerCase() + cerrada.slice(1), slot: '' };
   var quien = M.owner[b] || M.people[pidOfSlot(b)] || '';
   return { t: (mio ? 'falta convocar a ' : quien ? 'falta que ' + quien + ' convoque a ' : 'falta convocar a ') + pers(libres.length) + '.', slot: mio || '' };
 }
