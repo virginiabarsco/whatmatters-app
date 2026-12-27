@@ -464,6 +464,7 @@ Pendientes nuevos:
 - **Tema del árbol** = lo que importa a quienes forman el árbol (lo acuerdan las tres personas de la semilla). El árbol no tiene "nombre": el nombre es de la persona. **Lo que importa** = el tema de cada persona.
 - **Lugar** = geográfico (lugar del árbol, ciudad, lugar que te gusta). No "zona".
 - **Semilla** = alcance 1. **Árbol** = desde que hay al menos una persona en el alcance 2. La semilla pasa a llamarse **tríada base del tronco** cuando se completa el alcance 2.
+- **Tronco (decidido por Virginia el 27 dic; SIN PROGRAMAR):** la semilla pasa a llamarse «Tronco» (ya no «tríada base del tronco») cuando se completa A2. Son las mismas posiciones 1, 2 y 3, que escriben siempre el acuerdo. Las tríadas intermedias no se llaman tronco: van con su código. Cambiar en `triName` (Index.html) y en la hoja «Cómo se juega» (Code.gs).
 - Lema (reemplazado el 22 dic 2026 por la frase de la portada; ver "Textos"): "Un juego serio y emocionante que recompensa nuestra habilidad para ponernos de acuerdo en lo importante." (en compu dos renglones, corte después de "habilidad"; en celular cuatro: "Un juego serio y emocionante / que recompensa nuestra habilidad / para ponernos de acuerdo / en lo importante."). Es una intención del juego, no una promesa inmediata.
 
 ## Bloque 1 · textos, colores y filtros (IMPLEMENTADO y publicado, versión 48)
