@@ -904,7 +904,7 @@ function reenviarInvitacion(token, arbol, pos) {
   var target = people.filter(function (p) { return p.pos === String(pos); })[0];
   if (!target || !gestionaConvocatoria_(index_(people), target, me)) fail_('Solo se pueden reenviar convocatorias propias que todavía no se usaron.');
   var cache = CacheService.getScriptCache();
-  if (cache.get('reinv_' + target.correo + arbol)) fail_('Ya se reenvió esta convocatoria hace poco. Se puede volver a intentar en unos minutos.');
+  if (cache.get('reinv_' + target.correo + arbol)) fail_('Se reenvió hace menos de un minuto. Puede estar en Spam.');
   var tree = treeById_(readTrees_(), arbol);
   // Reenviar reinicia los 7 días: el correo dice la fecha nueva.
   var hasta = new Date(Date.now() + DIAS_CONVOCATORIA * 864e5);
@@ -912,7 +912,7 @@ function reenviarInvitacion(token, arbol, pos) {
   var lineas = inviteLines_(me.nombre || me.correo, target.pos, tree);
   lineas.splice(lineas.length - 1, 0, 'Esta convocatoria vence el ' + fmtDate_(hasta) + '.');
   sendMail_(target.correo, (me.nombre || me.correo) + ' te convoca a su tríada en WhatMatters', lineas, 'Ver la convocatoria', inviteLink_(target.correo, arbol));
-  cache.put('reinv_' + target.correo + arbol, '1', 300);
+  cache.put('reinv_' + target.correo + arbol, '1', 60);
   return true;
 }
 

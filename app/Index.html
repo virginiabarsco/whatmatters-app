@@ -596,12 +596,14 @@ function member(l) {
   if (l.mia) h += '<div class="small"><button class="link" style="color:var(--ink)" data-resend="' + l.pos + '">Reenviar convocatoria</button> · <button class="link" data-cancel="' + l.pos + '">Cancelar</button></div>';
   return h;
 }
-// Al entrar: un tema y, si se quiere, hasta dos más.
-function temasEntradaHtml(id) {
-  var h = '<div class="temas" style="display:grid;gap:8px"><label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que quieres participar. Alcanza con una palabra.</span><input id="' + id + '" class="temain" maxlength="80" required></label>';
-  for (var i = 2; i <= 3; i++) h += '<input class="temain" aria-label="Tema ' + i + '" placeholder="Tema ' + i + '" maxlength="80" style="display:none">';
-  return h + '<button type="button" class="ghost mastema" data-mastema="1">Sumar otro tema</button></div>';
+// Lo que importa, igual al entrar, en Mi perfil y en las solicitudes: se ven los temas que hay y se puede sumar hasta tres.
+function temasEntradaHtml(id, vals) {
+  vals = vals || [];
+  var h = '<div class="temas" style="display:grid;gap:8px"><label>Lo que importa <span class="small muted" style="font-weight:400">Los temas en los que quieres participar, de uno a tres. Alcanza con una palabra.</span><input id="' + id + '" class="temain" maxlength="80" required value="' + esc(vals[0] || '') + '"></label>';
+  for (var i = 2; i <= 3; i++) h += '<input class="temain"' + (/1$/.test(id) ? ' id="' + id.slice(0, -1) + i + '"' : '') + ' aria-label="Tema ' + i + '" placeholder="Tema ' + i + '" maxlength="80" value="' + esc(vals[i - 1] || '') + '"' + (vals[i - 1] ? '' : ' style="display:none"') + '>';
+  return h + (vals.length < 3 ? '<button type="button" class="ghost mastema" data-mastema="1">Sumar otro tema</button>' : '') + '</div>';
 }
+var AVISO_ENTRADA = '<p class="small muted">Una vez adentro, en el botón con tu nombre se puede cambiar todo esto y sumar un posible punto de encuentro.</p>';
 function temasDe(sel) {
   var el = $(sel); if (!el) return '';
   return Array.prototype.map.call(el.closest('.temas').querySelectorAll('.temain'), function (i) { return i.value.replace(/·/g, '-').trim(); }).filter(Boolean).join(' · ');
@@ -673,12 +675,8 @@ function bindPerfilDe() {
 var UB = {};
 function ubSet(u) { u = u || {}; UB = { base: u.ciudad || '', ciudad: u.ciudad || '', ciudadLat: '', ciudadLng: '', lugar: u.lugar || '', lugarNombre: u.lugarNombre || '', lugarLat: '', lugarLng: '' }; }
 // Mi perfil: hasta tres temas, guardados juntos y separados por un punto medio.
-function temasHtml() {
-  var t = String((S.yo && S.yo.loQueImporta) || '').split(' · '), h = '<div style="display:grid;gap:8px"><div style="font-weight:600">Lo que importa <span class="small muted" style="display:block;font-weight:400">Los temas en los que quieres participar, de uno a tres. Alcanza con una palabra y siempre se pueden cambiar.</span></div>';
-  for (var i = 1; i <= 3; i++) h += '<input id="pTema' + i + '" aria-label="Tema ' + i + '" placeholder="Tema ' + i + '" maxlength="80" value="' + esc(t[i - 1] || '') + '"' + (i === 1 ? ' required' : '') + '>';
-  return h + '</div>';
-}
-function temasTxt() { return [1, 2, 3].map(function (i) { return $('#pTema' + i).value.replace(/·/g, '-').trim(); }).filter(Boolean).join(' · '); }
+function temasHtml() { return temasEntradaHtml('pTema1', String((S.yo && S.yo.loQueImporta) || '').split(' · ').filter(Boolean)); }
+function temasTxt() { return temasDe('#pTema1'); }
 // Al entrar se pide solo la ciudad; el punto de encuentro se completa después, en Mi perfil.
 function ubicHtml(entrada, sinTitulo) {
   return '<div class="ubic" style="display:grid;gap:10px">' +
@@ -757,12 +755,12 @@ function loginCard() {
   }
   if (inv && inv.estado === 'Convocada' && !LOGIN) {
     h += '<h2>' + esc(inv.de || 'Alguien') + ' te convocó a su tríada</h2><p class="small muted">' + convocaTxt(inv, true) + '</p>';
-    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' : datosEntradaHtml() + ubicHtml(true)) + '<div class="convo chica"><button type="submit">Aceptar</button>' + ahoraNoHtml('inv') + '</div></form>';
+    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' : datosEntradaHtml() + ubicHtml(true) + AVISO_ENTRADA) + '<div class="convo chica"><button type="submit">Aceptar</button>' + ahoraNoHtml('inv') + '</div></form>';
     return h + '</div>';
   }
   if (ACCN && !LOGIN) {
     h += '<h2>Ocupar tu posición</h2><p class="small muted">Vas a ocupar la posición ' + esc(codPos(ACCN.pos)) + ' con el correo <b>' + esc(ACCN.correo) + '</b>.</p>';
-    h += '<form id="accForm" style="display:grid;gap:10px">' + datosEntradaHtml() + ubicHtml(true) + '<button type="submit">Ocupar mi posición (' + esc(codPos(ACCN.pos)) + ')</button></form>';
+    h += '<form id="accForm" style="display:grid;gap:10px">' + datosEntradaHtml() + ubicHtml(true) + AVISO_ENTRADA + '<button type="submit">Ocupar mi posición (' + esc(codPos(ACCN.pos)) + ')</button></form>';
     return h + '</div>';
   }
   if (!LOGIN) {
@@ -778,7 +776,7 @@ function loginCard() {
   } else {
     h += '<h2>' + (LOGIN.necesitaNombre ? 'Ocupar tu posición' : 'Te mandamos un correo') + '</h2><p class="small muted">' + (LOGIN.necesitaNombre ? 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Ocupar mi posición» del correo se entra directo; también se puede escribir aquí el código de 6 dígitos que viene debajo, tu nombre y Lo que importa.' : 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Entrar» del correo se entra directo; también se puede escribir aquí el código de 6 dígitos que viene debajo.') + ' Si no aparece en unos minutos, puede estar en la carpeta de spam.</p>';
     h += '<form id="codeForm" style="display:grid;gap:10px"><label>Código<input id="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>';
-    if (LOGIN.necesitaNombre) h += datosEntradaHtml() + ubicHtml(true);
+    if (LOGIN.necesitaNombre) h += datosEntradaHtml() + ubicHtml(true) + AVISO_ENTRADA;
     h += '<button type="submit">' + (LOGIN.necesitaNombre ? 'Ocupar mi posición (' + esc(codPos(LOGIN.pos)) + ')' : 'Entrar') + '</button>';
     h += '<button type="button" class="link" style="color:var(--muted);justify-self:start" id="otherMail">Usar otro correo</button></form>';
   }

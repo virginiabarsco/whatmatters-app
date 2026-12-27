@@ -20,7 +20,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.waitForTimeout(800);
   ok('el correo dice la altura y la posición', /en la posición A2 P2\.2\./.test(await ev(() => correo)), await ev(() => correo));
   const card = await page.locator('#acceptForm').innerText();
-  ok('la pantalla pide apodo y un tema', /Apodo/.test(card) && /Sumar otro tema/.test(card) && !/resto de la red/.test(card), card);
+  ok('la pantalla pide apodo y un tema', /Apodo/.test(card) && /Sumar otro tema/.test(card) && /de uno a tres/.test(card) && /Una vez adentro/.test(card) && !/resto de la red/.test(card), card);
   ok('Aceptar y Ahora no van juntos', await page.locator('#acceptForm .convo button').count() === 2);
   await page.setViewportSize({ width: 390, height: 1100 }); await page.locator('#acceptForm').screenshot({ path: __dirname + '/capturas/entrada.png' });
   await page.fill('#nameIn', 'Persona Nueva'); await page.fill('#apodoIn', 'Nue'); await page.fill('#loQueImportaIn', 'Clima');
