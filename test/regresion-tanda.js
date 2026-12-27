@@ -88,6 +88,28 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { MSEL = null; sumar('1.3', 'Beto', 'beto@x.com', '1'); }); await ver('v');
   ok('con las otras dos aceptadas, se abre', (await lug()) === JSON.stringify({ p: true, b: '' }), await lug());
   ok('y el servidor deja', !/ERR/.test(await t("invitar(T.v,'t1','1.1.2','z3@x.com')")), 'no dejó');
+  // convocatoria pendiente: no está entre los propios; Aceptar y Ahora no dentro del árbol
+  await ev(() => { escCache_ = null; appendTree_('t9', 'w@x.com');
+    const f = (pos, al, nom, mail, inv, est) => putRow_(sheet_(), HEAD, sheet_().getLastRow() + 1, pad_([pos, al, nom, mail, inv, est, new Date(), est === 'Aceptada' ? new Date() : '', 'Algo', 't9']), FORMATS[0]);
+    f('1', 1, 'What M', 'w@x.com', '', 'Aceptada'); f('2', 1, '', 'a@x.com', '1', 'Convocada'); f('3', 1, '', 'nueva@x.com', '1', 'Convocada'); });
+  await ev(() => { ARBOL = 't1'; }); await ver('a');
+  ok('el árbol sin aceptar no está en Tus árboles', await page.locator('.mis [data-tree="t9"]').count() === 0 && await page.locator('[data-aceptar]').count() === 0, await txt('.mis'));
+  await ev(() => irLugar('t9', 'convocatoria')); await page.waitForTimeout(1500);
+  a = await txt('.ficha');
+  ok('adentro: la frase con Aceptar y Ahora no', /Te convocaron a la posición P2/.test(a) && /Aceptar/.test(a) && /Ahora no/.test(a), a);
+  await page.screenshot({ path: SHOT('t-convocatoria') });
+  await clic('.ficha [data-noac]'); a = await txt('.ficha');
+  ok('pide confirmación', /¿Dejar libre la posición\?/.test(a) && !/Aceptar/.test(a), a);
+  await clic('.ficha [data-noacno]'); ok('se puede cancelar', /Aceptar/.test(await txt('.ficha')), await txt('.ficha'));
+  await clic('.ficha [data-noac]'); await clic('.ficha [data-noacsi]'); await page.waitForTimeout(800);
+  ok('la posición queda libre', await ev(() => !peopleOf_(readAll_(true), 't9').some(p => p.correo === 'a@x.com')));
+  const nov = await ev(() => JSON.stringify(novedadesDe_('w@x.com', readAll_(true), readTrees_(), 0).filter(x => x.arbol === 't9')));
+  ok('a quien convocó le llega en Novedades', /por ahora no se suma\. La posición P2 queda libre/.test(nov), nov);
+  await ev(() => { TOKEN = ''; lsSet('wm_red_token', ''); INV = newInvite_('nueva@x.com', 't9'); LAST_STATE = ''; return load(); }); await page.waitForTimeout(800);
+  ok('desde el correo también está Ahora no', await page.locator('[data-noac="inv"]').count() === 1, await txt('#app'));
+  await page.screenshot({ path: SHOT('t-convocatoria-correo') });
+  await clic('[data-noac="inv"]'); await clic('[data-noacsi]'); await page.waitForTimeout(800);
+  ok('y deja libre la posición', await ev(() => !peopleOf_(readAll_(true), 't9').some(p => p.correo === 'nueva@x.com')));
   console.log(fallas ? fallas + ' FALLAS' : 'TODO BIEN');
   await b.close();
 })();

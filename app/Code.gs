@@ -47,7 +47,7 @@ function doGet(e) {
 
 // ---------- puerta para la web de afuera (whatmatters.pro) ----------
 // Lista cerrada: solo estas funciones, las mismas que usa la app, se pueden pedir desde afuera de Google.
-var API_PUBLICA = ['perfilDe', 'contactar', 'tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'mantenerAcuerdo', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'sigoEnElArbol', 'solicitarDesdeVencida', 'verEscrito', 'verificarCodigo'];
+var API_PUBLICA = ['perfilDe', 'rechazarEnApp', 'rechazarInvitacion', 'contactar', 'tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'mantenerAcuerdo', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'sigoEnElArbol', 'solicitarDesdeVencida', 'verEscrito', 'verificarCodigo'];
 var API_MAX = 150000; // caracteres por pedido
 // Direcciones de afuera a las que pueden llevar los enlaces de los correos (lista cerrada).
 // Valen para lo que se envía al usar esa página; los recordatorios automáticos llevan a la principal.
@@ -748,6 +748,29 @@ function aceptarEnApp(token, arbol) {
     activar_(all, yo.correo, arbol, yo.activa.nombre, yo.activa.loQueImporta, perfilUbic_(yo.activa));
   });
   dropInvites_(yo.correo, arbol);
+  return true;
+}
+// «Ahora no»: la persona convocada deja libre la posición sin esperar a que venza. A quien convocó le llega en Novedades.
+function rechazarEnApp(token, arbol) {
+  var correo = emailFromToken_(token);
+  if (!correo) fail_('Hace falta entrar de nuevo.');
+  return rechazar_(correo, String(arbol || ''));
+}
+function rechazarInvitacion(inv) {
+  var info = inviteFrom_(inv);
+  if (!info) fail_('Esta convocatoria ya no es válida.');
+  return rechazar_(info.correo, info.arbol);
+}
+function rechazar_(correo, arbol) {
+  withLock_(function () {
+    var all = readAll_();
+    var mine = peopleOf_(all, arbol).filter(function (p) { return p.correo === correo; })[0];
+    if (!mine || mine.estado !== 'Convocada') fail_('Esta convocatoria ya no está pendiente.');
+    var act = rowsOf_(all, correo).filter(function (p) { return p.estado === 'Aceptada'; })[0];
+    sheet_().deleteRow(mine.row);
+    novedad_({ arbol: arbol, nombre: act ? act.nombre : '', correos: [correo], que: (act ? '' : 'La persona convocada ') + 'respondió que por ahora no se suma. La posición P' + mine.pos + ' queda libre.', pos: mine.pos, ir: 'p:' + mine.pos });
+  });
+  dropInvites_(correo, arbol);
   return true;
 }
 // Una convocatoria que ya venció no se puede aceptar: hace falta una nueva.
@@ -1596,7 +1619,7 @@ function accionesState_(correo, all, trees) {
   var out = { mias: [], espera: [] }, pedidos = readPedidos_();
   rowsOf_(all, correo).forEach(function (yo) {
     var c = contextoArbol_(all, trees, yo.arbol, pedidos); if (!c.tree) return;
-    if (yo.estado !== 'Aceptada') { out.mias.push({ arbol: yo.arbol, titulo: c.titulo, t: 'Responder a la convocatoria en el árbol', ir: '' }); return; }
+    if (yo.estado !== 'Aceptada') { out.mias.push({ arbol: yo.arbol, titulo: c.titulo, t: 'Responder a la convocatoria en el árbol', ir: 'convocatoria' }); return; }
     var propias = accionesDe_(c, yo); propias.forEach(function (a) { out.mias.push({ arbol: yo.arbol, titulo: c.titulo, t: a.t, ir: a.ir }); });
     var g = {}, orden = [], v = posVinculadas_(c.people, yo.pos), sumar = function (k, quien, ir) { if (!g[k]) { g[k] = { arbol: yo.arbol, titulo: c.titulo, quienes: [], k: k, ir: ir }; orden.push(k); } g[k].quienes.push(quien); };
     c.people.forEach(function (p) {
