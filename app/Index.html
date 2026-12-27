@@ -424,7 +424,8 @@ button.ib[aria-expanded="true"] { background: var(--accent); color: var(--bg); }
 @media (min-width: 700px) { html.claro:not(.inicio) .cabeza { margin: -18px -24px 0; padding-left: 24px; padding-right: 24px; background: #FFFCF6; } }
 .apariencia { display: flex; align-items: center; gap: 12px; }
 .convo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.ficha .convo button { padding: 6px 12px; font-size: 14px; min-height: 0; }
+.ficha .convo button, .convo.chica button { padding: 6px 12px; font-size: 14px; min-height: 0; }
+button.mastema { justify-self: start; padding: 4px 10px; font-size: 13px; min-height: 0; }
 .mis-tit { margin: 0; font-family: var(--display); font-size: 20px; }
 .filat { display: grid; gap: 2px; }
 .arbol-de { display: grid; gap: 4px; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; justify-items: start; }
@@ -558,7 +559,7 @@ function call(fn) {
     .then(function (q) { if (!q.ok) throw new Error(q.error); return q.data; });
 }
 function errMsg(e) { return ((e && e.message) || String(e)).replace(/^(Exception|Error):\s*/, ''); }
-function toast(m, err) { var t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = m; var r = $('#toastRoot'); r.innerHTML = ''; r.appendChild(t); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, err ? 5200 : 2600); }
+function toast(m, err) { var t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = m; var r = $('#toastRoot'); r.innerHTML = ''; r.appendChild(t); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, err || m.length > 60 ? 5200 : 2600); }
 function busy(on) { BUSY = on; Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) { b.disabled = on; }); }
 // Si la red no cambió desde la última vez, no se redibuja nada (así no se pierde dónde estabas mirando).
 var LAST_STATE = '';
@@ -595,7 +596,29 @@ function member(l) {
   if (l.mia) h += '<div class="small"><button class="link" style="color:var(--ink)" data-resend="' + l.pos + '">Reenviar convocatoria</button> · <button class="link" data-cancel="' + l.pos + '">Cancelar</button></div>';
   return h;
 }
-var LO_QUE_IMPORTA_FIELD = '<label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que quieres participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="loQueImportaIn" maxlength="80" required></label>';
+// Al entrar: un tema y, si se quiere, hasta dos más.
+function temasEntradaHtml(id) {
+  var h = '<div class="temas" style="display:grid;gap:8px"><label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que quieres participar. Alcanza con una palabra.</span><input id="' + id + '" class="temain" maxlength="80" required></label>';
+  for (var i = 2; i <= 3; i++) h += '<input class="temain" aria-label="Tema ' + i + '" placeholder="Tema ' + i + '" maxlength="80" style="display:none">';
+  return h + '<button type="button" class="ghost mastema" data-mastema="1">Sumar otro tema</button></div>';
+}
+function temasDe(sel) {
+  var el = $(sel); if (!el) return '';
+  return Array.prototype.map.call(el.closest('.temas').querySelectorAll('.temain'), function (i) { return i.value.replace(/·/g, '-').trim(); }).filter(Boolean).join(' · ');
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-mastema]'); if (!b) return;
+  var ocultos = b.closest('.temas').querySelectorAll('input[style*="none"]');
+  if (ocultos[0]) { ocultos[0].style.display = ''; ocultos[0].focus(); }
+  if (ocultos.length <= 1) b.style.display = 'none';
+});
+// Nombre, apodo y temas de quien entra por primera vez.
+function datosEntradaHtml() {
+  return '<label>Tu nombre<input id="nameIn" autocomplete="name" required maxlength="60"></label>' +
+    '<label>Apodo <span class="small muted" style="font-weight:400">Opcional, hasta 12 caracteres. Si lo completas, es lo que se ve en el árbol y en las listas.</span><input id="apodoIn" maxlength="12" autocomplete="off"></label>' +
+    temasEntradaHtml('loQueImportaIn');
+}
+function ubConApodo() { var u = {}; for (var k in UB) u[k] = UB[k]; u.apodoEntrada = $('#apodoIn') ? $('#apodoIn').value.trim() : ''; return u; }
 var PERFIL = false;
 var VP = '', VPD = null; // el perfil de otra persona que se está mirando: su posición en este árbol
 function cargarPerfil() {
@@ -728,18 +751,18 @@ function loginCard() {
     if (inv.solicitada) return h + '<h2>Tu solicitud ya está enviada</h2><p class="small muted">Cuando te convoquen de nuevo, te llega un correo.</p></div>';
     h += '<h2>Esta convocatoria venció</h2>' + (inv.enTres ? '' : '<p class="small muted">Para sumarse hace falta una convocatoria nueva.</p>');
     if (inv.enTres) return h + '<p class="small">Ya estás en tres árboles, que es el máximo. Puedes sumarte a este cuando liberes uno.</p></div>';
-    h += '<form id="vencForm" style="display:grid;gap:10px">' + (inv.conocida ? '' : '<label>Tu nombre<input id="vNombre" autocomplete="name" required maxlength="60"></label><label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que quieres participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="vLoQueImporta" maxlength="80" required></label>') +
+    h += '<form id="vencForm" style="display:grid;gap:10px">' + (inv.conocida ? '' : '<label>Tu nombre<input id="vNombre" autocomplete="name" required maxlength="60"></label>' + temasEntradaHtml('vLoQueImporta') + '') +
       '<label>Mensaje <span class="small muted" style="font-weight:400">Opcional.</span><textarea id="vMsg" maxlength="400" rows="3"></textarea></label><button type="submit">Solicitar una convocatoria nueva</button></form>';
     return h + '</div>';
   }
   if (inv && inv.estado === 'Convocada' && !LOGIN) {
     h += '<h2>' + esc(inv.de || 'Alguien') + ' te convocó a su tríada</h2><p class="small muted">' + convocaTxt(inv, true) + '</p>';
-    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' : '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true)) + '<button type="submit">Aceptar la convocatoria</button></form><div class="convo">' + ahoraNoHtml('inv') + '</div>';
+    h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' : datosEntradaHtml() + ubicHtml(true)) + '<div class="convo chica"><button type="submit">Aceptar</button>' + ahoraNoHtml('inv') + '</div></form>';
     return h + '</div>';
   }
   if (ACCN && !LOGIN) {
-    h += '<h2>Ocupar tu posición</h2><p class="small muted">Vas a ocupar la posición ' + esc(ACCN.pos) + ' con el correo <b>' + esc(ACCN.correo) + '</b>.</p>';
-    h += '<form id="accForm" style="display:grid;gap:10px"><label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true) + '<button type="submit">Ocupar mi posición (' + esc(ACCN.pos) + ')</button></form>';
+    h += '<h2>Ocupar tu posición</h2><p class="small muted">Vas a ocupar la posición ' + esc(codPos(ACCN.pos)) + ' con el correo <b>' + esc(ACCN.correo) + '</b>.</p>';
+    h += '<form id="accForm" style="display:grid;gap:10px">' + datosEntradaHtml() + ubicHtml(true) + '<button type="submit">Ocupar mi posición (' + esc(codPos(ACCN.pos)) + ')</button></form>';
     return h + '</div>';
   }
   if (!LOGIN) {
@@ -755,8 +778,8 @@ function loginCard() {
   } else {
     h += '<h2>' + (LOGIN.necesitaNombre ? 'Ocupar tu posición' : 'Te mandamos un correo') + '</h2><p class="small muted">' + (LOGIN.necesitaNombre ? 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Ocupar mi posición» del correo se entra directo; también se puede escribir aquí el código de 6 dígitos que viene debajo, tu nombre y Lo que importa.' : 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Entrar» del correo se entra directo; también se puede escribir aquí el código de 6 dígitos que viene debajo.') + ' Si no aparece en unos minutos, puede estar en la carpeta de spam.</p>';
     h += '<form id="codeForm" style="display:grid;gap:10px"><label>Código<input id="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>';
-    if (LOGIN.necesitaNombre) h += '<label>Tu nombre <span class="small muted" style="font-weight:400">Así te va a ver el resto de la red.</span><input id="nameIn" autocomplete="name" required></label>' + LO_QUE_IMPORTA_FIELD + ubicHtml(true);
-    h += '<button type="submit">' + (LOGIN.necesitaNombre ? 'Ocupar mi posición (' + esc(LOGIN.pos) + ')' : 'Entrar') + '</button>';
+    if (LOGIN.necesitaNombre) h += datosEntradaHtml() + ubicHtml(true);
+    h += '<button type="submit">' + (LOGIN.necesitaNombre ? 'Ocupar mi posición (' + esc(codPos(LOGIN.pos)) + ')' : 'Entrar') + '</button>';
     h += '<button type="button" class="link" style="color:var(--muted);justify-self:start" id="otherMail">Usar otro correo</button></form>';
   }
   return h + '</div>';
@@ -764,7 +787,7 @@ function loginCard() {
 // Texto de la convocatoria: dónde es, qué posición y (si hace falta) con qué correo y quién acuerda el tema.
 function convocaTxt(inv, conCorreo) {
   return (inv.arbolTema ? 'Es una tríada del árbol «' + esc(inv.arbolTema) + '» de WhatMatters. ' : 'Es la tríada semilla de un árbol nuevo de WhatMatters. ') +
-    'Vas a ocupar la posición ' + esc(inv.pos) + (conCorreo ? ' con el correo ' + esc(inv.correo) : '') + '.' +
+    'Vas a ocupar la posición ' + esc(codPos(inv.pos)) + (conCorreo ? ' con el correo ' + esc(inv.correo) : '') + '.' +
     (inv.arbolTema ? '' : ' El tema de este árbol lo acuerdan las tres personas de la semilla.');
 }
 function otherSessionCard() {
@@ -772,7 +795,7 @@ function otherSessionCard() {
   if (!S.yo || !inv || inv.estado !== 'Convocada') return '';
   if (inv.correo === S.yo.correo) return '<div class="card" style="border-color:var(--sap)"><h2>' + esc(inv.de || 'Alguien') + ' te convocó a su tríada</h2>' +
     '<p class="small muted">' + convocaTxt(inv, false) + ' Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' +
-    '<div class="convo"><button type="button" data-aceptar="' + esc(inv.arbol) + '">Aceptar la convocatoria</button>' + ahoraNoHtml('inv') + '</div></div>';
+    '<div class="convo chica"><button type="button" data-aceptar="' + esc(inv.arbol) + '">Aceptar</button>' + ahoraNoHtml('inv') + '</div></div>';
   return '<div class="card" style="border-color:var(--sap)"><h2>Esta convocatoria es para ' + esc(inv.correo) + '</h2>' +
     '<p class="small muted">En este dispositivo está conectada la cuenta de ' + esc(S.yo.nombre || S.yo.correo) + '. Para aceptar la convocatoria hay que salir primero.</p>' +
     '<button id="switchUser">Salir y aceptar como ' + esc(inv.correo) + '</button></div>';
@@ -1879,7 +1902,7 @@ function sumarCard() {
   var h = '<form id="sumarForm" class="card sumar" style="gap:10px"><h2>Quiero sumarme</h2><p class="small muted">La persona 1 del árbol recibe la solicitud y coordina en qué posición te sumarías.</p>';
   if (!S.yo) h += '<label>Tu nombre<input id="sNombre" autocomplete="name" required maxlength="60"></label>' +
     '<label>Correo<input id="sCorreo" type="email" autocomplete="email" required></label>' +
-    '<label>Lo que importa <span class="small muted" style="font-weight:400">Un tema en el que quieres participar. Alcanza con una palabra; en Mi perfil se puede cambiar o sumar hasta dos más.</span><input id="sLoQueImporta" maxlength="80" required></label>';
+    '' + temasEntradaHtml('sLoQueImporta') + '';
   h += '<label>Mensaje <span class="small muted" style="font-weight:400">Opcional: por qué te interesa este árbol.</span><textarea id="sMsg" maxlength="400" rows="3"></textarea></label>';
   if (!S.yo) h += '<p class="small muted">Te mandamos un correo para confirmar la solicitud.</p>';
   return h + '<div class="btns"><button type="submit">Enviar la solicitud</button><button type="button" class="ghost" id="sumarNo">Cancelar</button></div></form>';
@@ -1952,7 +1975,7 @@ function subtituloHtml() {
   var cif = [dato('Personas', num(a.personas || 0) + (top ? ' de ' + num(Math.pow(3, top)) : '')), dato('Posiciones', num(a.posiciones || 0) + (top ? ' de ' + num((Math.pow(3, top + 1) - 3) / 2) : ''))];
   if (S.me && S.me.estado !== 'Convocada') cif.push(dato('Tu posición', esc(S.me.pos)));
   h += ren(cif);
-  if (S.me && S.me.estado === 'Convocada') h += '<div class="convo"><span>Te convocaron a la posición <b>P' + esc(S.me.pos) + '</b></span>' + (S.yo ? '<span class="convo">' + respConvHtml(a.id) + '</span>' : '') + '</div>';
+  if (S.me && S.me.estado === 'Convocada') h += '<div class="convo"><span>Te convocaron a la posición <b>' + esc(codPos(S.me.pos)) + '</b></span>' + (S.yo ? '<span class="convo">' + respConvHtml(a.id) + '</span>' : '') + '</div>';
   return h + '</div>';
 }
 function ciudadCard() {
@@ -2037,7 +2060,7 @@ function bind() {
   var af = $('#acceptForm');
   if (af) af.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return; if ($('#ubCiudad') && !ubOk()) return; busy(true);
-    call('aceptarInvitacion', INV, $('#nameIn') ? $('#nameIn').value : '', $('#loQueImportaIn') ? $('#loQueImportaIn').value : '', UB).then(function (res) {
+    call('aceptarInvitacion', INV, $('#nameIn') ? $('#nameIn').value : '', temasDe('#loQueImportaIn'), ubConApodo()).then(function (res) {
       busy(false); TOKEN = res.token; lsSet('wm_red_token', TOKEN); INV = ''; if (res.arbol) ARBOL = res.arbol;
       return load().then(function () { if (S.me) toast('Listo, ya estás en el árbol.'); });
     }).catch(function (err) { busy(false); toast(errMsg(err), true); });
@@ -2053,7 +2076,7 @@ function bind() {
   var af = $('#accForm');
   if (af) af.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return; if (!ubOk()) return; busy(true);
-    call('entrarConEnlace', ACC, $('#nameIn').value, $('#loQueImportaIn').value, UB).then(function (res) {
+    call('entrarConEnlace', ACC, $('#nameIn').value, temasDe('#loQueImportaIn'), ubConApodo()).then(function (res) {
       busy(false); lsSet('wm_acc_used', ACC); ACCN = null;
       if (TOKEN && TOKEN !== res.token) call('cerrarSesion', TOKEN).catch(function () {});
       TOKEN = res.token; lsSet('wm_red_token', TOKEN); LOGIN = null; INV = ''; if (res.arbol) ARBOL = res.arbol;
@@ -2063,10 +2086,10 @@ function bind() {
   var cf = $('#codeForm');
   if (cf) cf.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return;
-    var code = $('#codeIn').value, name = $('#nameIn') ? $('#nameIn').value : '', loQueImporta = $('#loQueImportaIn') ? $('#loQueImportaIn').value : '';
+    var code = $('#codeIn').value, name = $('#nameIn') ? $('#nameIn').value : '', loQueImporta = temasDe('#loQueImportaIn');
     if ($('#ubCiudad') && !ubOk()) return;
     busy(true);
-    call('verificarCodigo', LOGIN.correo, code, name, loQueImporta, UB).then(function (res) {
+    call('verificarCodigo', LOGIN.correo, code, name, loQueImporta, ubConApodo()).then(function (res) {
       busy(false); TOKEN = res.token; lsSet('wm_red_token', TOKEN); LOGIN = null; PROPIO = true; if (res.arbol && !ARBOL) ARBOL = res.arbol;
       return load().then(function () { if (S.yo) toast('Hola, ' + (S.yo.nombre || '').split(' ')[0]); });
     }).catch(function (err) { busy(false); toast(errMsg(err), true); });
@@ -2077,7 +2100,7 @@ function bind() {
   if (vf) vf.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return; busy(true);
     var v = function (id) { var x = $(id); return x ? x.value : ''; };
-    call('solicitarDesdeVencida', INV, v('#vNombre'), v('#vLoQueImporta'), v('#vMsg')).then(function () { busy(false); LAST_STATE = ''; toast('Listo: tu solicitud llegó.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
+    call('solicitarDesdeVencida', INV, v('#vNombre'), temasDe('#vLoQueImporta'), v('#vMsg')).then(function () { busy(false); LAST_STATE = ''; toast('Listo: tu solicitud llegó.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
   var cdf = $('#ciudadForm');
   if (cdf) cdf.onsubmit = function (e) {
@@ -2134,7 +2157,7 @@ function bind() {
   Array.prototype.forEach.call(document.querySelectorAll('form[data-inv]'), function (f) {
     f.onsubmit = function (e) {
       e.preventDefault(); if (BUSY) return; busy(true);
-      call('invitar', TOKEN, ARBOL, f.getAttribute('data-inv'), f.querySelector('input').value).then(function () { busy(false); toast('Convocatoria enviada por correo'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
+      call('invitar', TOKEN, ARBOL, f.getAttribute('data-inv'), f.querySelector('input').value).then(function () { busy(false); toast('Convocatoria enviada. Si no la ve, puede estar en Spam.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-cancel]'), function (b) {
@@ -2154,7 +2177,7 @@ function bind() {
   if (sf) sf.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return; busy(true);
     var v = function (id) { var x = $(id); return x ? x.value : ''; };
-    call('pedirSumarme', TOKEN, ARBOL, v('#sNombre'), v('#sCorreo'), v('#sLoQueImporta'), v('#sMsg')).then(function (res) {
+    call('pedirSumarme', TOKEN, ARBOL, v('#sNombre'), v('#sCorreo'), temasDe('#sLoQueImporta'), v('#sMsg')).then(function (res) {
       busy(false); SUMAR = false; LAST_STATE = '';
       toast(res.confirmar ? 'Te mandamos un correo: con su botón se confirma la solicitud.' : 'Listo: la solicitud llegó.');
       return load();
@@ -2166,10 +2189,10 @@ function bind() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-pedok]'), function (b) {
     b.onclick = function () {
       if (BUSY) return; var id = b.getAttribute('data-pedok'), sel = document.querySelector('select[data-pedsel="' + id + '"]'); busy(true);
-      call('asignarPedido', TOKEN, id, sel ? sel.value : '').then(function (res) { busy(false); LAST_STATE = ''; toast(res.invitada ? 'Convocatoria enviada por correo.' : 'Listo: ' + (res.dueno || 'la persona') + ' recibe el aviso para convocar.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
+      call('asignarPedido', TOKEN, id, sel ? sel.value : '').then(function (res) { busy(false); LAST_STATE = ''; toast(res.invitada ? 'Convocatoria enviada. Si no la ve, puede estar en Spam.' : 'Listo: ' + (res.dueno || 'la persona') + ' recibe el aviso para convocar.'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
     };
   });
-  [['data-pedinv', 'invitarPedido', 'Convocatoria enviada por correo.'], ['data-peddev', 'devolverPedido', 'La solicitud volvió a quien coordina.'], ['data-pedcer', 'cerrarPedido', 'Solicitud cerrada.']].forEach(function (k) {
+  [['data-pedinv', 'invitarPedido', 'Convocatoria enviada. Si no la ve, puede estar en Spam.'], ['data-peddev', 'devolverPedido', 'La solicitud volvió a quien coordina.'], ['data-pedcer', 'cerrarPedido', 'Solicitud cerrada.']].forEach(function (k) {
     Array.prototype.forEach.call(document.querySelectorAll('[' + k[0] + ']'), function (b) {
       b.onclick = function () { if (BUSY) return; busy(true); call(k[1], TOKEN, b.getAttribute(k[0])).then(function () { busy(false); LAST_STATE = ''; toast(k[2]); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); }); };
     });
@@ -2222,7 +2245,7 @@ function bind() {
   var tno = $('#temaNo'); if (tno) tno.onclick = function () { PROP = false; render(); };
   var tco = $('#temaCorregir'); if (tco) tco.onclick = function () { PROP = true; render(); var i = $('#tTema'); if (i) i.focus(); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-resend]'), function (b) {
-    b.onclick = function () { if (BUSY) return; busy(true); call('reenviarInvitacion', TOKEN, ARBOL, b.getAttribute('data-resend')).then(function () { busy(false); toast('Convocatoria reenviada'); }).catch(function (err) { busy(false); toast(errMsg(err), true); }); };
+    b.onclick = function () { if (BUSY) return; busy(true); call('reenviarInvitacion', TOKEN, ARBOL, b.getAttribute('data-resend')).then(function () { busy(false); toast('Convocatoria reenviada. Si no la ve, puede estar en Spam.'); }).catch(function (err) { busy(false); toast(errMsg(err), true); }); };
   });
 }
 // ---------- atrás y adelante: las flechas del navegador y el gesto o botón del celular ----------

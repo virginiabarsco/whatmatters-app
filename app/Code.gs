@@ -11,7 +11,7 @@ var HEAD = ['Posición', 'Alcance de entrada', 'Nombre', 'Correo', 'Convocada po
 // Orden de las columnas al crear la hoja Personas (Árbol va antes de Posición). La app las busca por el nombre de la cabecera, así que el orden se puede cambiar a mano.
 var HEAD_FIS = ['Árbol', 'Posición', 'Alcance de entrada', 'Nombre', 'Correo', 'Convocada por (posición)', 'Estado', 'Fecha de convocatoria', 'Fecha de entrada', 'Lo que importa', 'Ciudad', 'Un lugar que te guste', 'Punto del mapa', 'Recordatorio de vencimiento', 'Apodo', 'Nombre del lugar'];
 // Nombres anteriores de algunas columnas: la app los sigue reconociendo.
-var COL_ALT = { 'Convocada por (posición)': ['Convocó (posición)'], 'Posición elegida': ['Lugar'], 'Decide (posición)': ['Asignado a (posición)'], 'Por convocar por salida': ['Posiciones por convocar por salida'] };
+var COL_ALT = { 'Alcance de entrada': ['Altura de entrada'], 'Un lugar que te guste': ['Un posible punto de encuentro'], 'Convocada por (posición)': ['Convocó (posición)'], 'Posición elegida': ['Lugar'], 'Decide (posición)': ['Asignado a (posición)'], 'Por convocar por salida': ['Posiciones por convocar por salida'] };
 var FORMATS = [['@', '0', '@', '@', '@', '@', 'dd/mm/yyyy', 'dd/mm/yyyy', '@', '@', '@', '@', '@', 'dd/mm/yyyy', '@', '@']];
 var ACOLS = 12;
 var AHEAD = ['Árbol', 'Tema', 'Lugar', 'Estado', 'Plantó (correo)', 'Fecha', 'Propuesta: tema', 'Propuesta: lugar', 'Propuso (posición)', 'De acuerdo (posiciones)', 'Fecha del acuerdo', 'Por convocar por salida'];
@@ -101,8 +101,19 @@ function headerStyle_(r) { return r.setFontWeight('bold').setBackground('#1F4E3D
 
 // ---------- columnas por nombre ----------
 // La app busca cada columna por el nombre de su cabecera (en la primera fila), así que se pueden mover o ocultar a mano sin romper nada.
+var COL_OPCIONALES = ['Propuesta: tema', 'Propuesta: lugar', 'Propuso (posición)', 'De acuerdo (posiciones)']; // ya no se usan: si no están, no se leen ni se escriben
 var colCache_ = {};
 function resetCols_() { colCache_ = {}; }
+// El código de un árbol es «t1» dentro de la app. La planilla puede mostrarlo así o como «Árbol 1»: se escribe como esté en la pestaña Árboles.
+function arbolDeCelda_(v) { var m = /^Árbol (\d+)$/.exec(String(v == null ? '' : v).trim()); return m ? 't' + m[1] : v; }
+function arbolACelda_(v) {
+  if (colCache_.arbolLargo === undefined) {
+    var a = sheetArb_();
+    colCache_.arbolLargo = !!(a && a.getLastRow() > 1 && /^Árbol \d+$/.test(String(a.getRange(2, physCol_(a, AHEAD, 1)).getValue()).trim()));
+  }
+  var m = /^t(\d+)$/.exec(String(v));
+  return colCache_.arbolLargo && m ? 'Árbol ' + m[1] : v;
+}
 function colsOf_(sh, heads) {
   var key = sh.getName() + '|' + heads.length;
   if (colCache_[key]) return colCache_[key];
@@ -111,7 +122,7 @@ function colsOf_(sh, heads) {
   var m = heads.map(function (nombre, i) {
     var cand = [nombre].concat(COL_ALT[nombre] || []);
     for (var k = 0; k < cand.length; k++) { var j = hdr.indexOf(cand[k]); if (j >= 0) return j + 1; }
-    return i + 1;
+    return COL_OPCIONALES.indexOf(nombre) >= 0 ? 0 : i + 1;
   });
   colCache_[key] = m;
   return m;
@@ -120,20 +131,22 @@ function physCol_(sh, heads, i) { return colsOf_(sh, heads)[i - 1]; }
 // Las n filas de datos, con las columnas en el orden lógico de heads.
 function readTable_(sh, heads, n) {
   var m = colsOf_(sh, heads), w = Math.max.apply(null, m);
-  return sh.getRange(2, 1, n, w).getValues().map(function (r) { return m.map(function (c) { return r[c - 1]; }); });
+  var ia = heads.indexOf('Árbol');
+  return sh.getRange(2, 1, n, w).getValues().map(function (r) { return m.map(function (c, i) { return !c ? '' : i === ia ? arbolDeCelda_(r[c - 1]) : r[c - 1]; }); });
 }
 // Escribe una fila nueva completa (vals en el orden lógico de heads; fmts opcional).
 function putRow_(sh, heads, row, vals, fmts) {
   var m = colsOf_(sh, heads), w = Math.max(Math.max.apply(null, m), sh.getLastColumn()), out = [], of = [];
   for (var c = 0; c < w; c++) { out.push(''); of.push('General'); }
-  m.forEach(function (c, i) { out[c - 1] = vals[i] === undefined ? '' : vals[i]; if (fmts) of[c - 1] = fmts[i]; });
+  var ia = heads.indexOf('Árbol');
+  m.forEach(function (c, i) { if (!c) return; out[c - 1] = vals[i] === undefined ? '' : i === ia ? arbolACelda_(vals[i]) : vals[i]; if (fmts) of[c - 1] = fmts[i]; });
   var r = sh.getRange(row, 1, 1, w);
   if (fmts) r.setNumberFormats([of]);
   r.setValues([out]);
 }
 // Escribe varias celdas seguidas del orden lógico (first = índice lógico de la primera).
 function putCells_(sh, heads, row, first, vals) {
-  vals.forEach(function (v, i) { sh.getRange(row, physCol_(sh, heads, first + i)).setValue(v); });
+  vals.forEach(function (v, i) { var c = physCol_(sh, heads, first + i); if (c) sh.getRange(row, c).setValue(v); });
 }
 
 function ensureSetup_() {
@@ -713,7 +726,7 @@ function inviteLink_(correo, arbol) { var u = appUrl_(); return u ? u + '?inv=' 
 function inviteLines_(de, pos, tree) {
   var conTema = !!(tree && tree.acordado && tree.tema);
   var donde = conTema ? 'del árbol «' + escHtml_(tree.tema) + '» de WhatMatters' : 'semilla de un árbol nuevo de WhatMatters';
-  var lines = ['Hola:', escHtml_(de) + ' te convocó a su tríada ' + donde + ', en la posición ' + pos + '.'];
+  var lines = ['Hola:', escHtml_(de) + ' te convocó a su tríada ' + donde + ', en la posición A' + depth_(pos) + ' P' + pos + '.'];
   if (!conTema) lines.push('El tema de este árbol lo acuerdan las tres personas de la semilla.');
   lines.push('Con el botón puedes ver la convocatoria.'); // Pendiente: una frase que explique que el botón entra sin clave
   return lines;
@@ -972,8 +985,7 @@ function anotarTema(token, arbol, tema, lugar) {
     if (tree.acordado && tree.tema === tema && tree.lugar === lugar) return null;
     var a = sheetArb_();
     putCells_(a, AHEAD, tree.row, 2, [tema, lugar, 'Tema acordado']);
-    putCells_(a, AHEAD, tree.row, 7, ['', '', '']); // propuestas del mecanismo anterior
-    a.getRange(tree.row, physCol_(a, AHEAD, 10)).setValue('');
+    putCells_(a, AHEAD, tree.row, 7, ['', '', '', '']); // propuestas del mecanismo anterior
     a.getRange(tree.row, physCol_(a, AHEAD, 11)).setValue(new Date());
     novedad_({ arbol: arbol, nombre: me.nombre, correos: [me.correo], que: !tree.acordado ? 'anotó el tema: «' + tema + '»' : tree.tema !== tema ? 'cambió el tema: ahora es «' + tema + '»' : 'cambió el lugar: ahora es ' + lugar, pos: '1', todos: true, ir: '' });
     return { de: me.nombre, tema: tema, lugar: lugar, corrige: tree.acordado, antes: tree.tema, arbol: arbol, para: otras.map(function (p) { return p.correo; }) };
@@ -1971,7 +1983,8 @@ function cleanUbic_(u, obligatoria) {
   if (!ciudad && obligatoria) fail_('Falta la ciudad.');
   var lugar = clean_(u.lugar, 120);
   return { ciudad: ciudad, ciudadLat: numeroGeo_(u.ciudadLat, 90), ciudadLng: numeroGeo_(u.ciudadLng, 180),
-    lugar: lugar, lugarLat: lugar ? numeroGeo_(u.lugarLat, 90) : '', lugarLng: lugar ? numeroGeo_(u.lugarLng, 180) : '' };
+    lugar: lugar, lugarLat: lugar ? numeroGeo_(u.lugarLat, 90) : '', lugarLng: lugar ? numeroGeo_(u.lugarLng, 180) : '',
+    apodoEntrada: clean_(u.apodoEntrada, 12) }; // solo lo mandan las pantallas de entrada
 }
 function normClave_(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
 // El punto del mapa de una ciudad cuando la persona no eligió un lugar: la plaza de la pestaña Ciudades o, para una ciudad nueva, el punto que da Google.
@@ -1998,7 +2011,9 @@ function ubicDeFila_(u) {
   if (!u) return { ciudad: '', lugar: '', punto: '' };
   if (u.punto != null && u.ciudadLat === undefined) return { ciudad: u.ciudad || '', lugar: u.lugar || '', punto: u.punto || '' };
   var punto = u.lugar && u.lugarLat !== '' && u.lugarLng !== '' ? u.lugarLat + ',' + u.lugarLng : puntoCiudad_(u.ciudad, u.ciudadLat, u.ciudadLng);
-  return { ciudad: u.ciudad, lugar: u.lugar, punto: punto };
+  var fila = { ciudad: u.ciudad, lugar: u.lugar, punto: punto };
+  if (u.apodoEntrada) fila.apodo = u.apodoEntrada;
+  return fila;
 }
 // Lo que pasa de una fila a otra de la misma persona, además del nombre y Lo que importa.
 function perfilUbic_(p) { return { ciudad: p.ciudad, lugar: p.lugar, punto: p.punto, apodo: p.apodo || '', lugarNombre: p.lugarNombre || '' }; }
@@ -2363,7 +2378,7 @@ function migrarConvocadas_() {
       s.getRange(1, physCol_(s, HEAD, 7)).setValue(HEAD[6]);
     }
     var a = sheetArb_();
-    if (a) { a.getRange(1, physCol_(a, AHEAD, 2)).setValue(AHEAD[1]); a.getRange(1, physCol_(a, AHEAD, 7)).setValue(AHEAD[6]); }
+    if (a) { a.getRange(1, physCol_(a, AHEAD, 2)).setValue(AHEAD[1]); if (physCol_(a, AHEAD, 7)) a.getRange(1, physCol_(a, AHEAD, 7)).setValue(AHEAD[6]); }
     var q = SpreadsheetApp.getActive().getSheetByName(SHEET_SUM);
     if (q) {
       var m = q.getLastRow() - 1;
@@ -2384,7 +2399,7 @@ function ordenarPlanilla() {
   migrarConvocadas_();
   var ss = SpreadsheetApp.getActive();
   ['Propuesta', 'Árbol', 'Decisiones', 'Apoyos', 'RCE'].forEach(function (n) { var sh = ss.getSheetByName(n); if (sh) ss.deleteSheet(sh); });
-  AHEAD.forEach(function (h, i) { headerStyle_(sheetArb_().getRange(1, physCol_(sheetArb_(), AHEAD, i + 1)).setValue(h)); });
+  AHEAD.forEach(function (h, i) { var c = physCol_(sheetArb_(), AHEAD, i + 1); if (c) headerStyle_(sheetArb_().getRange(1, c).setValue(h)); });
   sheetSum_();
   var g = ss.getSheetByName('Cómo se juega') || ss.insertSheet('Cómo se juega');
   g.clear(); g.getRange('A:B').breakApart();

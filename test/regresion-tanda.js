@@ -96,7 +96,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('el árbol sin aceptar no está en Tus árboles', await page.locator('.mis [data-tree="t9"]').count() === 0 && await page.locator('[data-aceptar]').count() === 0, await txt('.mis'));
   await ev(() => irLugar('t9', 'convocatoria')); await page.waitForTimeout(1500);
   a = await txt('.ficha');
-  ok('adentro: la frase con Aceptar y Ahora no', /Te convocaron a la posición P2/.test(a) && /Aceptar/.test(a) && /Ahora no/.test(a), a);
+  ok('adentro: la frase con Aceptar y Ahora no', /Te convocaron a la posición A1 P2/.test(a) && /Aceptar/.test(a) && /Ahora no/.test(a), a);
   await page.screenshot({ path: SHOT('t-convocatoria') });
   await clic('.ficha [data-noac]'); a = await txt('.ficha');
   ok('pide confirmación', /¿Dejar libre la posición\?/.test(a) && !/Aceptar/.test(a), a);
