@@ -348,6 +348,14 @@ function motivoAlcance_(tree, people, a) {
   if (a > (tree.acu || 0) + 2) return 'Se abre cuando esté logrado el acuerdo de la altura ' + (a - 2) + '.';
   return '';
 }
+// Cada persona convoca en una altura cuando su tríada de la altura anterior (la que contiene la posición base) está completa,
+// con las tres personas aceptadas. El límite del árbol (motivoAlcance_) sigue aparte.
+function motivoTriada_(map, base) {
+  if (!base || complete_(map, triangleOf_(base))) return '';
+  var par = parent_(base), n = 0;
+  if (par) par.split('.').forEach(function (d) { n = n * 3 + (+d - 1); });
+  return 'Se abre cuando tu tríada ' + (par ? 'A' + (depth_(par) + 1) + ' T' + (n + 1) : 'A1') + ' esté completa.';
+}
 function hayDebajo_(people, base) { return people.some(function (p) { return p.pos.indexOf(base + '.') === 0; }); }
 function esVacante_(tree, pos) { return !!tree && (tree.vacantes || []).indexOf(pos) >= 0; }
 // Las personas aceptadas que comparten la tríada donde está una posición (sin contar la propia posición).
@@ -389,14 +397,14 @@ function trianglesOf_(person, map, tree, people) {
   for (var a = from; a <= MAX_ALCANCE; a++) {
     var base = a === 1 ? '' : slotAt_(person, a - 1);
     var slots = base ? [base + '.1', base + '.2', base + '.3'] : ['1', '2', '3'];
-    var motivo = motivoAlcance_(tree, people, a);
+    var delArbol = motivoAlcance_(tree, people, a), motivo = delArbol || motivoTriada_(map, base);
     var lugares = slots.map(function (s, i) {
       var o = occupant_(map, s);
       return { pos: s, propio: i === 0, nombre: o ? (o.nombre || '') : '', estado: o ? o.estado : 'Por convocar',
         correo: (o && i > 0 && o.estado === 'Convocada' && o.invito === person.pos) ? o.correo : '' };
     });
     out.push({ alcance: a, abierto: !motivo, motivo: motivo, lugares: lugares });
-    if (motivo) break;
+    if (delArbol) break; // una altura de más arriba puede seguir abierta si ya había gente
   }
   return out;
 }
@@ -441,7 +449,7 @@ function buildState_(correo, arbolPedido) {
     var l = { pos: slot, pid: o ? o.pos : '', nombre: o ? vis_(o) : '', estado: o ? o.estado : 'Por convocar', yo: !!(me && o && o.pos === me.pos) };
     if (o && o.estado === 'Convocada' && gestionaConvocatoria_(map, o, me)) { l.correo = o.correo; l.mia = true; }
     if (!o && me && me.estado === 'Aceptada') {
-      if (owner && owner.pos === me.pos) { if (motivo) l.bloqueo = motivo; else l.puedoInvitar = true; }
+      if (owner && owner.pos === me.pos) { if (motivo && !puedeConvocarVacante_(pick, map, me, slot)) l.bloqueo = motivo; else l.puedoInvitar = true; }
       else if (puedeConvocarVacante_(pick, map, me, slot)) l.puedoInvitar = true;
     }
     return l;
@@ -465,7 +473,7 @@ function buildState_(correo, arbolPedido) {
       var ocupada = slots.some(function (s) { return !!map[s]; });
       // Un alcance todavía cerrado se ve solo si es la primera tríada de alguien, si es de quien mira (para que vea por qué) o si ya hay gente en él.
       if (base && motivo && !primera && !mia && !ocupada) return;
-      var ls = slots.map(function (s) { return lugar(s, ownerOk ? owner : null, motivo); });
+      var ls = slots.map(function (s) { return lugar(s, ownerOk ? owner : null, motivo || motivoTriada_(map, base)); });
       triadas.push({ base: base, duenio: ownerOk ? vis_(owner) : '', lugares: ls, completa: complete_(map, slots) });
       ls.forEach(function (l) { if (l.estado === 'Aceptada' || hayDebajo_(people, l.pos)) nextBases.push(l.pos); });
     });

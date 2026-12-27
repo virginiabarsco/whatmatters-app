@@ -173,9 +173,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('llega a la base', await ev(() => st('x').propuestas['1'].estado === 'Lista' && st('x').propuestas['1'].alcance === 3 && /Seis/.test(st('x').propuestas['1'].noInt)));
   ok('las tres reunidas ya no cambian solas', /ya se sumó/.test(await t("guardarPropuesta(T.f,'t1','1.1','x',[],'',st('f').propuestas['1.1'].id)")));
   // --- convocar, debajo de la leyenda
-  await ver('w'); await ev(() => goMap('2.1.2')); await page.waitForTimeout(600);
+  await ver('w'); await ev(() => goMap('2.2')); await page.waitForTimeout(600);
   const po = await ev(() => ['#map', '.mlegend', '#ficha form.inv', '#ayc'].map(q => document.querySelector(q) ? document.querySelector(q).getBoundingClientRect().top : -1e6));
-  ok('la leyenda va pegada al árbol, y después convocar y Aportes y Acuerdos', po.every((y, i) => !i || y > po[i - 1]) && /El acuerdo/.test(await txt('#mcard')), po.join());
+  ok('la leyenda va pegada al árbol, y después convocar y Aportes y Acuerdos', po.every((y, i) => !i || y > po[i - 1]) && /[Ee]l acuerdo/.test(await txt('#mcard')), po.join());
   await page.screenshot({ path: SHOT('esc-convocar'), fullPage: true });
   await ev(() => goMap(M.me)); await page.waitForTimeout(500); ok('Irme solo en la ficha propia', await page.locator('#ficha #irmeSi').count() === 1); await page.screenshot({ path: SHOT('esc-propia'), fullPage: true });
   // --- tocar los centros

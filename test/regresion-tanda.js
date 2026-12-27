@@ -77,6 +77,17 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('perfil: apodo, lugar y modo', await page.locator('#pApodo').inputValue() === 'La Vir' && await page.locator('#ubLugarNombre').inputValue() === 'Café Brasilero' && await page.locator('#perfilForm #modo').count() === 1);
   await clic('#perfilForm #modo'); await page.screenshot({ path: SHOT('t-oscuro') });
   ok('el modo cambia desde el perfil', await ev(() => !!document.documentElement.getAttribute('data-theme')));
+  // convocar en una altura: la tríada propia de la anterior tiene que estar completa (aceptadas)
+  await ver('v');
+  const lug = () => ev(() => { const l = M.lug['1.1.2'] || {}; return JSON.stringify({ p: !!l.puedoInvitar, b: l.bloqueo || '' }); });
+  ok('con la tríada incompleta no se puede convocar más arriba', (await lug()) === JSON.stringify({ p: false, b: 'Se abre cuando tu tríada A2 T1 esté completa.' }), await lug());
+  ok('el servidor tampoco deja', /Se abre cuando tu tríada A2 T1/.test(await t("invitar(T.v,'t1','1.1.2','z@x.com')")), await t("invitar(T.v,'t1','1.1.2','z2@x.com')"));
+  await ev(() => goMap('1.1.2')); await page.waitForTimeout(900);
+  ok('al tocarla dice por qué', /Se abre cuando tu tríada A2 T1 esté completa\./.test(await txt('#ficha')), await txt('#ficha'));
+  await page.screenshot({ path: SHOT('t-cerrada') });
+  await ev(() => { MSEL = null; sumar('1.3', 'Beto', 'beto@x.com', '1'); }); await ver('v');
+  ok('con las otras dos aceptadas, se abre', (await lug()) === JSON.stringify({ p: true, b: '' }), await lug());
+  ok('y el servidor deja', !/ERR/.test(await t("invitar(T.v,'t1','1.1.2','z3@x.com')")), 'no dejó');
   console.log(fallas ? fallas + ' FALLAS' : 'TODO BIEN');
   await b.close();
 })();

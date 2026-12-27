@@ -29,7 +29,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
     login('v@x.com'); login('w@x.com'); login('m@x.com');
     anotarTema(T['v@x.com'], 't1', 'Confianza', 'Todo el planeta');
     appendEsc_({ arbol: 't1', tipo: 'Acuerdo', clave: '', v: 1, nombre: 'V', correo: 'v@x.com', texto: 'Hola', estado: 'Hecho', alc: 1 }); // la convocatoria va un alcance por delante del acuerdo
-    invitar(T['v@x.com'], 't1', '1.2', 'a1@x.com'); invitar(T['v@x.com'], 't1', '1.1.2', 'a2@x.com');
+    invitar(T['v@x.com'], 't1', '1.2', 'a1@x.com'); putRow_(sheet_(), HEAD, sheet_().getLastRow() + 1, pad_(['1.1.2', 3, '', 'a2@x.com', '1', 'Convocada', new Date(), '', '', 't1']), FORMATS[0]); // convocada de antes de la regla: la tríada de abajo todavía no está completa
     TOKEN = T['v@x.com']; lsSet('wm_red_token', TOKEN); ARBOL = 't1'; LAST_STATE = ''; TAB = 'mapa'; MV.z = 0; return load();
   });
   await page.waitForTimeout(500);
@@ -56,7 +56,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   const u = await ev(() => { var un = MHITS.unions.find(x => x.b === ''); var c = un.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return MSEL; });
   ok('tocar el centro del árbol lleva al acuerdo', u === null && /El acuerdo/.test(await ev(() => $('#mcard').textContent)), await ev(() => $('#mcard').textContent));
   // como w (posición 2): su tríada del alcance 3 (2.1.2, 2.1.3) queda adentro de 2.1, que lleva un + y al tocarlo se acerca
-  await ev(() => { TOKEN = T['w@x.com']; lsSet('wm_red_token', TOKEN); LAST_STATE = ''; MSEL = null; MV.z = 0; return load(); }); await page.waitForTimeout(500);
+  await ev(() => { ['2.2', '2.3'].forEach(function (p) { putRow_(sheet_(), HEAD, sheet_().getLastRow() + 1, pad_([p, 2, 'C', p + '@x.com', '2', 'Aceptada', new Date(), new Date(), '', 't1']), FORMATS[0]); }); TOKEN = T['w@x.com']; lsSet('wm_red_token', TOKEN); LAST_STATE = ''; MSEL = null; MV.z = 0; return load(); }); await page.waitForTimeout(500);
   const w = await ev(() => { var l = MHITS.leaves.find(x => x.more); if (!l) return null; var c = l.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return l.slot; });
   await page.waitForTimeout(700);
   ok('tus posiciones por convocar escondidas llevan un + y tocarlo acerca', w === '2.1' && await ev(() => MV.focus === '2.1' && MHITS.leaves.some(l => l.slot === '2.1.2' && M.lug['2.1.2'].puedoInvitar)), w);
