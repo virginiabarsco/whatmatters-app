@@ -997,7 +997,7 @@ var TEXTO_MAX = 45000;  // una celda de la planilla admite 50.000 caracteres
 var TEXTO_VISTA = 600;  // lo que viaja con el árbol; el resto se pide con "Leer más"
 var ENLACES_MAX = 20;
 var DIAS_RESPUESTA = 3; // después de estos días sin respuesta se avisa a la tríada; también es el plazo para decir que se sigue antes de liberar una posición
-var WEB_ESCRITURA = 'prueba'; // a qué página llevan los avisos automáticos de esta parte: pasa a 'principal' cuando se publique ahí
+var WEB_ESCRITURA = 'principal'; // a qué página llevan los avisos automáticos de esta parte
 var escCache_ = null;
 function sheetEsc_(crear) {
   var ss = SpreadsheetApp.getActive(), s = ss.getSheetByName(SHEET_ESC);

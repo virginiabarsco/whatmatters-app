@@ -50,7 +50,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { PropertiesService.getScriptProperties().deleteProperty('pref_m@x.com'); ['v@x.com', 'm@x.com', 'i3@x.com'].forEach(c => setPref_(c, { r: true })); setPref_('v@x.com', { visto: 0 }); });
   n = await ev(() => __mails.length); await ev(() => { guardarCorreos(T.w, true, false); resumenDiario_(); });
   let rs = await ev(n => __mails.slice(n).map(m => ({ to: m.to, s: m.subject, h: m.htmlBody })), n);
-  ok('un resumen por persona, menos quien no lo quiere', rs.map(r => r.to).sort().join() === 'i3@x.com,m@x.com,v@x.com' && rs.every(r => /Novedades/.test(r.s) && /whatmatters\.pro\/prueba\/\?acc=/.test(r.h) && /Confianza/.test(r.h)), JSON.stringify(rs.map(r => r.to)));
+  ok('un resumen por persona, menos quien no lo quiere', rs.map(r => r.to).sort().join() === 'i3@x.com,m@x.com,v@x.com' && rs.every(r => /Novedades/.test(r.s) && /whatmatters\.pro\/\?acc=/.test(r.h) && /Confianza/.test(r.h)), JSON.stringify(rs.map(r => r.to)));
   n = await ev(() => __mails.length); await ev(() => resumenDiario_()); ok('sin nada nuevo no sale', await ev(() => __mails.length) === n);
   await ev(() => { const f = Date.now(); while (Date.now() - f < 5); guardarAporte(T.w, 't1', 'Otro aporte', []); marcarVistas(T.v); resumenDiario_(); });
   ok('lo ya visto en la app no va al resumen', await ev(n => !__mails.slice(n).some(m => m.to === 'v@x.com') && __mails.slice(n).some(m => m.to === 'm@x.com'), n));

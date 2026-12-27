@@ -147,7 +147,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   n = await ev(() => nm()); await ev(() => { revisarRespuestas_(); revisarRespuestas_(); });
   ms = await ev(x => desde(x), n);
   ok('a los 3 días avisa a la tríada, una vez por persona', ms.length === 4 && ms.every(x => /todavía no respondió/.test(x)), ms.join('|'));
-  ok('ese aviso lleva a la página de la prueba', await ev(() => __mails[__mails.length - 1].body.includes('https://whatmatters.pro/prueba/?acc=')) && await ev(() => WEB_) === '');
+  ok('ese aviso lleva a la página principal', await ev(() => __mails[__mails.length - 1].body.includes('https://whatmatters.pro/?acc=')) && await ev(() => WEB_) === '');
   await ver('m'); ok('lo ve su tríada', /Proponer liberarla/.test(await txt('#ayc')), await txt('#ayc'));
   ok('ajena a la tríada no', /otras dos personas/.test(await t("liberarPosicion(T.w,'t1','3.2')")));
   ok('una propone, la otra confirma', /"avisada":false/.test(await t("liberarPosicion(T.m,'t1','3.2')")) && /"avisada":false/.test(await t("liberarPosicion(T.m,'t1','3.2')")) && /"avisada":true/.test(await t("liberarPosicion(T.e,'t1','3.2')")));
