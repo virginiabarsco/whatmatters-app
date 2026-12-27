@@ -1,6 +1,8 @@
 # WhatMatters · nota de traspaso
 
-Para retomar el trabajo en una conversación nueva. Última actualización: 23 de diciembre de 2026. La prueba está en la versión 67 y la principal en la 56. **Empezar por "PRÓXIMO PASO".** Algunas secciones de más abajo describen estados anteriores.
+Para retomar el trabajo en una conversación nueva. Última actualización: 26 de diciembre de 2026. **La principal y la prueba están en la versión 92.** **Empezar por "PRÓXIMO PASO".** Algunas secciones de más abajo describen estados anteriores (los avisos «la principal no se toca» quedaron superados).
+
+**Paso a la principal (26 dic, 22:15, pedido de Virginia):** la implementación principal pasó de la 70 a la **92**, la misma de la prueba; `docs/index.html` publicado; los avisos diarios llevan a la principal (`WEB_ESCRITURA = 'principal'`, guardado en el editor; las versiones implementadas no cambian por esto). Copia de la planilla en Drive: «WhatMatters planilla — copia antes de pasar a la principal (26 dic 2026)». **Quedó sin hacer, para programar y revisar en la prueba antes:** renombrar columnas de Personas («Alcance de entrada» a altura y «Un lugar que te guste» a «Un posible punto de encuentro», con los nombres viejos en `COL_ALT`); códigos «Árbol 1», «Árbol 2»…; borrar las cuatro columnas sin uso de Árboles; nombre del archivo de la planilla. Al publicar en adelante: `docs/index.html` se sube solo cuando ella pida la principal.
 
 **Estética ciberpunk (oscuro) y solarpunk (claro), 22 dic 2026:** implementada en app/Index.html y probada en la simulación; **publicada en la prueba como versión 58** (la prueba ya tenía el bloque Sierpinski en la 57); falta la revisión de Virginia; la principal no se tocó. Efectos de neón y vidrio en el árbol: etapa siguiente. Ajuste posterior (borde de los botones secundarios y «Ver cómo se juega», commit 08608d1): publicado en la prueba como versión 59.
 
@@ -250,7 +252,6 @@ Se sumaron dos columnas al final de la pestaña Personas: «Apodo» y «Nombre d
 
 - Cómo quedó: `enviarPropuesta_`, `mantenerAcuerdo` y `guardarAcuerdo` en `Code.gs`; salieron `aceptarPropuesta`, `retirarPropuesta`, `pedirRespuestas`, `sumarseAlAcuerdo` y las adhesiones. Una propuesta `Propuesto` que venga de la principal se lee como enviada. Al reunir tres propuestas, esas tres pasan a `Integrada`. Correos: al escribir la propuesta, a la tríada y a quienes la reciben; al cambiarla, solo a la tríada.
 - Con esto, lo que dicen más abajo las reglas anteriores sobre aportes obligatorios, aceptaciones, «Me sumo al acuerdo» y «Pedir las respuestas» ya no vale.
-- **Cuidado:** hasta que la principal tenga esta versión, escribir propuestas y acuerdos solo en la prueba.
 
 **Acciones: textos y flechita (26 dic; PUBLICADO EN LA PRUEBA, versión 84):**
 - La flechita de «Convocar…» (y el enlace «Convocar» de Propuestas) lleva al recuadro para convocar (`#ficha`), a la vista, con el árbol encuadrado en su tríada y no en el interior de la posición vacía.
