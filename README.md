@@ -11,7 +11,7 @@ Forma parte del proyecto *IE: Inteligencia Exponencial*.
 - Una app web de Google Apps Script (`app/Code.gs` y `app/Index.html`) que guarda los datos en una planilla de Google.
 - `test/` tiene un simulador de los servicios de Google para probar la app sin publicarla.
 - `mapa/` dibuja el fondo de Montevideo a partir de datos abiertos.
-- `NOTAS.md` resume el estado del trabajo, las decisiones y cómo publicar.
+- `NOTAS.md` resume el estado de la app, lo pendiente y cómo publicar. `HISTORIAL.md` guarda las notas anteriores.
 
 ## Créditos
 
