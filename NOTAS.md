@@ -53,6 +53,9 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 29 d
 - Las decisiones van numeradas, con opciones a, b, c y una recomendación. Cada respuesta termina con el enlace a lo que hay que revisar.
 - Explicar en palabras simples, sin términos técnicos.
 - **Un chat por bloque.** Decidir reglas, pantallas y textos: Opus. Programar lo acordado y publicar: Sonnet.
+- **Docs y copia de respaldo.** Los docs de reglas y de la película dicen solo lo vigente, y la primera línea indica qué secciones revisó Virginia. En la [carpeta de respaldo](https://drive.google.com/drive/folders/15s0TkRAszdx4wM-k_4Ys90q3rgQSB_Ho) de Drive hay una copia por doc, siempre en el mismo archivo (lo anterior queda en su historial de versiones). Un cambio aprobado en una parte ya revisada se pasa al doc y a la copia en el mismo momento. Lo no revisado espera a que ella diga «revisado». Si edita el doc ella misma, avisa, y se comparan los dos textos.
+  - Copia de las reglas: [WhatMatters - Reglas vigentes](https://docs.google.com/document/d/13PnZubyhoCCcCLt5RhiulbtNMZg_ewtnPrO_bp6jr5Q/edit).
+  - Película: [doc](https://claude.ai/artifact/6UFVjVvTXgf3B7ELtuaLLG). Su copia se crea cuando termine de revisarlo.
 - **Al cerrar un bloque:** si cambió una regla, actualizar el doc; si cambió la app, actualizar estas notas **reemplazando** lo viejo, no sumando debajo. Lo reemplazado que convenga recordar va a `HISTORIAL.md` con su fecha.
 
 ## 4. Textos y vocabulario de la app
