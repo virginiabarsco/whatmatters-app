@@ -1,8 +1,8 @@
 # WhatMatters · notas de la app
 
-Para retomar el trabajo en una conversación nueva. Última actualización: 28 de diciembre de 2026.
+Para retomar el trabajo en una conversación nueva. Última actualización: 29 de diciembre de 2026.
 
-- **Reglas y vocabulario de WhatMatters** (árbol, acuerdos, recompensas, bosque): doc [WhatMatters: el árbol, el bosque y cómo se decide](https://claude.ai/artifact/M23v9skuGWTJodWadzrLT1), pestaña «Reglas vigentes». Es la única fuente de las reglas. Si estas notas y el doc dicen algo distinto, vale el doc.
+- **Reglas y vocabulario de WhatMatters** (árbol, acuerdos, recompensas, bosque): doc [WhatMatters: el árbol, el bosque y cómo se decide](https://claude.ai/artifact/M23v9skuGWTJodWadzrLT1). Es la única fuente de las reglas; lo reemplazado está en [WhatMatters: historial de reglas](https://claude.ai/artifact/HbWKHASicTRXA9ThiU9YPm). Si estas notas y el doc dicen algo distinto, vale el doc.
 - **Estas notas:** estado de la app, lo pendiente, cómo se ve y cómo se publica.
 - **`HISTORIAL.md`:** las notas anteriores completas, con cada decisión y su fecha. No describe lo vigente; no hace falta leerlo para empezar.
 
