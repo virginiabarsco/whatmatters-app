@@ -47,7 +47,7 @@ function doGet(e) {
 
 // ---------- puerta para la web de afuera (whatmatters.pro) ----------
 // Lista cerrada: solo estas funciones, las mismas que usa la app, se pueden pedir desde afuera de Google.
-var API_PUBLICA = ['perfilDe', 'rechazarEnApp', 'rechazarInvitacion', 'rechazarAcceso', 'rechazarConCodigo', 'contactar', 'tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'mantenerAcuerdo', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'sigoEnElArbol', 'solicitarDesdeVencida', 'verEscrito', 'verificarCodigo'];
+var API_PUBLICA = ['perfilDe', 'rechazarEnApp', 'rechazarInvitacion', 'rechazarAcceso', 'rechazarConCodigo', 'contactar', 'tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'mantenerAcuerdo', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'sigoEnElArbol', 'solicitarDesdeVencida', 'verEscrito', 'verificarCodigo', 'verConvocatoria'];
 var API_MAX = 150000; // caracteres por pedido
 // Direcciones de afuera a las que pueden llevar los enlaces de los correos (lista cerrada).
 // Valen para lo que se envía al usar esa página; los recordatorios automáticos llevan a la principal.
@@ -846,7 +846,14 @@ function pedirCodigo(correo) {
      '<b style="font-size:24px;letter-spacing:4px">' + code + '</b>',
      '<span style="font-size:13px;color:#5C6B63">El botón y el código vencen en 15 minutos y sirven una sola vez. Si no lo pediste, no hace falta hacer nada.</span>'],
     activa ? 'Entrar' : conv ? 'Ver la convocatoria' : 'Ocupar mi posición', accessLink_(correo, 15), 1);
-  return { necesitaNombre: !activa, pos: pos, conv: conv };
+  // Sin datos de la convocatoria: se ven recién con el código (verConvocatoria), así nadie los mira escribiendo un correo ajeno.
+  return { necesitaNombre: !activa };
+}
+function verConvocatoria(correo, code) {
+  correo = normMail_(correo);
+  comprobarCodigo_(correo, String(code || '').replace(/\D/g, ''));
+  var all = readAll_(), primera = rowsOf_(all, correo).filter(function (p) { return p.estado === 'Convocada'; })[0];
+  return { pos: primera ? primera.pos : '1', conv: primera ? convDe_(all, readTrees_(), primera.arbol, correo) : null };
 }
 
 function comprobarCodigo_(correo, code) {
@@ -2464,7 +2471,7 @@ function ordenarPlanilla() {
     ['Tu tríada', 'Cada persona tiene su propia tríada en la altura siguiente: sigue ocupando la primera posición (quien está en 1 también está en 1.1) y convoca a las otras dos (1.2 y 1.3).'],
     ['Tríadas siguientes', 'Las tríadas que siguen en la cadena de cada persona (1.1.1, 1.1.2, 1.1.3…) se abren cuando se completa la anterior.'],
     ['Altura', 'Cada nivel multiplica por tres las posiciones: altura 1 = 3, altura 2 = 9, altura 3 = 27, y así.'],
-    ['Árbol', 'Cuando se completa la altura 2 (9 personas) ya es un árbol. Desde ahí la semilla pasa a llamarse tríada base del tronco.'],
+    ['Árbol', 'Cuando se completa la altura 2 (9 personas) ya es un árbol. Desde ahí la semilla pasa a llamarse Tronco.'],
     ['Volver a entrar', 'Desde la app se pide un correo con un botón para entrar y un código (sirven una vez y vencen en 15 minutos).'],
     ['Transparencia', 'Todas las personas de la red pueden ver todos los árboles: nombres, Lo que importa a cada quien y sus posiciones. Los correos son privados: solo los ve la administradora en esta planilla (y quien convocó, mientras la convocatoria está pendiente).'],
     ['Administradora', 'Quien creó la red. Puede corregir nombres, cancelar convocatorias y quitar a personas que no tengan a nadie en sus tríadas, en cualquier árbol.'],

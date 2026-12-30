@@ -36,33 +36,52 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { __clearWait(); LAST_STATE = ''; VISTA = 'entrar'; return load(); }); await espera();
   await page.fill('#mailIn', 'dos@x.com'); await page.click('#mailForm button[type=submit]'); await espera();
   t = await texto();
-  ok('entrada por código', /Tu posición: A2 P3\.2/.test(t) && /Ver la convocatoria/.test(t) && /Aceptar/.test(t), t);
-  await foto('llegada-codigo', '#app .card');
-  await page.click('[data-noac="cod"]');
-  ok('sin código no deja rechazar', await page.locator('[data-noacsi]').count() === 0);
+  ok('antes del código no se ve la convocatoria', /Te mandamos un correo/.test(t) && /Seguir/.test(t) && !/te convocó/.test(t) && !/Confianza|Bruno/.test(t), t);
+  ok('el servidor no la manda sin código', await ev(() => { __clearWait(); const r = pedirCodigo('dos@x.com'); return JSON.stringify(r) === '{"necesitaNombre":true}'; }));
   const code = await ev(() => ultimo().htmlBody.match(/>(\d{6})</)[1]);
-  await page.fill('#codeIn', code); await page.click('[data-noac="cod"]');
-  ok('el código se conserva al confirmar', await page.inputValue('#codeIn') === code);
-  await page.click('[data-noacsi="cod"]'); await espera();
+  await page.fill('#codeIn', '000000' === code ? '111111' : '000000'); await page.click('#codeForm button[type=submit]'); await espera();
+  ok('código equivocado no muestra nada', !/te convocó/.test(await texto()));
+  await page.fill('#codeIn', code); await page.click('#codeForm button[type=submit]'); await espera();
+  t = await texto();
+  ok('con el código se ve la convocatoria', /te convocó a su tríada/.test(t) && /Tu posición: A2 P3\.2/.test(t) && /hacer tu aporte/.test(t) && /Aceptar/.test(t) && await page.locator('#codeIn').count() === 0, t);
+  await foto('llegada-codigo', '#app .card');
+  await page.click('[data-noac="cod"]'); await page.click('[data-noacsi="cod"]'); await espera();
   ok('«Ahora no» con código', await ev(() => !readAll_(true).some(r => r.correo === 'dos@x.com') && !LOGIN), await texto());
+  // aceptar por el camino del código
+  await ev(() => { invitar(T.m, 't1', '3.3', 'tres@x.com'); __clearWait(); LOGIN = null; LAST_STATE = ''; VISTA = 'entrar'; return load(); }); await espera();
+  await page.fill('#mailIn', 'tres@x.com'); await page.click('#mailForm button[type=submit]'); await espera();
+  await page.fill('#codeIn', await ev(() => ultimo().htmlBody.match(/>(\d{6})</)[1])); await page.click('#codeForm button[type=submit]'); await espera();
+  await page.fill('#nameIn', 'Persona Tres'); await page.fill('#loQueImportaIn', 'Clima'); await page.fill('#ubCiudad', 'Montevideo'); await page.click('[data-ubbuscar="ciudad"]'); await page.waitForTimeout(500);
+  const op = page.locator('#ubCiudadRes button'); if (await op.count()) await op.first().click();
+  await page.click('#codeForm button[type=submit]'); await espera();
+  ok('aceptar después del código', await ev(() => readAll_(true).filter(r => r.correo === 'tres@x.com')[0].estado) === 'Aceptada', await texto());
+  // con la sesión abierta y ya en otro árbol
+  await ev(() => { const r = plantarArbol(T.v, 'w@x.com', ''); window.OTRO = r.arbol; INV = ultimo().body.match(/inv=([a-f0-9]{40})/)[1]; TOKEN = T.w; ARBOL = r.arbol; LOGIN = null; ACCN = null; NAV = 'arboles'; LAST_STATE = ''; return load(); }); await espera();
+  t = await texto();
+  ok('con sesión abierta: mismos datos', /Tu tríada: A1 · .+ y tú · Falta 1 persona/.test(t) && /Este árbol todavía no tiene tema ni lugar/.test(t) && /Ya estás en otro árbol/.test(t) && await page.locator('[data-i="llega"]').count() === 1, t);
+  await ev(() => { TOKEN = ''; INV = ''; S.invitacion = null; });
   // 3. semilla sin tema, por el correo de convocatoria
   await ev(() => {
-    plantarArbol(T.v, 'sem@x.com', '');
+    plantarArbol(T.m, 'sem@x.com', '');
     INV = ultimo().body.match(/inv=([a-f0-9]{40})/)[1]; TOKEN = ''; LOGIN = null; ACCN = null; ACC = ''; LAST_STATE = ''; return load();
   }).catch(e => console.log('aviso semilla:', e.message));
   await espera(); t = await texto();
+  ok('semilla: texto sin tema', /Este árbol todavía no tiene tema ni lugar: los acuerdan las tres personas de la semilla\. Después, cada una puede hacer su aporte\./.test(t) && !/sobre el tema/.test(t), t);
   ok('semilla: A1, falta una, sin árbol', /Tu tríada: A1 · .+ y tú · Falta 1 persona/.test(t) && /Tu posición: A1 P2/.test(t), t);
   await page.click('[data-i="llega"]'); t = await texto();
   ok('semilla: sin renglón de T', !/T identifica/.test(t) && /Por ejemplo, P2\./.test(t), t);
   await foto('llegada-semilla', '#app .card');
   // ficha y encabezado
+  const debajo = (caja, dato) => page.evaluate(([c, d]) => document.querySelector(d).getBoundingClientRect().bottom <= document.querySelector(c).getBoundingClientRect().top + 1, [caja, dato]);
   await ev(() => { INV = ''; ACCN = null; LOGIN = null; TOKEN = T.w; ARBOL = 't1'; NAV = 'arboles'; TAB = 'mapa'; LAST_STATE = ''; return load(); }); await espera();
   await page.click('[data-i="altura"]'); t = await texto();
-  ok('encabezado: Completa o En proceso y su «i»', !/Completo/.test(t) && /La altura mide cuánto creció/.test(t) && /altura máxima/.test(t), t);
+  ok('encabezado: Completa o En proceso y su «i»', !/Completo/.test(t) && /La altura mide cuánto crece/.test(t) && /altura máxima/.test(t), t);
+  ok('altura: el recuadro va debajo de todos los datos', await debajo('[data-info="altura"]', '.ficha > .ren') && /El total de Posiciones son las Aceptadas/.test(t), t);
   await foto('encabezado', '.ficha');
   await ev(() => { MSEL = { type: 'p', pid: '1' }; mdraw(); mcard(); }); await page.click('[data-i="f-1"]');
   const f = await page.locator('#ficha').innerText();
   ok('ficha con altura y «i»', /Está en A1 P1 · A2 P1\.1/.test(f) && /Por ejemplo, P1\./.test(f) && !/T identifica/.test(f), f);
+  ok('ficha: el recuadro va debajo de «Está en»', await debajo('[data-info="f-1"]', '#ficha > span.small.muted'), '');
   await foto('ficha', '#ficha');
   // recordatorio
   ok('texto del recordatorio', await ev(() => revisarRespuestas_.toString().includes('por ahora espera su respuesta. Conviene hablarlo.') && !revisarRespuestas_.toString().includes('con ella o con él')));
