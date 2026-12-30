@@ -401,6 +401,7 @@ button.ib[hidden] { display: none; }
 button.ib[aria-expanded="true"] { background: var(--accent); color: var(--bg); }
 .info { display: grid; gap: 6px; border: 2px solid var(--accent); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px 12px; font-size: 15px; font-weight: 400; min-width: 0; }
 .info[hidden] { display: none; }
+.ficha .info span { white-space: normal; }
 .opc { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; } .opc input { width: 22px; height: 22px; flex: none; margin-top: 2px; } .opc span { display: grid; }
 .lista.prop { gap: 8px; }
 .adm { display: grid; gap: 4px; margin-top: 6px; }
@@ -751,6 +752,21 @@ function pantallaCarga() {
   $('#app').innerHTML = '<div class="hero">' + wmTubo() + '<div class="wm">' + wordmark().replace(/^<span class="wm">|<\/span>$/g, '') + '</div></div><p class="muted" id="cargando" style="text-align:center">Cargando…</p>';
   document.documentElement.classList.add('inicio');
 }
+// Los códigos, con los de esa persona. En la semilla no va T: su tríada se nombra solo A1.
+function codigosHtml(pid) {
+  return renglon('A identifica la altura del árbol. Por ejemplo, A' + mlen(pid) + '.') +
+    (mlen(pid) > 1 ? renglon('T identifica la tríada. Por ejemplo, ' + codTri(mparent(pid)).split(' ')[1] + '.') : '') +
+    renglon('P identifica la posición. Por ejemplo, P' + esc(pid) + '.');
+}
+// Quien llega convocada ve lo mismo, venga del correo de convocatoria o de «Tu acceso a WhatMatters».
+function llegadaHtml(c) {
+  var n = c.nombres || [], faltan = 2 - n.length;
+  var triada = codTri(mparent(c.pos)) + ' · ' + (n.length ? juntar(n.concat(['tú'])) : 'Tú') + (faltan === 1 ? ' · Falta 1 persona' : faltan === 2 ? ' · Faltan 2 personas' : '');
+  return conInfo('<h2>' + esc(c.de || 'Alguien') + ' te convocó a su tríada</h2>', 'llega', renglon('Una tríada son tres personas que deciden apoyarse para hacer realidad algo que les importa.') + codigosHtml(c.pos)) +
+    '<p class="small">' + (c.tema ? 'Árbol: <b>' + esc(c.tema) + '</b>' + (c.lugar ? ' · ' + esc(c.lugar) : '') : 'El tema lo acuerdan las tres personas de la semilla') +
+    '<br>Tu tríada: <b>' + esc(triada) + '</b><br>Tu posición: <b>' + esc(codPos(c.pos)) + '</b></p>' +
+    '<p class="small muted">Al entrar, se puede leer lo que escribieron las demás personas y dejar tu aporte sobre el tema.</p>';
+}
 function loginCard() {
   var inv = S.invitacion, h = '<div class="card">';
   if (inv && inv.estado === 'Vencida' && !LOGIN) {
@@ -762,8 +778,13 @@ function loginCard() {
     return h + '</div>';
   }
   if (inv && inv.estado === 'Convocada' && !LOGIN) {
-    h += '<h2>' + esc(inv.de || 'Alguien') + ' te convocó a su tríada</h2><p class="small muted">' + convocaTxt(inv, true) + '</p>';
+    h += llegadaHtml(inv.conv);
     h += '<form id="acceptForm" style="display:grid;gap:10px">' + (inv.conocida ? '<p class="small">Ya estás en otro árbol, así que entras con los mismos datos que ya están en tu perfil.</p>' : datosEntradaHtml() + ubicHtml(true) + AVISO_ENTRADA) + '<div class="convo chica"><button type="submit">Aceptar</button>' + ahoraNoHtml('inv') + '</div></form>';
+    return h + '</div>';
+  }
+  if (ACCN && !LOGIN && ACCN.conv) {
+    h += llegadaHtml(ACCN.conv);
+    h += '<form id="accForm" style="display:grid;gap:10px">' + datosEntradaHtml() + ubicHtml(true) + AVISO_ENTRADA + '<div class="convo chica"><button type="submit">Aceptar</button>' + ahoraNoHtml('acc') + '</div></form>';
     return h + '</div>';
   }
   if (ACCN && !LOGIN) {
@@ -781,6 +802,11 @@ function loginCard() {
     }
     h += '<form id="mailForm" style="display:grid;gap:10px"><label>Correo<input id="mailIn" type="email" autocomplete="email" required value="' + esc(inv && inv.correo ? inv.correo : '') + '"></label><button type="submit">Enviarme el correo para entrar</button></form>';
     if (modoVisita()) h += '<div class="btns"><button type="button" class="ghost" data-ir="inicio">Volver al inicio</button></div>';
+  } else if (LOGIN.necesitaNombre && LOGIN.conv) {
+    h += llegadaHtml(LOGIN.conv) + '<p class="small muted">Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Ver la convocatoria» del correo se entra directo; también se puede escribir aquí el código de 6 dígitos que viene debajo. Si no aparece en unos minutos, puede estar en la carpeta de spam.</p>';
+    h += '<form id="codeForm" style="display:grid;gap:10px"><label>Código<input id="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required value="' + esc(LOGIN.codigo || '') + '"></label>' + datosEntradaHtml() + ubicHtml(true) + AVISO_ENTRADA;
+    h += '<div class="convo chica"><button type="submit">Aceptar</button>' + ahoraNoHtml('cod') + '</div>';
+    h += '<button type="button" class="link" style="color:var(--muted);justify-self:start" id="otherMail">Usar otro correo</button></form>';
   } else {
     h += '<h2>' + (LOGIN.necesitaNombre ? 'Ocupar tu posición' : 'Te mandamos un correo') + '</h2><p class="small muted">' + (LOGIN.necesitaNombre ? 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Ocupar mi posición» del correo se entra directo; también se puede escribir aquí el código de 6 dígitos que viene debajo, tu nombre y Lo que importa.' : 'Te mandamos un correo a <b>' + esc(LOGIN.correo) + '</b>. Con el botón «Entrar» del correo se entra directo; también se puede escribir aquí el código de 6 dígitos que viene debajo.') + ' Si no aparece en unos minutos, puede estar en la carpeta de spam.</p>';
     h += '<form id="codeForm" style="display:grid;gap:10px"><label>Código<input id="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>';
@@ -1051,18 +1077,18 @@ function fichaHtml() {
     var propia = !!entry && !!M.me && slotsOf(entry).map(pidOfSlot).indexOf(M.me) >= 0; // en la propia tríada no hace falta decirlo
     if (act) {
       var TOPA = Math.max(1, S.arbol ? Math.max(S.arbol.completo || 0, S.arbol.enProceso || 0) : 1), pos = [pid], x = pid; while (mlen(x) < TOPA) { x += '.1'; pos.push(x); }
-            h += '<div class="who"><span class="pdot" style="--c:var(--sap)"></span><b class="name">' + esc(M.people[pid]) + (pid === M.me ? ' (tú)' : '') + '</b></div>';
-      h += '<span class="small muted">Está en ' + pos.map(function (q) { return 'P' + q; }).join(' · ') + '.' + (pid === '1' ? ' Plantó la semilla.' : '') + '</span>';
+      h += conInfo('<div class="who"><span class="pdot" style="--c:var(--sap)"></span><b class="name">' + esc(M.people[pid]) + (pid === M.me ? ' (tú)' : '') + '</b></div>', 'f-' + pid, codigosHtml(pid));
+      h += '<span class="small muted">Está en ' + pos.map(codPos).join(' · ') + '.' + (pid === '1' ? ' Plantó la semilla.' : '') + '</span>';
       h += '<div class="acts"><button type="button" class="xlink" data-golist="' + pid + '">Ver en la lista →</button>' +
         (pid === M.me ? '<button type="button" class="xlink" data-perfil="1">Mi perfil</button>' : '<button type="button" class="xlink" data-vp="' + pid + '">Ver perfil</button>') + '</div>' +
         (ADMIN() && pid !== M.me ? '<div class="adm"><span class="small muted">Administración</span><div class="acts"><button type="button" class="xlink" data-rename="' + pid + '">Corregir nombre</button>' : '') +
         (ADMIN() && pid !== M.me ? (QCONF === pid ? '<span class="small">¿Quitar a ' + esc(M.people[pid]) + ' de este árbol? <button type="button" class="link" data-quitar-ok="' + pid + '">Sí, quitar</button> · <button type="button" class="link" style="color:var(--ink)" data-quitar-no="1">No</button></span>' : '<button type="button" class="link" data-quitar="' + pid + '">Quitar del árbol</button>') + '</div></div>' : '');
     } else if (inv) {
-      h += '<b class="name">' + (inv.mia ? 'Convocaste a ' + esc(inv.correo || '') : 'Convocada') + '</b><span class="small muted">' + codPos(pid) + (propia ? '' : ', ' + where) + '. Todavía no aceptó.</span>';
+      h += conInfo('<b class="name">' + (inv.mia ? 'Convocaste a ' + esc(inv.correo || '') : 'Convocada') + '</b>', 'f-' + pid, codigosHtml(pid)) + '<span class="small muted">' + codPos(pid) + (propia ? '' : ', ' + where) + '. Todavía no aceptó.</span>';
       if (inv.mia) h += '<div class="small"><button class="link" style="color:var(--ink)" data-resend="' + pid + '">Reenviar convocatoria</button> · <button class="link" data-cancel="' + pid + '">Cancelar</button></div>';
       else if (ADMIN()) h += '<div class="small"><button class="link" data-cancel="' + pid + '">Cancelar esta convocatoria</button> <span class="muted">(como administradora)</span></div>';
     } else {
-      h += '<b class="name">Por convocar · ' + codPos(pid) + '</b>' + (propia ? '' : '<span class="small muted">' + (M.open[entry] || mlen(pid) === 1 ? 'Está ' + where + '.' : 'Su tríada todavía no se abrió.') + '</span>');
+      h += conInfo('<b class="name">Por convocar · ' + codPos(pid) + '</b>', 'f-' + pid, codigosHtml(pid)) + (propia ? '' : '<span class="small muted">' + (M.open[entry] || mlen(pid) === 1 ? 'Está ' + where + '.' : 'Su tríada todavía no se abrió.') + '</span>');
       if (l.bloqueo) h += '<span class="small muted">' + esc(l.bloqueo) + '</span>';
       if (l.puedoInvitar) h += '<form class="inv" data-inv="' + pid + '"><input type="email" placeholder="Correo para convocar" aria-label="Correo para la posición ' + pid + '" required><button type="submit">Convocar</button></form>';
     }
@@ -1900,7 +1926,7 @@ function todosArboles() {
 function sumarCard() {
   if (!S.arbol) return '';
   if (S.miPedido) return '<div class="card sumar"><p class="small">Tu solicitud para sumarte a este árbol ya llegó a quien la coordina, que define en qué posición te sumarías.</p></div>';
-  if (!S.puedoPedir) return '';
+  if (!S.puedoPedir || ACCN || (LOGIN && LOGIN.conv)) return '';
   if (S.invitacion && S.invitacion.estado === 'Vencida') return '';
   // Quien tiene una convocatoria pendiente a este árbol no necesita pedir sumarse.
   if (S.invitacion && S.invitacion.estado === 'Convocada' && S.invitacion.arbol === S.arbol.id) return '';
@@ -1960,7 +1986,7 @@ function switchTree(id) {
 function alturaTxt(a) {
   var top = a.enProceso || 0, faltan = [];
   for (var k = (a.completo || 0) + 1; k <= top; k++) faltan.push('A' + k);
-  return !top ? '' : faltan.length ? juntar(faltan) + ' En proceso' : 'A' + top + ' Completo';
+  return !top ? '' : faltan.length ? juntar(faltan) + ' En proceso' : 'A' + top + ' Completa';
 }
 var NOAC = ''; // «Ahora no» pide una confirmación: qué convocatoria la está esperando
 function ahoraNoHtml(clave) {
@@ -1976,7 +2002,9 @@ function subtituloHtml() {
   var h = '<div class="ficha">';
   // Los alcances que todavía no se completaron, hasta el más alto con alguien Aceptado; si no falta ninguno, el más alto.
   var top = a.enProceso || 0;
-  if (top) h += ren(['<span>Altura: <b>' + alturaTxt(a) + '</b></span>']);
+  if (top) h += conInfo(ren(['<span>Altura: <b>' + alturaTxt(a) + '</b></span>']), 'altura', renglon('La altura mide cuánto creció el árbol. Es del árbol, no de una persona.') +
+    renglon('En proceso: en esa altura todavía hay posiciones Convocadas o Por convocar.') + renglon('Completa: todas las posiciones de esa altura están Aceptadas.') +
+    renglon('Hay más posiciones que personas porque quien está en la posición 1 también está en la 1.1, y así hasta la altura máxima.'));
   // Posiciones hasta el alcance más alto con alguien: 3 + 9 + 27…
   var cif = [dato('Personas', num(a.personas || 0) + (top ? ' de ' + num(Math.pow(3, top)) : '')), dato('Posiciones', num(a.posiciones || 0) + (top ? ' de ' + num((Math.pow(3, top + 1) - 3) / 2) : ''))];
   if (S.me && S.me.estado !== 'Convocada') cif.push(dato('Tu posición', esc(S.me.pos)));
@@ -2076,7 +2104,7 @@ function bind() {
     e.preventDefault(); if (BUSY) return;
     var mail = $('#mailIn').value.trim().toLowerCase();
     busy(true);
-    call('pedirCodigo', mail).then(function (res) { busy(false); LOGIN = { correo: mail, necesitaNombre: res.necesitaNombre, pos: res.pos }; render(); var c = $('#codeIn'); if (c) c.focus(); })
+    call('pedirCodigo', mail).then(function (res) { busy(false); LOGIN = { correo: mail, necesitaNombre: res.necesitaNombre, pos: res.pos, conv: res.conv }; NOAC = ''; render(); var c = $('#codeIn'); if (c) c.focus(); })
       .catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
   var af = $('#accForm');
@@ -2216,12 +2244,16 @@ function bind() {
       return switchTree(res.arbol);
     }).catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
-  Array.prototype.forEach.call(document.querySelectorAll('[data-noac]'), function (b) { b.onclick = function () { NOAC = b.getAttribute('data-noac'); render(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-noac]'), function (b) { b.onclick = function () {
+    var k = b.getAttribute('data-noac');
+    if (k === 'cod') { LOGIN.codigo = $('#codeIn').value.replace(/\D/g, ''); if (LOGIN.codigo.length < 6) { toast('Falta el código de 6 dígitos del correo.', true); $('#codeIn').focus(); return; } }
+    NOAC = k; render(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-noacno]'), function (b) { b.onclick = function () { NOAC = ''; render(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-noacsi]'), function (b) {
     b.onclick = function () {
       if (BUSY) return; busy(true); var k = b.getAttribute('data-noacsi');
-      (k === 'inv' ? call('rechazarInvitacion', INV) : call('rechazarEnApp', TOKEN, k)).then(function () {
+      (k === 'inv' ? call('rechazarInvitacion', INV) : k === 'acc' ? call('rechazarAcceso', ACC) : k === 'cod' ? call('rechazarConCodigo', LOGIN.correo, LOGIN.codigo) : call('rechazarEnApp', TOKEN, k)).then(function () {
+        if (k === 'acc') { lsSet('wm_acc_used', ACC); ACCN = null; } if (k === 'cod') LOGIN = null;
         busy(false); NOAC = ''; INV = ''; LAST_STATE = ''; PROPIO = true; toast('Listo: la posición quedó libre.'); window.scrollTo(0, 0); return load();
       }).catch(function (err) { busy(false); NOAC = ''; toast(errMsg(err), true); render(); });
     };

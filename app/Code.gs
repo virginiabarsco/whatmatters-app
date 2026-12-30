@@ -47,7 +47,7 @@ function doGet(e) {
 
 // ---------- puerta para la web de afuera (whatmatters.pro) ----------
 // Lista cerrada: solo estas funciones, las mismas que usa la app, se pueden pedir desde afuera de Google.
-var API_PUBLICA = ['perfilDe', 'rechazarEnApp', 'rechazarInvitacion', 'contactar', 'tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'mantenerAcuerdo', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'sigoEnElArbol', 'solicitarDesdeVencida', 'verEscrito', 'verificarCodigo'];
+var API_PUBLICA = ['perfilDe', 'rechazarEnApp', 'rechazarInvitacion', 'rechazarAcceso', 'rechazarConCodigo', 'contactar', 'tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'mantenerAcuerdo', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'sigoEnElArbol', 'solicitarDesdeVencida', 'verEscrito', 'verificarCodigo'];
 var API_MAX = 150000; // caracteres por pedido
 // Direcciones de afuera a las que pueden llevar los enlaces de los correos (lista cerrada).
 // Valen para lo que se envía al usar esa página; los recordatorios automáticos llevan a la principal.
@@ -595,6 +595,18 @@ function requireMeActive_(people, token) {
 // Para autorizar el envío de correos: ejecutar esta función una vez desde el editor.
 function autorizar() { Logger.log('Correos disponibles hoy: ' + MailApp.getRemainingDailyQuota()); }
 
+// Lo que ve quien llega convocada: quién convoca, en qué árbol, su posición y con quiénes forma la tríada (sin correos).
+function convDe_(all, trees, arbol, correo) {
+  var people = peopleOf_(all, arbol), map = index_(people);
+  var p = people.filter(function (x) { return x.correo === correo && x.estado === 'Convocada'; })[0];
+  if (!p) return null;
+  var t = treeById_(trees, arbol), conTema = !!(t && t.acordado && t.tema);
+  var de = people.filter(function (x) { return x.pos === p.invito; })[0];
+  var nombres = triangleOf_(p.pos).filter(function (s) { return s !== p.pos; }).map(function (s) { return occupant_(map, s); })
+    .filter(function (o) { return o && o.estado === 'Aceptada'; }).map(vis_);
+  return { de: de ? (de.nombre || '') : '', tema: conTema ? t.tema : '', lugar: conTema ? (t.lugar || '') : '', pos: p.pos, nombres: nombres };
+}
+
 // ---------- API ----------
 function getState(token, inv, arbol) {
   escCache_ = novCache_ = null;
@@ -615,7 +627,7 @@ function getState(token, inv, arbol) {
     } else if (p && p.estado === 'Convocada') {
       var people = peopleOf_(all, info.arbol);
       var de = people.filter(function (x) { return x.pos === p.invito; })[0];
-      st.invitacion = { correo: p.correo, pos: p.pos, estado: 'Convocada', de: de ? (de.nombre || '') : '', arbol: info.arbol,
+      st.invitacion = { correo: p.correo, pos: p.pos, estado: 'Convocada', de: de ? (de.nombre || '') : '', arbol: info.arbol, conv: convDe_(all, trees, info.arbol, p.correo),
         arbolTema: t && t.acordado ? t.tema : '', conocida: rowsOf_(all, p.correo).some(function (x) { return x.estado === 'Aceptada'; }) };
     } else st.invitacion = { estado: 'Usada', correo: p ? p.correo : (info ? info.correo : '') };
   }
@@ -686,7 +698,7 @@ function entrarConEnlace(acc, nombre, loQueImporta, ubic) {
   // Primera vez: falta el nombre. El enlace no se gasta hasta que lo escriba.
   var primera = rows.filter(function (p) { return p.estado === 'Convocada'; })[0];
   nombre = clean_(nombre, 60); loQueImporta = cleanLoQueImporta_(loQueImporta);
-  if (!nombre && !loQueImporta) return { necesitaNombre: true, pos: primera ? primera.pos : '1', correo: d.correo };
+  if (!nombre && !loQueImporta) return { necesitaNombre: true, pos: primera ? primera.pos : '1', correo: d.correo, conv: primera ? convDe_(all, readTrees_(), primera.arbol, d.correo) : null };
   needNombreLoQueImporta_(nombre, loQueImporta);
   ubic = cleanUbic_(ubic, true);
   props.deleteProperty('acc_' + acc);
@@ -823,25 +835,56 @@ function pedirCodigo(correo) {
   var activa = rows.some(function (p) { return p.estado === 'Aceptada'; });
   var primera = rows.filter(function (p) { return p.estado === 'Convocada'; })[0];
   var pos = primera ? primera.pos : '1';
-  // El botón entra directo (o lleva a escribir el nombre la primera vez); el código sirve para otro dispositivo.
+  // El botón entra directo (o lleva a ver la convocatoria la primera vez); el código sirve para otro dispositivo.
+  var conv = !activa && primera ? convDe_(all, readTrees_(), primera.arbol, correo) : null;
+  var intro = activa ? 'Con este botón entras a WhatMatters.'
+    : conv ? escHtml_(conv.de || 'Alguien') + ' te convocó a su tríada ' + (conv.tema ? 'del árbol «' + escHtml_(conv.tema) + '»' : 'semilla de un árbol nuevo') + '. Con este botón puedes ver la convocatoria.'
+    : 'Con este botón ocupas tu posición (' + pos + ') en WhatMatters.';
   sendMail_(correo, 'Tu acceso a WhatMatters',
-    [activa ? 'Con este botón entras a WhatMatters.' : 'Con este botón ocupas tu posición (' + pos + ') en WhatMatters.',
+    [intro,
      'Si estás usando la app en otro dispositivo o navegador, ahí se escribe este código:',
      '<b style="font-size:24px;letter-spacing:4px">' + code + '</b>',
      '<span style="font-size:13px;color:#5C6B63">El botón y el código vencen en 15 minutos y sirven una sola vez. Si no lo pediste, no hace falta hacer nada.</span>'],
-    activa ? 'Entrar' : 'Ocupar mi posición', accessLink_(correo, 15), 1);
-  return { necesitaNombre: !activa, pos: pos };
+    activa ? 'Entrar' : conv ? 'Ver la convocatoria' : 'Ocupar mi posición', accessLink_(correo, 15), 1);
+  return { necesitaNombre: !activa, pos: pos, conv: conv };
 }
 
-// Paso 2: verificar el código. Devuelve una sesión. Si la persona entra por primera vez, ocupa su lugar con su nombre.
-function verificarCodigo(correo, code, nombre, loQueImporta, ubic) {
-  correo = normMail_(correo); code = String(code || '').replace(/\D/g, ''); nombre = clean_(nombre, 60); loQueImporta = cleanLoQueImporta_(loQueImporta);
+function comprobarCodigo_(correo, code) {
   var cache = CacheService.getScriptCache();
   var expected = cache.get('code_' + correo);
   if (!expected) fail_('El código venció o no existe. Se puede pedir uno nuevo.');
   var tries = Number(cache.get('tries_' + correo) || 0);
   if (tries >= 5) { cache.remove('code_' + correo); fail_('Demasiados intentos. Se puede pedir un código nuevo.'); }
   if (code !== expected) { cache.put('tries_' + correo, String(tries + 1), 900); fail_('El código no coincide.'); }
+  return cache;
+}
+// «Ahora no» de quien todavía no entró: la prueba es el botón del correo de acceso o su código.
+function rechazarPrimera_(correo) {
+  var primera = rowsOf_(readAll_(), correo).filter(function (p) { return p.estado === 'Convocada'; })[0];
+  if (!primera) fail_('Esta convocatoria ya no está pendiente.');
+  return rechazar_(correo, primera.arbol);
+}
+function rechazarAcceso(acc) {
+  acc = String(acc || '');
+  var props = PropertiesService.getScriptProperties(), raw = /^[a-f0-9]{40}$/.test(acc) ? props.getProperty('acc_' + acc) : '';
+  var d = raw ? JSON.parse(raw) : null;
+  if (!d || d.exp < Date.now()) fail_('Este enlace ya se usó o venció. Se puede entrar con el correo desde la app.');
+  rechazarPrimera_(d.correo);
+  props.deleteProperty('acc_' + acc);
+  return true;
+}
+function rechazarConCodigo(correo, code) {
+  correo = normMail_(correo);
+  var cache = comprobarCodigo_(correo, String(code || '').replace(/\D/g, ''));
+  rechazarPrimera_(correo);
+  cache.remove('code_' + correo);
+  return true;
+}
+
+// Paso 2: verificar el código. Devuelve una sesión. Si la persona entra por primera vez, ocupa su lugar con su nombre.
+function verificarCodigo(correo, code, nombre, loQueImporta, ubic) {
+  correo = normMail_(correo); code = String(code || '').replace(/\D/g, ''); nombre = clean_(nombre, 60); loQueImporta = cleanLoQueImporta_(loQueImporta);
+  var cache = comprobarCodigo_(correo, code);
   var res = withLock_(function () {
     var act = rowsOf_(readAll_(), correo).filter(function (p) { return p.estado === 'Aceptada'; })[0];
     if (act) return { arbol: act.arbol };
@@ -1505,7 +1548,7 @@ function revisarRespuestas_() {
       });
       return { avisos: avisos, salidas: salidas };
     });
-    t.avisos.forEach(function (v) { avisarEsc_(v.para, v.nombre + ' todavía no respondió · «' + v.tema + '»', [escHtml_(v.nombre) + ' todavía no respondió al acuerdo del árbol «' + escHtml_(v.tema) + '». Conviene hablarlo con ella o con él.'], 'Ver el árbol', v.arbol); });
+    t.avisos.forEach(function (v) { avisarEsc_(v.para, v.nombre + ' todavía no respondió · «' + v.tema + '»', [escHtml_(v.nombre) + ' todavía no respondió al acuerdo del árbol «' + escHtml_(v.tema) + '». El acuerdo queda logrado cuando responden todas las personas, así que por ahora espera su respuesta. Conviene hablarlo.'], 'Ver el árbol', v.arbol); });
     t.salidas.forEach(function (av) {
       try { sendMail_(av.correo, 'Tu posición en el árbol «' + av.tema + '» quedó libre', ['Tu posición en el árbol «' + escHtml_(av.tema) + '» volvió a Por convocar. Para volver hace falta una convocatoria nueva.'], '', ''); } catch (e) {}
     });
