@@ -11,11 +11,12 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 | | Versión | Dirección |
 |---|---|---|
 | Principal | 92 | https://whatmatters.pro |
-| Prueba | 95 | https://whatmatters.pro/prueba |
+| Prueba | 96 | https://whatmatters.pro/prueba |
 
 - `app/` es igual a lo publicado en la prueba. La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
 - La 93 y la 94 cambian la pantalla de entrada y hacen que el código entienda los nombres viejos y nuevos de la planilla. Falta que Virginia las revise.
 - La 95 (30 dic) tiene, y falta que Virginia revise: una sola pantalla para quien llega convocada (correo de convocatoria y «Tu acceso», con «Aceptar» y «Ahora no»); botón «i» en esa pantalla, en la ficha de una persona o posición y junto a la altura del árbol; la ficha muestra altura y posición («Está en A1 P1 · A2 P1.1»); «Completa»; el correo «Tu acceso» de quien todavía no aceptó. A quien llega convocada no se le ofrece «Quiero sumarme».
+- La 96 (30 dic) tiene, y falta que Virginia revise: los recuadros «i» se abren debajo de lo que explican; texto nuevo de la «i» de la altura; la convocatoria a una semilla sin tema dice que el tema y el lugar los acuerdan las tres personas; desde «Entrar», la convocatoria se ve recién después de escribir el código; «hacer tu aporte»; quien ya está en otro árbol con la sesión abierta ve los mismos datos de la convocatoria. El texto de la hoja «Cómo se juega» dice «Tronco», pero la hoja todavía no se reescribió, así que no se ve.
 - El correo «todavía no respondió» nuevo ya vale para todas las personas, porque sale de la tarea diaria.
 - Copia de seguridad de la planilla en Drive: «WhatMatters planilla — copia antes de pasar a la principal (26 dic 2026)».
 - Hoy la usan Virginia y amistades, sobre todo con cuentas propias de ella. Ningún árbol pasa de la altura 2 completa.
@@ -28,7 +29,6 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 
 ### Decidido, sin programar
 
-- **Tronco:** la semilla pasa a llamarse «Tronco» (ya no «tríada base del tronco») cuando se completa A2. Las tríadas intermedias van con su código. Cambiar en `triName` (`Index.html`) y en la hoja «Cómo se juega» (`Code.gs`).
 - **Planilla, paso 2.** Se hace al pasar a la principal la misma versión que la prueba, después de una copia de seguridad: renombrar en Personas «Alcance de entrada» a «Altura de entrada» y «Un lugar que te guste» a «Un posible punto de encuentro»; pasar t1… a «Árbol 1»… en todas las pestañas con columna Árbol; borrar las cuatro columnas sin uso de Árboles (Propuesta: tema, Propuesta: lugar, Propuso, De acuerdo). Los enlaces ya enviados con `arbol=t1` tienen que seguir funcionando. «Fecha del acuerdo» y «Por convocar por salida» se siguen usando.
 - **Panel de administración** (solo para la administradora): personas con correo, convocatorias pendientes, solicitudes y un botón para actualizar la hoja «Cómo se juega».
 - **Un solo buscador** arriba, para árboles y personas de toda la red, sin mostrar correos. Incluye el buscador de «Más árboles de la red».
@@ -78,6 +78,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 ### Reglas de pantalla
 
 - A la vista queda solo lo escrito y lo que se puede hacer ahora. El resto va detrás de un botoncito «i», uno por recuadro.
+- El recuadro de la «i» nunca parte la información que explica: se abre debajo de todo ese bloque.
 - **En cada pantalla nueva o que se cambie, revisar que se pueda saber qué es cada cosa y qué hay que hacer**, donde pueda hacer falta y sin cargar la pantalla: la explicación va en el botoncito «i» (criterio de Virginia, 30 dic).
 - Si un botón lleva a una acción, el espacio para hacerla queda arriba del todo, debajo de lo fijo. Para escribir: primero el recuadro, después «Para tener en cuenta».
 - Fijo arriba: logo, nombre de la persona (abre el perfil), «Salir» y las pestañas **Árboles · Acciones · Novedades**.
