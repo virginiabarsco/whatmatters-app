@@ -31,6 +31,8 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 - **Panel de administración** (solo para la administradora): personas con correo, convocatorias pendientes, solicitudes y un botón para actualizar la hoja «Cómo se juega».
 - **Un solo buscador** arriba, para árboles y personas de toda la red, sin mostrar correos. Incluye el buscador de «Más árboles de la red».
 - **Correo «todavía no respondió»** (30 dic): el cuerpo pasa a ser «[Nombre] todavía no respondió al acuerdo del árbol «[tema]». El acuerdo queda logrado cuando responden todas las personas, así que por ahora espera su respuesta. Conviene hablarlo.» Sin «con ella o con él» y sin mencionar que se puede liberar la posición. El asunto no cambia. Está en `revisarRespuestas_` (`Code.gs`). Sale de la tarea diaria: vale para todas las personas al guardarlo en el editor. Va junto con las próximas mejoras.
+- **Pantalla de quien llega convocada** (30 dic): una sola para las dos entradas, el correo de convocatoria (`acceptForm`) y «Tu acceso a WhatMatters» (`ACCN`, y también `LOGIN.necesitaNombre`, con el código), con los botones «Aceptar» y «Ahora no». Hoy la segunda no dice en qué árbol ni con quién. Contenido, en este orden: título «[Quien convocó] te convocó a su tríada»; «Árbol: [tema] · [lugar]»; «Tu tríada: [Nombre], [Nombre] y tú» (si falta alguien, «[Nombre] y tú · Falta 1 persona»); «Tu posición: A2 P3.3»; «Al entrar, se puede leer lo que escribieron las demás personas y dejar tu aporte sobre el tema.» Semilla sin tema: «El tema lo acuerdan las tres personas de la semilla». Debajo, el formulario como está. Botón «i» del recuadro: «Una tríada son tres personas que deciden apoyarse para hacer realidad algo que les importa.» y qué quiere decir el código de la posición (texto por aprobar).
+- **Correo «Tu acceso a WhatMatters»** (30 dic), solo para quien todavía no aceptó: «[Quien convocó] te convocó a su tríada del árbol «[tema]». Con este botón puedes ver la convocatoria.» El botón pasa a «Ver la convocatoria». Sigue el código de 6 dígitos. Está en `pedirCodigo` (`Code.gs`).
 
 ### Para más adelante
 
@@ -77,6 +79,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 ### Reglas de pantalla
 
 - A la vista queda solo lo escrito y lo que se puede hacer ahora. El resto va detrás de un botoncito «i», uno por recuadro.
+- **En cada pantalla nueva o que se cambie, revisar que se pueda saber qué es cada cosa y qué hay que hacer**, donde pueda hacer falta y sin cargar la pantalla: la explicación va en el botoncito «i» (criterio de Virginia, 30 dic).
 - Si un botón lleva a una acción, el espacio para hacerla queda arriba del todo, debajo de lo fijo. Para escribir: primero el recuadro, después «Para tener en cuenta».
 - Fijo arriba: logo, nombre de la persona (abre el perfil), «Salir» y las pestañas **Árboles · Acciones · Novedades**.
 - Oscuro ciberpunk y claro solarpunk, con el mismo ancho (640 px) y sin que nada se mueva al cambiar. El mapa de fondo va solo en la bienvenida. El nombre se escribe «WhatMatters», no en mayúsculas.
