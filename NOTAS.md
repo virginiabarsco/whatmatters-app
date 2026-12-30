@@ -1,6 +1,6 @@
 # WhatMatters · notas de la app
 
-Para retomar el trabajo en una conversación nueva. Última actualización: 29 de diciembre de 2026.
+Para retomar el trabajo en una conversación nueva. Última actualización: 30 de diciembre de 2026.
 
 - **Reglas y vocabulario de WhatMatters** (árbol, acuerdos, recompensas, bosque): doc [WhatMatters: el árbol, el bosque y cómo se decide](https://claude.ai/artifact/M23v9skuGWTJodWadzrLT1). Es la única fuente de las reglas; lo reemplazado está en [WhatMatters: historial de reglas](https://claude.ai/artifact/HbWKHASicTRXA9ThiU9YPm). Si estas notas y el doc dicen algo distinto, vale el doc.
 - **Estas notas:** estado de la app, lo pendiente, cómo se ve y cómo se publica.
@@ -30,6 +30,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 29 d
 - **Planilla, paso 2.** Se hace al pasar a la principal la misma versión que la prueba, después de una copia de seguridad: renombrar en Personas «Alcance de entrada» a «Altura de entrada» y «Un lugar que te guste» a «Un posible punto de encuentro»; pasar t1… a «Árbol 1»… en todas las pestañas con columna Árbol; borrar las cuatro columnas sin uso de Árboles (Propuesta: tema, Propuesta: lugar, Propuso, De acuerdo). Los enlaces ya enviados con `arbol=t1` tienen que seguir funcionando. «Fecha del acuerdo» y «Por convocar por salida» se siguen usando.
 - **Panel de administración** (solo para la administradora): personas con correo, convocatorias pendientes, solicitudes y un botón para actualizar la hoja «Cómo se juega».
 - **Un solo buscador** arriba, para árboles y personas de toda la red, sin mostrar correos. Incluye el buscador de «Más árboles de la red».
+- **Correo «todavía no respondió»** (30 dic): el cuerpo pasa a ser «[Nombre] todavía no respondió al acuerdo del árbol «[tema]». El acuerdo queda logrado cuando responden todas las personas, así que por ahora espera su respuesta. Conviene hablarlo.» Sin «con ella o con él» y sin mencionar que se puede liberar la posición. El asunto no cambia. Está en `revisarRespuestas_` (`Code.gs`). Sale de la tarea diaria: vale para todas las personas al guardarlo en el editor. Va junto con las próximas mejoras.
 
 ### Para más adelante
 
