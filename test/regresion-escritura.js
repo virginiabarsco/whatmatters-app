@@ -107,7 +107,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('el nuevo acuerdo espera y el anterior sigue', e.hecho.t === 'Primero, la palabra dada.' && e.prox.pide && /horario/.test(e.prox.noInt), JSON.stringify(e.prox));
   ok('integrada ya no cambia', /ya se sumó\. Se puede conversar con Virginia, Ana y Bruno para cambiar el acuerdo/.test(await t("guardarPropuesta(T.a,'t1','1','x',[],'',st('a').propuestas['1'].id)")));
   // --- respuestas desde la pantalla
-  await ver('a'); ok('le toca responder', /Faltan \d+ respuestas\./.test(await txt('#ayc')) && !/las de/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
+  await ver('a'); ok('le toca responder', /Falta tu respuesta\./.test(await txt('#ayc')) && /Respuestas que faltan[\s\S]*y 2 más/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
   await page.screenshot({ path: SHOT('esc-responder'), fullPage: true });
   await page.click('[data-resp="si"]'); await page.waitForTimeout(250);
   ok('respondió', /estás de acuerdo/.test(await txt('#ayc')));
@@ -148,8 +148,21 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ms = await ev(x => desde(x), n);
   ok('a los 3 días avisa a la tríada, una vez por persona', ms.length === 4 && ms.every(x => /todavía no respondió/.test(x)), ms.join('|'));
   ok('ese aviso lleva a la página principal', await ev(() => __mails[__mails.length - 1].body.includes('https://whatmatters.pro/?acc=')) && await ev(() => WEB_) === '');
-  await ver('m'); ok('lo ve su tríada', /Proponer liberarla/.test(await txt('#ayc')), await txt('#ayc'));
+  await ver('m'); { const a = await txt('#ayc'), una = (a.match(/Respuestas que faltan/g) || []).length;
+    ok('lo ve su tríada, en un solo lugar y dentro del acuerdo', /Proponer liberar la posición/.test(a) && una === 1 && !/Falta(n)? la/.test(a) && await page.locator('#ayc .acuerdo [data-libq]').count() >= 1, a); }
+  ok('acuerdos anteriores: cerrados, en su recuadro y sin historial dentro del nuevo', await page.locator('#ayc .antes details:not([open])').count() === 1 && await page.locator('#ayc .acuerdo [data-hist]').count() === 0, await txt('#ayc'));
+  await page.click('#ayc .antes summary'); await page.waitForTimeout(400);
+  { const an = await txt('#ayc .antes'); ok('solo los logrados', /Acuerdo de la altura 1\s*Logrado el [^\n]+\s*Primero, la palabra dada\./.test(an) && !/De otra|Versión/.test(an), an); }
+  await page.click('#ayc .antes summary'); await page.waitForTimeout(200);
+  await page.click('#ayc [data-i="falta"]'); ok('una sola «i», con todo', /Conviene hablarlo\. Si pasan 3 días[\s\S]*3 días más para responder/.test(await txt('#ayc [data-info="falta"]')) && await page.locator('#ayc [data-i^="lib"]').count() === 0);
+  await page.click('#ayc [data-libq="3.2"]'); ok('pregunta antes de proponer', /¿Proponer liberar su posición\?\s*Sí, proponer\s*No/.test(await txt('#ayc')), await txt('#ayc'));
+  if (process.env.FOTOS) await page.screenshot({ path: process.env.FOTOS + '/liberar.png', fullPage: true });
+  await page.click('#ayc [data-libq=""]'); ok('No no hace nada', !/¿Proponer liberar/.test(await txt('#ayc')) && await ev(() => st('m').liberar.every(l => !l.estado)));
+  await ev(() => { MSEL = { type: 'p', pid: '3.2' }; mdraw(); mcard(); }); ok('también en la ficha', /Falta la respuesta de/.test(await txt('#mcard')) && await page.locator('#mcard [data-libq]').count() === 1, await txt('#mcard'));
+  await ev(() => { MSEL = null; mdraw(); mcard(); });
   ok('ajena a la tríada no', /otras dos personas/.test(await t("liberarPosicion(T.w,'t1','3.2')")));
+  await ev(() => liberarPosicion(T.m, 't1', '3.2')); await ver('e'); await page.click('#ayc [data-libq="3.2"]');
+  ok('la segunda persona también confirma antes', /propone liberar su posición[\s\S]*¿Liberar su posición\? Recibe un correo y tiene 3 días más[\s\S]*Sí, estoy de acuerdo\s*No/.test(await txt('#ayc')) && await ev(() => st('m').liberar.every(l => l.estado !== 'Avisada')), await txt('#ayc')); await page.click('#ayc [data-libq=""]');
   ok('una propone, la otra confirma', /"avisada":false/.test(await t("liberarPosicion(T.m,'t1','3.2')")) && /"avisada":false/.test(await t("liberarPosicion(T.m,'t1','3.2')")) && /"avisada":true/.test(await t("liberarPosicion(T.e,'t1','3.2')")));
   await ver('d'); const lib = await txt('#ayc');
   ok('para conservar la posición hay que responder', /Para conservar tu posición hace falta responder/.test(lib) && await page.locator('#sigoBtn').count() === 0 && await page.locator('[data-resp="si"]').count() === 1, lib);
@@ -202,7 +215,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => goMap(M.me)); await page.waitForTimeout(500);
   ok('al tocarse se lee y se puede cambiar', /Modificar/.test(await txt('#mcard')) && /Sumar otro aporte/.test(await txt('#mcard')), await txt('#mcard'));
   await ver(''); ok('quien no entró lo lee sin botones', /El acuerdo/.test(await txt('#ayc')) && await page.locator('#ayc [data-resp], #ayc [data-acmod], #apEscribir').count() === 0, await txt('#ayc'));
-  await page.click('#ayc .acuerdo [data-i]'); await page.click('#ayc .acuerdo [data-hist]'); await page.waitForTimeout(200); ok('historial del acuerdo', /Acordado el/.test(await txt('.hist')) && /Primero, la palabra dada/.test(await txt('.hist')), await txt('.hist'));
+  await page.click('#ayc .antes summary'); await page.waitForTimeout(400); ok('acuerdos anteriores, también sin entrar', /Acuerdo de la altura 1/.test(await txt('#ayc .antes')) && /Primero, la palabra dada/.test(await txt('#ayc .antes')), await txt('#ayc'));
   // --- los borradores no chocan y otro árbol empieza vacío
   ok('otro árbol, nada escrito', await ev(() => { const o = readTrees_().filter(x => x.id !== 't1')[0]; const s = getState('', '', o.id).escritos; return !s.hecho && !Object.keys(s.aportes).length; }));
   await b.close(); console.log(fallas ? fallas + ' FALLAS' : 'TODO BIEN');

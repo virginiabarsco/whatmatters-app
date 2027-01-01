@@ -14,6 +14,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 | Prueba | 97 | https://whatmatters.pro/prueba |
 
 - La 97 (1 ene 2027, solo en la prueba; `0f5b75c`) tiene: códigos con la tríada, recompensas proyectadas (ver 5) y los recuadros «i» debajo del título. Falta que Virginia la revise. La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
+- `app/` tiene además, **sin publicar** (1 ene): el acuerdo esperando respuestas reordenado (ver 5) y la «i» junto al título de las recompensas.
 - La pestaña «Ajustes» de la planilla ya está creada.
 - **Revisión de la prueba (1 ene).** Virginia revisó lo que se ve con su sesión: la «i» de la altura, la ficha de una persona y de una posición, y las «i» de «Aportes y Acuerdos» y de «Lo que importa» en Mi perfil. Falta revisar lo que ve quien llega convocada.
 - La 93 y la 94 cambian la pantalla de entrada y hacen que el código entienda los nombres viejos y nuevos de la planilla. Falta que Virginia las revise.
@@ -100,8 +101,19 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 - Se proyecta a la altura más alta con alguien Aceptado, como si estuviera completa. Cada persona recibe 1 RCE, más media por cada altura anterior en la que también está. Solo Pagos por colaboración.
 - El valor de la RCE (USD 1.000, igual para todos los árboles) se cambia en la planilla, pestaña «Ajustes». Si la celda no tiene un número, vale 1.000.
 - En el árbol, cada persona Aceptada muestra nombre y monto, sin «USD»; si no entran los dos, se ven al acercarse, y un aviso abajo del dibujo lo dice: «Con «+» se ven los nombres y los montos» (en Social, «los nombres»). En la lista, el monto va una sola vez, en la columna de la altura que se proyecta.
+- El título de la cuenta lleva una «i» con la misma explicación que la de Social | Económica.
 - El título dice «al lograr el acuerdo de la altura N» o, si ya está logrado, «con el acuerdo de la altura N».
 - Totales para comprobar, con RCE de USD 1.000: altura 1, 3.000; altura 2, 10.500; altura 3, 33.000; altura 4, 100.500; altura 5, 303.000. Prueba: `test/regresion-recompensas.js`.
+
+### El acuerdo mientras espera respuestas (1 ene)
+
+- Orden dentro del acuerdo: el texto, la respuesta propia y «Respuestas que faltan».
+- «Acuerdos anteriores»: recuadro aparte, debajo del nuevo acuerdo, cerrado. Solo los logrados, uno por altura, con fecha y texto. Los cambios de redacción intermedios no se ven en la app (quedan en la planilla). Aparece solo si hay alguno; reemplaza a «Ver el acuerdo anterior» y al historial de versiones del acuerdo.
+- Sin responder: «Falta tu respuesta», las tres respuestas del mismo tamaño (en el celular, una debajo de otra) y «También puedes:» «Aportar» y «Modificar el acuerdo» (solo la semilla).
+- Después de responder: «También puedes:» «Aportar», «Cambiar mi respuesta» (las tres respuestas) y «Modificar el acuerdo».
+- «Respuestas que faltan»: una sola «i» con todo, y un nombre por renglón. A los 3 días, las otras dos personas de su tríada ven el enlace «Proponer liberar la posición», que pregunta antes. La segunda persona toca «Estoy de acuerdo» y también confirma, porque ahí sale el correo. Quién falta se dice solo ahí. Lo mismo en la ficha de quien falta.
+- La «i» del acuerdo: primero quién lo escribió, después «Opciones:».
+- Un acuerdo logrado no se modifica directamente: la semilla propone desde su tríada, en la altura siguiente (confirmado).
 
 ### Personas y correos
 

@@ -35,6 +35,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { MSEL = { type: 'p', pid: '2.3' }; mdraw(); mcard(); }); f = await txt('#ficha');
   ok('persona de las ramas', /A2 T2 P2\.3/.test(f) && /Pago por colaboración: 1 RCE × USD 1\.000/.test(f), f);
   ok('altura 2: no hace falta el aviso', !(await page.locator('#mver').isVisible()));
+  await page.click('[data-i="eco-c"]'); ok('la cuenta tiene su «i», con la misma explicación', await ev(() => !$('[data-info="eco-c"]').hidden && $('[data-info="eco-c"]').textContent === $('[data-info="eco"]').textContent && $('[data-info="eco"]').hidden)); await foto('cuenta-i'); await page.click('[data-i="eco-c"]');
   // recuadro largo
   await page.click('[data-i="eco"]');
   const i = await ev(() => { const x = document.querySelector('[data-info="eco"]'), r = x.getBoundingClientRect(), v = document.querySelector('.vistas .fila').getBoundingClientRect(); return { h: r.height, sigue: x.classList.contains('sigue'), debajo: r.top >= v.bottom, antes: r.bottom <= document.querySelector('#map').getBoundingClientRect().top }; });

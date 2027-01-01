@@ -44,25 +44,25 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   // --- primer acuerdo: quien escribió, quien responde
   await ev(() => guardarAcuerdo(T.w, 't1', 'La palabra.', [], '', [], ''));
   await ver('w'); let a = await txt('#ayc');
-  ok('quien escribió: sin responder, con Modificar', /Faltan? \d respuestas?\./.test(a) && !/Escribiste el acuerdo el/.test(a) && !/Respondieron/.test(a) && !/Respondiste/.test(a) && await page.locator('#ayc [data-resp]').count() === 0 && await page.locator('#ayc [data-acmod]').innerText() === 'Modificar el acuerdo', a);
+  ok('quien escribió: sin responder, con Modificar', /Respuestas que faltan/.test(a) && !/Escribiste el acuerdo el/.test(a) && !/Respondieron/.test(a) && !/Respondiste/.test(a) && await page.locator('#ayc [data-resp]').count() === 0 && await page.locator('#ayc [data-acmod]').innerText() === 'Modificar el acuerdo', a);
   await ver('v'); a = await txt('#ayc');
-  ok('quien responde: cuatro botones y, por ser de la semilla, Modificar', /Faltan \d respuestas\./.test(a) && !/tu respuesta y/.test(a) && await page.locator('#ayc .resp4 button').allInnerTexts().then(l => l.join('|')) === 'De acuerdo|Aportar|Sigo, con una reserva|Tomo otro camino' && await page.locator('#ayc [data-acmod]').count() === 1, a);
+  ok('quien responde: tres respuestas, Aportar y, por ser de la semilla, Modificar', /Falta tu respuesta\./.test(a) && /Respuestas que faltan/.test(a) && !/tu respuesta y/.test(a) && await page.locator('#ayc .resp3 button').allInnerTexts().then(l => l.join('|')) === 'De acuerdo|Sigo, con una reserva|Tomo otro camino' && /También puedes:/.test(a) && await page.locator('#ayc .acuerdo .btns button').allInnerTexts().then(l => l.join('|')) === 'Aportar|Modificar el acuerdo' && await page.locator('#ayc [data-acmod]').count() === 1, a);
   await page.screenshot({ path: SHOT('resp-cuatro'), fullPage: true });
   await clic('#ayc .acuerdo [data-i]'); a = await txt('#ayc .info:not([hidden])');
-  ok('la «i» explica los botones, quién falta y quién escribió', /De acuerdo:/.test(a) && /Tomo otro camino:/.test(a) && /tu respuesta y la de/.test(a) && /Escrito por/.test(a), a);
+  ok('la «i»: primero quién escribió, después las opciones, sin repetir quién falta', /^Escrito por[^\n]*\n+Opciones:\n+De acuerdo:/.test(a) && /Tomo otro camino:/.test(a) && !/Falta/.test(a), a);
   await page.screenshot({ path: SHOT('info-acuerdo'), fullPage: true });
   await clic('#ayc .acuerdo [data-i]'); ok('la «i» se cierra', await page.locator('#ayc .acuerdo .info:not([hidden])').count() === 0);
   const n = await ev(() => nm());
-  await clic('#ayc .resp4 [data-aportar]');
+  await clic('#ayc .acuerdo [data-aportar]');
   ok('Aportar abre uno nuevo', await page.inputValue('#escTxt') === '' && /La palabra\./.test(await txt('#mcard')));
   await page.fill('#escTxt', 'Sumo los plazos'); await clic('#escForm button[type=submit]');
   ok('avisa a quien escribió', (await ev(x => desde(x), n)).join() === 'w@x.com Virginia Barsco sumó un aporte · «Confianza»' || /^w@x\.com .*sumó un aporte/.test((await ev(x => desde(x), n)).join()), (await ev(x => desde(x), n)).join());
   ok('aportar no es responder', await ev(() => st('v').prox.mia === '' && st('v').aportes['1'].lista.length === 3));
-  await ver('v'); await clic('#ayc .resp4 [data-resp="si"]'); a = await txt('#ayc');
-  ok('después de responder', /Respondiste que estás de acuerdo\./.test(a) && /Cambiar mi respuesta/.test(a) && await page.locator('#ayc .resp4').count() === 0 && await page.locator('#ayc [data-aportar]').count() >= 1, a);
-  await clic('#ayc [data-cambiar]'); ok('cambiar la respuesta trae los botones', await page.locator('#ayc .resp4 button').count() === 4);
+  await ver('v'); await clic('#ayc .resp3 [data-resp="si"]'); a = await txt('#ayc');
+  ok('después de responder', /Respondiste que estás de acuerdo\./.test(a) && /Cambiar mi respuesta/.test(a) && await page.locator('#ayc .resp3').count() === 0 && /También puedes:/.test(a) && await page.locator('#ayc .acuerdo .btns button.ghost').allInnerTexts().then(l => l.join('|')) === 'Aportar|Cambiar mi respuesta|Modificar el acuerdo', a);
+  await clic('#ayc [data-cambiar]'); ok('cambiar la respuesta trae las tres respuestas, sin Aportar', await page.locator('#ayc .resp3 button').allInnerTexts().then(l => l.join('|')) === 'De acuerdo|Sigo, con una reserva|Tomo otro camino');
   // --- reserva
-  await clic('#ayc .resp4 [data-resp="reserva"]');
+  await clic('#ayc .resp3 [data-resp="reserva"]');
   ok('el formulario de la reserva', /Tu reserva/.test(await txt('#mcard')) && /¿Qué convendría tener en cuenta más adelante\?/.test(await txt('#mcard')) && !/a la vista/.test(await txt('#mcard')), await txt('#mcard'));
   await page.fill('#escTxt', 'Los plazos'); await clic('#escForm button[type=submit]');
   await ev(() => responder(T.m, 't1', 'si', '', st('m').prox.id));
@@ -93,7 +93,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('dice reservas y deja sumar otra', /sigues, con reservas\./.test(a) && await page.locator('.lista.obj [data-resp="reserva"]').count() === 1, a);
   await clic('.lista.obj [data-resp="reserva"]'); ok('la nueva empieza vacía', await page.inputValue('#escTxt') === ''); await page.fill('#escTxt', 'Matiz tres'); await clic('#escForm button[type=submit]');
   ok('tres reservas', await ev(() => st('v').reservas.filter(r => r.mio && !r.borrada).length === 3));
-  await ver('v'); await clic('#ayc [data-cambiar]'); await clic('#ayc .resp4 [data-resp="si"]'); a = await txt('#ayc');
+  await ver('v'); await clic('#ayc [data-cambiar]'); await clic('#ayc .resp3 [data-resp="si"]'); a = await txt('#ayc');
   ok('avisa antes de pasar a de acuerdo', /Al pasar a estar de acuerdo, se borran tus reservas\./.test(a) && await ev(() => st('v').prox.mia === 'reserva'), a);
   await page.screenshot({ path: SHOT('resp-varias'), fullPage: true });
   await clic('#ayc [data-resp="si"][data-conf]');
