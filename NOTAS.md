@@ -115,6 +115,15 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 - La «i» del acuerdo: primero quién lo escribió, después «Opciones:».
 - Un acuerdo logrado no se modifica directamente: la semilla propone desde su tríada, en la altura siguiente (confirmado).
 
+### Cada acuerdo con su altura (1 ene)
+
+- Los títulos dicen siempre la altura: «Acuerdo logrado de la altura N», «Acuerdo de la altura N», «Tu aporte para el acuerdo de la altura N», «Propuestas para el acuerdo de la altura N». La «i» del logrado: quién lo escribió y cuándo se logró.
+- Cada aporte es para el primer acuerdo sin lograr en el que participa quien lo escribe. Debajo del acuerdo logrado (y en «Acuerdos anteriores»): «Aportes para este acuerdo», cerrado.
+- Logrado el acuerdo, sus aportes ya no se modifican; borrar se puede siempre (desde la ficha) y queda «Borrado el».
+- El botón «Escribir el acuerdo de la altura N» aparece al final de las propuestas recién cuando llegan las tres, solo para la semilla; antes, un renglón dice cuándo se escribe.
+- Correos y novedades del acuerdo nombran la altura: «escribió el acuerdo de la altura N».
+- Aporte es de una persona, propuesta de una tríada, acuerdo del árbol: la «i» de «Aportes y Acuerdos» lo explica (propuesta, desde la altura 2).
+
 ### Personas y correos
 
 - Al entrar: nombre, apodo opcional (hasta 12 caracteres), de uno a tres temas en «Lo que importa» y ciudad. El punto de encuentro se carga en Mi perfil.

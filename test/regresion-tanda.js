@@ -49,12 +49,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ver('v'); ok('antes de logrado: Modificar el acuerdo', /Modificar el acuerdo/.test(await txt('#ayc')), await txt('#ayc'));
   await ev(() => { const id = st('w').prox.id; responder(T.w, 't1', 'si', '', id); responder(T.m, 't1', 'si', '', id); login('a', 'a@x.com'); });
   await ver('v'); a = await txt('#ayc');
-  ok('logrado: la semilla ve Escribir el nuevo acuerdo', /Escribir el nuevo acuerdo/.test(a), a);
+  ok('sin las tres propuestas no hay botón, y dice cuándo', !/Escribir el acuerdo de la altura 2/.test(a) && /Cuando lleguen las tres propuestas, la semilla escribe el acuerdo de la altura 2\./.test(a), a);
   ok('altura', /Altura:/.test(await txt('.ficha')) && !/lcance/.test(await ev(() => document.body.innerText)), await txt('.ficha'));
-  await clic('#ayc [data-faltan]'); a = await txt('#ayc');
-  ok('al tocar dice qué propuestas faltan', /Faltan las propuestas de A2 T1, A2 T2 y A2 T3\./.test(a), a);
   await page.screenshot({ path: SHOT('t-acuerdo'), fullPage: true });
-  ok('solo para la semilla', (await ver('a'), !/Escribir el nuevo acuerdo/.test(await txt('#ayc'))), await txt('#ayc'));
   // al tocar la posición vacía
   await ver('v'); await ev(() => goMap('1.3')); await page.waitForTimeout(900);
   const pos = await ev(() => ({ f: $('#ficha').getBoundingClientRect().top, c: $('.cabeza').getBoundingClientRect().bottom, t: $('#ficha').innerText }));

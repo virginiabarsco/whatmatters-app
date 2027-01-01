@@ -54,7 +54,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   await ev(() => document.querySelector('#zfit').click());
   ok('Todo vuelve al árbol entero', await ev(() => MV.focus === '' && !MSEL));
   const u = await ev(() => { var un = MHITS.unions.find(x => x.b === ''); var c = un.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return MSEL; });
-  ok('tocar el centro del árbol lleva al acuerdo', u === null && /El acuerdo/.test(await ev(() => $('#mcard').textContent)), await ev(() => $('#mcard').textContent));
+  ok('tocar el centro del árbol lleva al acuerdo', u === null && /Acuerdo logrado de la altura 1/.test(await ev(() => $('#mcard').textContent)), await ev(() => $('#mcard').textContent));
   // como w (posición 2): su tríada del alcance 3 (2.1.2, 2.1.3) queda adentro de 2.1, que lleva un + y al tocarlo se acerca
   await ev(() => { ['2.2', '2.3'].forEach(function (p) { putRow_(sheet_(), HEAD, sheet_().getLastRow() + 1, pad_([p, 2, 'C', p + '@x.com', '2', 'Aceptada', new Date(), new Date(), '', 't1']), FORMATS[0]); }); TOKEN = T['w@x.com']; lsSet('wm_red_token', TOKEN); LAST_STATE = ''; MSEL = null; MV.z = 0; return load(); }); await page.waitForTimeout(500);
   const w = await ev(() => { var l = MHITS.leaves.find(x => x.more); if (!l) return null; var c = l.pts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]); mtap(c[0], c[1]); return l.slot; });

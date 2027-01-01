@@ -78,7 +78,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('avisa antes de borrar', /Al borrar tu reserva, pasas a estar de acuerdo\./.test(await txt('.lista.obj')));
   await page.screenshot({ path: SHOT('resp-reserva'), fullPage: true });
   await clic('[data-resbok]'); e = await ev(() => st('v')); await clic('#ayc .acuerdo.hecho [data-i]'); a = await txt('#ayc');
-  ok('borrar la reserva es estar de acuerdo', e.hecho.si === 3 && e.hecho.reservas === 0 && !!e.reservas[0].borrada && !/Los plazos de cada/.test(await ev(() => hoja())) && /logrado el [^\n]*(\n|$)/.test(a) && !/con reservas|de acuerdo ·/.test(a) && /Reserva borrada el/.test(a), JSON.stringify(e.hecho) + a);
+  ok('borrar la reserva es estar de acuerdo', e.hecho.si === 3 && e.hecho.reservas === 0 && !!e.reservas[0].borrada && !/Los plazos de cada/.test(await ev(() => hoja())) && /Logrado el [^\n]*(\n|$)/.test(a) && !/con reservas|de acuerdo ·/.test(a) && /Reserva borrada el/.test(a), JSON.stringify(e.hecho) + a);
   // --- varias reservas
   ok('después de hecho se suman reservas', (await ev(() => { responder(T.v, 't1', 'reserva', 'Primera', ''); responder(T.v, 't1', 'reserva', 'Segunda', ''); return st('v').reservas.filter(r => r.mio && !r.borrada).map(r => r.t).join(); })) === 'Segunda,Primera');
   await ver('v'); await clic('.lista.obj [data-borrar]'); ok('si quedan otras, no habla de estar de acuerdo', /¿Borrar esta reserva\?/.test(await txt('.lista.obj')));
@@ -100,7 +100,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('de acuerdo borra las reservas y queda la constancia', await ev(() => st('v').prox.mia === 'si' && !st('v').reservas.some(r => r.mio && !r.borrada) && !/Matiz/.test(hoja())), await ev(() => JSON.stringify(st('v').prox)));
   // --- aportes en la ficha
   await ver('v'); await ev(() => { MSEL = { type: 'p', pid: M.me }; mdraw(); mcard(); }); await page.waitForTimeout(300); a = await txt('#mcard');
-  ok('ficha propia: todos, con fecha, y borrar', /Aportes de Virginia/.test(a) && /Borrado el/.test(a) && a.indexOf('Sumo los plazos') < a.indexOf('Aporte uno cambiado') && await page.locator('#mcard [data-apmod]').count() === 2 && !/versiones/.test(a), a);
+  ok('ficha propia: todos, con fecha, y borrar', /Aportes de Virginia/.test(a) && /Borrado el/.test(a) && a.indexOf('Sumo los plazos') < a.indexOf('Aporte uno cambiado') && await page.locator('#mcard [data-apmod]').count() === 0 && await page.locator('#mcard [data-borrar]').count() === 2 && /Escribir mi aporte para el acuerdo de la altura 2/.test(a) && !/versiones/.test(a), a);
   await page.screenshot({ path: SHOT('resp-ficha'), fullPage: true });
   await clic('#mcard [data-borrar]'); await clic('[data-apbok]'); ok('borrar desde la pantalla', await ev(() => st('v').aportes['1'].lista.filter(x => x.borrado).length === 2));
   await ver('w'); await ev(() => goMap('1')); await page.waitForTimeout(600);
