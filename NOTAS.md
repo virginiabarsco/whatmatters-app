@@ -11,10 +11,10 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 | | Versión | Dirección |
 |---|---|---|
 | Principal | 92 | https://whatmatters.pro |
-| Prueba | 97 | https://whatmatters.pro/prueba |
+| Prueba | 98 | https://whatmatters.pro/prueba |
 
 - La 97 (1 ene 2027, solo en la prueba; `0f5b75c`) tiene: códigos con la tríada, recompensas proyectadas (ver 5) y los recuadros «i» debajo del título. Falta que Virginia la revise. La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
-- `app/` tiene además, **sin publicar** (1 ene): el acuerdo esperando respuestas reordenado (ver 5) y la «i» junto al título de las recompensas.
+- La 98 (1 ene, solo en la prueba; `b42c488`) suma: el acuerdo esperando respuestas reordenado, «Respuestas que faltan» con confirmación, «Acuerdos anteriores» (ver 5) y la «i» junto al título de las recompensas. Falta que Virginia la revise. En sus árboles de prueba todavía no hay ningún acuerdo anterior para ver.
 - La pestaña «Ajustes» de la planilla ya está creada.
 - **Revisión de la prueba (1 ene).** Virginia revisó lo que se ve con su sesión: la «i» de la altura, la ficha de una persona y de una posición, y las «i» de «Aportes y Acuerdos» y de «Lo que importa» en Mi perfil. Falta revisar lo que ve quien llega convocada.
 - La 93 y la 94 cambian la pantalla de entrada y hacen que el código entienda los nombres viejos y nuevos de la planilla. Falta que Virginia las revise.
@@ -26,7 +26,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 
 ## 2. Lo próximo
 
-1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (97). Las reglas están en el doc, sección 5; lo que falta definir, en la 9. Falta que Virginia las revise ahí.
+1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (98). Las reglas están en el doc, sección 5; lo que falta definir, en la 9. Falta que Virginia las revise ahí.
 2. **«Cómo funciona»** se cierra después, porque depende de lo que se defina. El texto es de Virginia y está en un [doc de Drive](https://docs.google.com/document/d/1jZ_fQCDhLMFeybBCfuNAI2zflYVRkz4X2uSP0e1kRH0/edit). La hoja «Cómo se juega» de la planilla se reescribe con el mismo texto, más largo; hoy está atrasada. Al cerrarlo, cambiar también el lema de `README.md` y el de la hoja (`ordenarPlanilla` en `Code.gs`). **No ejecutar `ordenarPlanilla` antes.** «Tronco» y «Ramas» ya se usan en la cuenta de las recompensas (decidido el 1 ene); en el resto de la app, «Tronco» espera a ese texto. La pantalla tiene que decir que el fruto todavía no está en la app y que las recompensas son una proyección.
 3. **Una tríada de personas reales** cuando estén las recompensas proyectadas, para ver si alguien nuevo entiende la app.
 
