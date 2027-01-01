@@ -27,6 +27,8 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 
 ## 2. Lo próximo
 
+- **Pendiente de revisar de la 99 (1 ene):** las pantallas de «cada acuerdo con su altura» en «Familia que se elige» (entre ellas, «Aporte 2» en «Aportes para este acuerdo»), y el texto de los correos y novedades la próxima vez que se escriba un acuerdo de verdad.
+
 1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (desde la 97). Las reglas están en el doc, sección 5; lo que falta definir, en la 9. Falta que Virginia las revise ahí.
 2. **«Cómo funciona»** se cierra después, porque depende de lo que se defina. El texto es de Virginia y está en un [doc de Drive](https://docs.google.com/document/d/1jZ_fQCDhLMFeybBCfuNAI2zflYVRkz4X2uSP0e1kRH0/edit). La hoja «Cómo se juega» de la planilla se reescribe con el mismo texto, más largo; hoy está atrasada. Al cerrarlo, cambiar también el lema de `README.md` y el de la hoja (`ordenarPlanilla` en `Code.gs`). **No ejecutar `ordenarPlanilla` antes.** «Tronco» y «Ramas» ya se usan en la cuenta de las recompensas (decidido el 1 ene); en el resto de la app, «Tronco» espera a ese texto. La pantalla tiene que decir que el fruto todavía no está en la app y que las recompensas son una proyección.
 3. **Una tríada de personas reales** cuando estén las recompensas proyectadas, para ver si alguien nuevo entiende la app.
