@@ -27,6 +27,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 
 ## 2. Lo próximo
 
+- **Programado, sin publicar (sale con la próxima versión de la prueba):** el título del acuerdo mide 18, igual que los demás de «Aportes y Acuerdos».
 - **Pendiente de revisar de la 99 (1 ene):** las pantallas de «cada acuerdo con su altura» en «Familia que se elige» (entre ellas, «Aporte 2» en «Aportes para este acuerdo»), y el texto de los correos y novedades la próxima vez que se escriba un acuerdo de verdad.
 
 1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (desde la 97). Las reglas están en el doc, sección 5; lo que falta definir, en la 9. Falta que Virginia las revise ahí.
