@@ -27,7 +27,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 
 ## 2. Lo próximo
 
-- **Programado, sin publicar (sale con la próxima versión de la prueba):** el título del acuerdo mide 18, igual que los demás de «Aportes y Acuerdos».
+- **Publicado en la prueba, por revisar (1 ene, solo pantallas, `36b2e50`; Apps Script sigue en la 99):** la pestaña «Red»; «Tu árbol» y «Más árboles» con el mismo formato (solo la segunda se despliega; con el primer bosque suman «y bosques»); vistas «Fractal | Lista», cada una con su «i»; la leyenda sigue bajo el fractal y los filtros de la Lista llevan la muestra de cada estado; en la Lista las posiciones van pintadas por estado, las propias con borde cian y lo que no es posición en gris; «Ver en el fractal» y demás frases donde «árbol» era el dibujo; el título del acuerdo mide 18. Donde estas notas dicen «Árbol | Lista» o «Árboles» en las pestañas, vale esto. Falta que Virginia la revise.
 - **Pendiente de revisar de la 99 (1 ene):** las pantallas de «cada acuerdo con su altura» en «Familia que se elige» (entre ellas, «Aporte 2» en «Aportes para este acuerdo»), y el texto de los correos y novedades la próxima vez que se escriba un acuerdo de verdad.
 
 1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (desde la 97). Las reglas están en el doc, sección 5; lo que falta definir, en la 9. Falta que Virginia las revise ahí.
@@ -88,12 +88,12 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 - El recuadro de la «i» se abre **debajo del título**. Si el renglón de la «i» es parte de los datos que explica (la altura del árbol, la ficha de una persona o posición, la convocatoria), se abre debajo de esos datos, para no partirlos (decidido el 1 ene). Si el texto es largo, ocupa hasta un tercio de la pantalla y se lee deslizando; una flechita muestra que sigue.
 - **En cada pantalla nueva o que se cambie, revisar que se pueda saber qué es cada cosa y qué hay que hacer**, donde pueda hacer falta y sin cargar la pantalla: la explicación va en el botoncito «i» (criterio de Virginia, 30 dic).
 - Si un botón lleva a una acción, el espacio para hacerla queda arriba del todo, debajo de lo fijo. Para escribir: primero el recuadro, después «Para tener en cuenta».
-- Fijo arriba: logo, nombre de la persona (abre el perfil), «Salir» y las pestañas **Árboles · Acciones · Novedades**.
+- Fijo arriba: logo, nombre de la persona (abre el perfil), «Salir» y las pestañas **Red · Acciones · Novedades**.
 - Oscuro ciberpunk y claro solarpunk, con el mismo ancho (640 px) y sin que nada se mueva al cambiar. El mapa de fondo va solo en la bienvenida. El nombre se escribe «WhatMatters», no en mayúsculas.
 
 ### El árbol
 
-- Dos vistas: **Árbol** y **Lista**. El árbol es un triángulo de Sierpinski orientado como el símbolo de play, igual que el logo. Los triángulos que apuntan como el play son personas; los que apuntan al revés son uniones.
+- Dos vistas: **Fractal** y **Lista**, con una «i» que explica la que se está viendo. El árbol es un triángulo de Sierpinski orientado como el símbolo de play, igual que el logo. Los triángulos que apuntan como el play son personas; los que apuntan al revés son uniones.
 - Debajo, otra fila: **Social** y **Económica**, con una «i» que se abre debajo de los botones en las dos. Siempre se abre en Social. Cambia solo la vista, no el árbol.
 - El tamaño muestra la altura y el color, el estado: naranja pleno (Aceptada), suave con borde punteado (Convocada), solo borde (Por convocar). Cian: las posiciones propias y las de la persona que se toca.
 - Se dibuja hasta la altura más alta con alguien Aceptado. Una posición vacía nunca se divide. Numeración en sentido horario: la persona que sigue queda en su esquina y .2 y .3 ocupan las otras dos.
