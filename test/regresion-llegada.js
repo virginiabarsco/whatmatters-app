@@ -25,7 +25,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('correo de acceso nuevo', /te convocó a su tríada del árbol «Confianza»\. Con este botón puedes ver la convocatoria\./.test(c1) && />Ver la convocatoria</.test(c1) && !/ocupas tu posición/.test(c1), c1);
   await ev(() => { INV = ''; TOKEN = ''; LOGIN = null; ACC = ACCK; ACCN = entrarConEnlace(ACCK); LAST_STATE = ''; return load(); }); await espera();
   let t = await texto();
-  ok('entrada por el botón de acceso', /te convocó a su tríada/.test(t) && /Árbol: Confianza · Todo el planeta/.test(t) && /Tu tríada: A2 T2 · Ana, Carla y tú\n/.test(t) && /Tu posición: A2 P2\.2/.test(t) && /Aceptar/.test(t) && /Ahora no/.test(t), t);
+  ok('entrada por el botón de acceso', /te convocó a su tríada/.test(t) && /Árbol: Confianza · Todo el planeta/.test(t) && /Tu tríada: A2 T2 · Ana, Carla y tú\n/.test(t) && /Tu posición: A2 T2 P2\.2/.test(t) && /Aceptar/.test(t) && /Ahora no/.test(t), t);
   await page.click('[data-i="llega"]'); t = await texto();
   ok('la «i» explica tríada y códigos', /Una tríada son tres personas/.test(t) && /Por ejemplo, A2\./.test(t) && /Por ejemplo, T2\./.test(t) && /Por ejemplo, P2\.2\./.test(t), t);
   await foto('llegada-acceso', '#app .card');
@@ -43,7 +43,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('código equivocado no muestra nada', !/te convocó/.test(await texto()));
   await page.fill('#codeIn', code); await page.click('#codeForm button[type=submit]'); await espera();
   t = await texto();
-  ok('con el código se ve la convocatoria', /te convocó a su tríada/.test(t) && /Tu posición: A2 P3\.2/.test(t) && /hacer tu aporte/.test(t) && /Aceptar/.test(t) && await page.locator('#codeIn').count() === 0, t);
+  ok('con el código se ve la convocatoria', /te convocó a su tríada/.test(t) && /Tu posición: A2 T3 P3\.2/.test(t) && /hacer tu aporte/.test(t) && /Aceptar/.test(t) && await page.locator('#codeIn').count() === 0, t);
   await foto('llegada-codigo', '#app .card');
   await page.click('[data-noac="cod"]'); await page.click('[data-noacsi="cod"]'); await espera();
   ok('«Ahora no» con código', await ev(() => !readAll_(true).some(r => r.correo === 'dos@x.com') && !LOGIN), await texto());
@@ -58,7 +58,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   // con la sesión abierta y ya en otro árbol
   await ev(() => { const r = plantarArbol(T.v, 'w@x.com', ''); window.OTRO = r.arbol; INV = ultimo().body.match(/inv=([a-f0-9]{40})/)[1]; TOKEN = T.w; ARBOL = r.arbol; LOGIN = null; ACCN = null; NAV = 'arboles'; LAST_STATE = ''; return load(); }); await espera();
   t = await texto();
-  ok('con sesión abierta: mismos datos', /Tu tríada: A1 · .+ y tú · Falta 1 persona/.test(t) && /Este árbol todavía no tiene tema ni lugar/.test(t) && /Ya estás en otro árbol/.test(t) && await page.locator('[data-i="llega"]').count() === 1, t);
+  ok('con sesión abierta: mismos datos', /Tu tríada: A1 T1 · .+ y tú · Falta 1 persona/.test(t) && /Este árbol todavía no tiene tema ni lugar/.test(t) && /Ya estás en otro árbol/.test(t) && await page.locator('[data-i="llega"]').count() === 1, t);
   await ev(() => { TOKEN = ''; INV = ''; S.invitacion = null; });
   // 3. semilla sin tema, por el correo de convocatoria
   await ev(() => {
@@ -67,9 +67,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   }).catch(e => console.log('aviso semilla:', e.message));
   await espera(); t = await texto();
   ok('semilla: texto sin tema', /Este árbol todavía no tiene tema ni lugar: los acuerdan las tres personas de la semilla\. Después, cada una puede hacer su aporte\./.test(t) && !/sobre el tema/.test(t), t);
-  ok('semilla: A1, falta una, sin árbol', /Tu tríada: A1 · .+ y tú · Falta 1 persona/.test(t) && /Tu posición: A1 P2/.test(t), t);
+  ok('semilla: A1, falta una, sin árbol', /Tu tríada: A1 T1 · .+ y tú · Falta 1 persona/.test(t) && /Tu posición: A1 T1 P2/.test(t), t);
   await page.click('[data-i="llega"]'); t = await texto();
-  ok('semilla: sin renglón de T', !/T identifica/.test(t) && /Por ejemplo, P2\./.test(t), t);
+  ok('semilla: la «i» muestra las tres letras', /T identifica la tríada\. Por ejemplo, T1\./.test(t) && /Por ejemplo, P2\./.test(t), t);
   await foto('llegada-semilla', '#app .card');
   // ficha y encabezado
   const debajo = (caja, dato) => page.evaluate(([c, d]) => document.querySelector(d).getBoundingClientRect().bottom <= document.querySelector(c).getBoundingClientRect().top + 1, [caja, dato]);
@@ -80,8 +80,8 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await foto('encabezado', '.ficha');
   await ev(() => { MSEL = { type: 'p', pid: '1' }; mdraw(); mcard(); }); await page.click('[data-i="f-1"]');
   const f = await page.locator('#ficha').innerText();
-  ok('ficha con altura y «i»', /Está en A1 P1 · A2 P1\.1/.test(f) && /Por ejemplo, P1\./.test(f) && !/T identifica/.test(f), f);
-  ok('ficha: el recuadro va debajo de «Está en»', await debajo('[data-info="f-1"]', '#ficha > span.small.muted'), '');
+  ok('ficha con altura y «i»', /A1 T1 P1\s+A2 T1 P1\.1/.test(f) && /Por ejemplo, P1\./.test(f) && /T identifica/.test(f), f);
+  ok('ficha: el recuadro va debajo de los códigos', await debajo('[data-info="f-1"]', '#ficha > .codigos'), '');
   await foto('ficha', '#ficha');
   // recordatorio
   ok('texto del recordatorio', await ev(() => revisarRespuestas_.toString().includes('por ahora espera su respuesta. Conviene hablarlo.') && !revisarRespuestas_.toString().includes('con ella o con él')));

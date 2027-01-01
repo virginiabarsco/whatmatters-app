@@ -1,6 +1,6 @@
 # WhatMatters · notas de la app
 
-Para retomar el trabajo en una conversación nueva. Última actualización: 30 de diciembre de 2026.
+Para retomar el trabajo en una conversación nueva. Última actualización: 1 de enero de 2027.
 
 - **Reglas y vocabulario de WhatMatters** (árbol, acuerdos, recompensas, bosque): doc [WhatMatters: el árbol, el bosque y cómo se decide](https://claude.ai/artifact/M23v9skuGWTJodWadzrLT1). Es la única fuente de las reglas; lo reemplazado está en [WhatMatters: historial de reglas](https://claude.ai/artifact/HbWKHASicTRXA9ThiU9YPm). Si estas notas y el doc dicen algo distinto, vale el doc.
 - **Estas notas:** estado de la app, lo pendiente, cómo se ve y cómo se publica.
@@ -13,19 +13,21 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 | Principal | 92 | https://whatmatters.pro |
 | Prueba | 96 | https://whatmatters.pro/prueba |
 
-- `app/` es igual a lo publicado en la prueba. La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
+- `app/` tiene la versión siguiente, **sin publicar**: códigos con la tríada y recompensas proyectadas (ver 5). La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
+- **Al publicarla,** la app crea sola la pestaña «Ajustes» de la planilla, sin tocar las demás.
+- **Revisión de la prueba (1 ene).** Virginia revisó lo que se ve con su sesión: la «i» de la altura, la ficha de una persona y de una posición, y las «i» de «Aportes y Acuerdos» y de «Lo que importa» en Mi perfil. Falta revisar lo que ve quien llega convocada.
 - La 93 y la 94 cambian la pantalla de entrada y hacen que el código entienda los nombres viejos y nuevos de la planilla. Falta que Virginia las revise.
-- La 95 (30 dic) tiene, y falta que Virginia revise: una sola pantalla para quien llega convocada (correo de convocatoria y «Tu acceso», con «Aceptar» y «Ahora no»); botón «i» en esa pantalla, en la ficha de una persona o posición y junto a la altura del árbol; la ficha muestra altura y posición («Está en A1 P1 · A2 P1.1»); «Completa»; el correo «Tu acceso» de quien todavía no aceptó. A quien llega convocada no se le ofrece «Quiero sumarme».
-- La 96 (30 dic) tiene, y falta que Virginia revise: los recuadros «i» se abren debajo de lo que explican; texto nuevo de la «i» de la altura; la convocatoria a una semilla sin tema dice que el tema y el lugar los acuerdan las tres personas; desde «Entrar», la convocatoria se ve recién después de escribir el código; «hacer tu aporte»; quien ya está en otro árbol con la sesión abierta ve los mismos datos de la convocatoria. El texto de la hoja «Cómo se juega» dice «Tronco», pero la hoja todavía no se reescribió, así que no se ve.
+- La 95 (30 dic) tiene: una sola pantalla para quien llega convocada (correo de convocatoria y «Tu acceso», con «Aceptar» y «Ahora no»); botón «i» en esa pantalla, en la ficha de una persona o posición y junto a la altura del árbol; la ficha muestra altura y posición («Está en A1 P1 · A2 P1.1»); «Completa»; el correo «Tu acceso» de quien todavía no aceptó. A quien llega convocada no se le ofrece «Quiero sumarme».
+- La 96 (30 dic) tiene: los recuadros «i» se abren debajo de lo que explican; texto nuevo de la «i» de la altura; la convocatoria a una semilla sin tema dice que el tema y el lugar los acuerdan las tres personas; desde «Entrar», la convocatoria se ve recién después de escribir el código; «hacer tu aporte»; quien ya está en otro árbol con la sesión abierta ve los mismos datos de la convocatoria. El texto de la hoja «Cómo se juega» dice «Tronco», pero la hoja todavía no se reescribió, así que no se ve.
 - El correo «todavía no respondió» nuevo ya vale para todas las personas, porque sale de la tarea diaria.
 - Copia de seguridad de la planilla en Drive: «WhatMatters planilla — copia antes de pasar a la principal (26 dic 2026)».
 - Hoy la usan Virginia y amistades, sobre todo con cuentas propias de ella. Ningún árbol pasa de la altura 2 completa.
 
 ## 2. Lo próximo
 
-1. **Recompensas simuladas (el próximo bloque).** Las reglas están en el doc, sección 5; lo que falta definir, en la 9. Hoja de cálculo de referencia: [Prototipo IE v2](https://docs.google.com/spreadsheets/d/1HsPYVoexnDeQD9J9IS-3__TrJ3XwUGD4B6nlv6xoPPI/edit), pestañas «Fracciones», «Cálculo RCE» y «Dist. A2» a «Dist. N5». Conversar primero las pantallas con Opus; programar con Sonnet.
-2. **«Cómo funciona»** se cierra después, porque depende de lo que se defina. El texto es de Virginia y está en un [doc de Drive](https://docs.google.com/document/d/1jZ_fQCDhLMFeybBCfuNAI2zflYVRkz4X2uSP0e1kRH0/edit). La hoja «Cómo se juega» de la planilla se reescribe con el mismo texto, más largo; hoy está atrasada. Al cerrarlo, cambiar también el lema de `README.md` y el de la hoja (`ordenarPlanilla` en `Code.gs`). **No ejecutar `ordenarPlanilla` antes.** «Tronco» (nombre de la semilla cuando se completa A2) se muestra recién con ese texto (decidido el 30 dic). La pantalla tiene que decir que el fruto y las recompensas todavía no están en la app.
-3. **Una tríada de personas reales** cuando estén las recompensas simuladas, para ver si alguien nuevo entiende la app.
+1. **Recompensas proyectadas (se llaman así, no «simuladas»).** Programadas, sin publicar. Las reglas están en el doc, sección 5; lo que falta definir, en la 9. Falta pasarlas a la prueba cuando Virginia lo pida y que las revise ahí.
+2. **«Cómo funciona»** se cierra después, porque depende de lo que se defina. El texto es de Virginia y está en un [doc de Drive](https://docs.google.com/document/d/1jZ_fQCDhLMFeybBCfuNAI2zflYVRkz4X2uSP0e1kRH0/edit). La hoja «Cómo se juega» de la planilla se reescribe con el mismo texto, más largo; hoy está atrasada. Al cerrarlo, cambiar también el lema de `README.md` y el de la hoja (`ordenarPlanilla` en `Code.gs`). **No ejecutar `ordenarPlanilla` antes.** «Tronco» y «Ramas» ya se usan en la cuenta de las recompensas (decidido el 1 ene); en el resto de la app, «Tronco» espera a ese texto. La pantalla tiene que decir que el fruto todavía no está en la app y que las recompensas son una proyección.
+3. **Una tríada de personas reales** cuando estén las recompensas proyectadas, para ver si alguien nuevo entiende la app.
 
 ### Decidido, sin programar
 
@@ -67,9 +69,9 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 - **Aporte** es de una persona, **propuesta** es de una tríada, **acuerdo** es del árbol. No decir «texto» en su lugar.
 - **Altura** (no alcance ni nivel), **posición** (no lugar), **convocar** (no invitar), **solicitud** (no pedido), **árbol** (no dibujo), **Modificar** (no Corregir). El árbol tiene **tema** y **lugar**; el nombre es de la persona.
 - Posición: Por convocar, Convocada, Aceptada. Altura: En proceso, Completa. Acuerdo: «logrado», no «hecho».
-- Códigos: A = altura, T = tríada, P = posición («A2 T1», «A2 P1.1»), siempre además de los nombres. Cuando «tu tríada» pueda dar duda, se nombra la altura: «tu tríada A2».
+- Códigos: A = altura, T = tríada, P = posición, siempre además de los nombres. La tríada de la semilla es «A1 T1». El código completo («A2 T1 P1.1») va en la ficha, las convocatorias, los correos, Acciones y Novedades; en la ficha, un renglón por altura. En el dibujo y en la lista, donde la tríada ya se ve o hay poco lugar, va solo «P1.1». La «i» explica siempre las tres letras. Cuando «tu tríada» pueda dar duda, se nombra la altura: «tu tríada A2 T1».
 - **Nunca aclarar que algo lo puede ver cualquier persona**, ni explicar lo que ya dice el botón. Sin la palabra «fork».
-- Las palabras «raíces», «ramas» y «cosechado» están en las reglas, no en la app.
+- Las palabras «raíces» y «cosechado» están en las reglas, no en la app. «Tronco» y «Ramas» van solo en la cuenta de las recompensas y en su «i». «Modalidad» no aparece en la app: se dice «Social» y «Económica».
 - Frase de la portada: «La red social y económica con recompensas que crecen cuando nos ponemos de acuerdo en lo importante.» En compu, corte después de «crecen»; en celular, cuatro renglones. Primer botón: «Ver cómo funciona».
 - Contacto del proyecto: whatmatters.pro@gmail.com.
 
@@ -78,7 +80,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 ### Reglas de pantalla
 
 - A la vista queda solo lo escrito y lo que se puede hacer ahora. El resto va detrás de un botoncito «i», uno por recuadro.
-- El recuadro de la «i» nunca parte la información que explica: se abre debajo de todo ese bloque.
+- El recuadro de la «i» se abre **debajo del título**. Si el renglón de la «i» es parte de los datos que explica (la altura del árbol, la ficha de una persona o posición, la convocatoria), se abre debajo de esos datos, para no partirlos (decidido el 1 ene). Si el texto es largo, ocupa hasta un tercio de la pantalla y se lee deslizando; una flechita muestra que sigue.
 - **En cada pantalla nueva o que se cambie, revisar que se pueda saber qué es cada cosa y qué hay que hacer**, donde pueda hacer falta y sin cargar la pantalla: la explicación va en el botoncito «i» (criterio de Virginia, 30 dic).
 - Si un botón lleva a una acción, el espacio para hacerla queda arriba del todo, debajo de lo fijo. Para escribir: primero el recuadro, después «Para tener en cuenta».
 - Fijo arriba: logo, nombre de la persona (abre el perfil), «Salir» y las pestañas **Árboles · Acciones · Novedades**.
@@ -87,10 +89,19 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 ### El árbol
 
 - Dos vistas: **Árbol** y **Lista**. El árbol es un triángulo de Sierpinski orientado como el símbolo de play, igual que el logo. Los triángulos que apuntan como el play son personas; los que apuntan al revés son uniones.
+- Debajo, otra fila: **Social** y **Económica**, con una «i» que se abre debajo de los botones en las dos. Siempre se abre en Social. Cambia solo la vista, no el árbol.
 - El tamaño muestra la altura y el color, el estado: naranja pleno (Aceptada), suave con borde punteado (Convocada), solo borde (Por convocar). Cian: las posiciones propias y las de la persona que se toca.
 - Se dibuja hasta la altura más alta con alguien Aceptado. Una posición vacía nunca se divide. Numeración en sentido horario: la persona que sigue queda en su esquina y .2 y .3 ocupan las otras dos.
-- Orden de la pantalla: encabezado (tema · lugar, altura, personas, posiciones), Árbol | Lista, árbol, leyenda, datos de lo que se toca (`#ficha`) y «Aportes y Acuerdos» (`#ayc`).
+- Orden de la pantalla: encabezado (tema · lugar, altura, personas, posiciones), Árbol | Lista, árbol, leyenda, datos de lo que se toca (`#ficha`), la cuenta de las recompensas si es Económica (`#cuenta`) y «Aportes y Acuerdos» (`#ayc`).
 - Tocar el centro del árbol lleva al acuerdo; tocar otra unión muestra su propuesta; tocar a una persona, sus aportes.
+
+### Recompensas proyectadas (vista Económica)
+
+- Se proyecta a la altura más alta con alguien Aceptado, como si estuviera completa. Cada persona recibe 1 RCE, más media por cada altura anterior en la que también está. Solo Pagos por colaboración.
+- El valor de la RCE (USD 1.000, igual para todos los árboles) se cambia en la planilla, pestaña «Ajustes». Si la celda no tiene un número, vale 1.000.
+- En el árbol, cada persona Aceptada muestra nombre y monto, sin «USD»; si no entran los dos, se ven al acercarse, y un aviso abajo del dibujo lo dice: «Con «+» se ven los nombres y los montos» (en Social, «los nombres»). En la lista, el monto va una sola vez, en la columna de la altura que se proyecta.
+- El título dice «al lograr el acuerdo de la altura N» o, si ya está logrado, «con el acuerdo de la altura N».
+- Totales para comprobar, con RCE de USD 1.000: altura 1, 3.000; altura 2, 10.500; altura 3, 33.000; altura 4, 100.500; altura 5, 303.000. Prueba: `test/regresion-recompensas.js`.
 
 ### Personas y correos
 
@@ -106,7 +117,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 30 d
 
 - **Pantallas:** `app/Index.html`. `web/construir.py` arma `docs/index.html` (principal) y `docs/prueba/index.html` (prueba), que GitHub Pages publica desde la rama `main`, carpeta `/docs`.
 - **Reglas, datos y correos:** `app/Code.gs`, en Google Apps Script. La web lo llama por `doPost`, con una lista cerrada de funciones (`API_PUBLICA`): **una función nueva para la app hay que sumarla ahí**.
-- **Datos:** la [planilla](https://docs.google.com/spreadsheets/d/1RqiKrjwNhJcK7soUsX_vkRyC_eAtIi6konjOEXLU2ng/edit), pestañas Personas, Árboles, Quieren sumarse, Escritos (una fila por versión), Novedades, Ciudades y Cómo se juega. Las columnas se buscan por el nombre de su cabecera; `COL_ALT` guarda los nombres equivalentes.
+- **Datos:** la [planilla](https://docs.google.com/spreadsheets/d/1RqiKrjwNhJcK7soUsX_vkRyC_eAtIi6konjOEXLU2ng/edit), pestañas Personas, Árboles, Quieren sumarse, Escritos (una fila por versión), Novedades, Ciudades, Ajustes y Cómo se juega. Las columnas se buscan por el nombre de su cabecera; `COL_ALT` guarda los nombres equivalentes.
 - **Preferencias** en las propiedades del script: `pref_<correo>` y `resumen_<correo>`.
 - **Tarea diaria** a las 9 de Montevideo: vencimientos, recordatorios, respuestas y resumen. **Usa el código guardado en el editor, no la versión implementada**, y es la misma para la prueba y la principal: lo que se guarda en el editor vale enseguida para todas las personas. Sus correos llevan a la principal (`WEB_ESCRITURA`).
 - **Dominio** en DonDominio: `whatmatters.pro` (ANAME) y `www` (CNAME) apuntan a `virginiabarsco.github.io`. Antes apuntaban a `hostingsrv114.dondominio.com`.

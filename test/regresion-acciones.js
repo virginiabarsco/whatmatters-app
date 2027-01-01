@@ -41,7 +41,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { __clearWait(); pedirCodigo('m@x.com'); }); ok('el correo para entrar llega siempre', await ev(() => __mails[__mails.length - 1].to) === 'm@x.com');
   await ev(() => { responder(T.w, 't1', 'si', '', getState(T.w, '', 't1').escritos.prox.id); responder(T.m, 't1', 'reserva', 'Plazos', getState(T.m, '', 't1').escritos.prox.id); });
   ok('acuerdo hecho', /El acuerdo de la altura 1 está logrado/.test(await J('nov', 'i')) && /dejó una reserva/.test(await J('nov', 'i')));
-  ok('ahora toca convocar el alcance 2', /Convocar a 2 personas para tu tríada A2 en el árbol/.test(await J('mias', 'v')) && /posición 2\.2 en el árbol/.test(await J('mias', 'w')), await J('mias', 'v') + await J('mias', 'w'));
+  ok('ahora toca convocar el alcance 2', /Convocar a 2 personas para tu tríada A2 T1 en el árbol/.test(await J('mias', 'v')) && /posición A2 T2 P2\.2 en el árbol/.test(await J('mias', 'w')), await J('mias', 'v') + await J('mias', 'w'));
   await ev(() => invitar(T.w, 't1', '2.2', 'nueva@x.com'));
   ok('se espera la respuesta a la convocatoria, solo para quien convocó', /nueva@x\.com: Su respuesta a la convocatoria en el árbol/.test(await J('esp', 'w')) && !/nueva@/.test(await J('esp', 'v')));
   // resumen diario
@@ -78,6 +78,6 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.click('[data-perfil]'); await page.waitForTimeout(150); ok('Mi perfil: tres opciones de correo', await page.locator('[data-correo]:checked').count() === 3);
   await page.uncheck('[data-correo="r"]'); await page.waitForTimeout(200); ok('se guarda al tocar', await ev(() => { const p = pref_('v@x.com'); return p.a && !p.r; })); await page.screenshot({ path: SHOT('nav-perfil'), fullPage: true });
   // salir: novedad para la tríada; árbol que desaparece no deja novedades
-  await ev(() => irseDelArbol(T.i, 't1')); ok('al irse alguien, su tríada se entera sin correo', /Carla Ruiz ya no está en el árbol\. La posición 2\.3 vuelve a Por convocar/.test(await J('nov', 'w')) && !/Carla/.test(await J('nov', 'm')), await J('nov', 'w'));
+  await ev(() => irseDelArbol(T.i, 't1')); ok('al irse alguien, su tríada se entera sin correo', /Carla Ruiz ya no está en el árbol\. La posición A2 T2 P2\.3 vuelve a Por convocar/.test(await J('nov', 'w')) && !/Carla/.test(await J('nov', 'm')), await J('nov', 'w'));
   await b.close(); console.log(fallas ? fallas + ' FALLAS' : 'TODO BIEN');
 })();

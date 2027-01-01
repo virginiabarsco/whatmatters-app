@@ -128,6 +128,7 @@ svg.tree .nm.side { text-anchor: start; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); font-weight: 700; }
 .map { position: relative; height: min(64vh, 560px); min-height: 380px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); touch-action: none; user-select: none; -webkit-user-select: none; }
 .map svg { display: block; width: 100%; height: 100%; cursor: grab; }
+.mver { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; bottom: 10px; padding: 5px 10px; border: 1px solid var(--accent); background: var(--surface); color: var(--ink); font-size: 14px; pointer-events: none; } .mver[hidden] { display: none; }
 .zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
 .tool { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 18px/1 var(--body); display: grid; place-items: center; }
 .tool.fit, .tool.me { font-size: 12.5px; }
@@ -399,7 +400,13 @@ button.ib { flex: none; width: 26px; height: 26px; min-height: 26px; padding: 0;
 button.ib::after { content: ''; position: absolute; inset: -9px; }
 button.ib[hidden] { display: none; }
 button.ib[aria-expanded="true"] { background: var(--accent); color: var(--bg); }
-.info { display: grid; gap: 6px; border: 2px solid var(--accent); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px 12px; font-size: 15px; font-weight: 400; min-width: 0; }
+.info { display: grid; gap: 6px; border: 2px solid var(--accent); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px 12px; font-size: 15px; font-weight: 400; min-width: 0; max-height: 33vh; max-height: 33svh; overflow-y: auto; }
+.info.sigue::after { content: '▾'; position: sticky; bottom: -10px; height: 34px; margin: -40px -12px -10px; display: grid; place-items: end center; color: var(--accent); font-size: 20px; line-height: 1; background: linear-gradient(transparent, var(--surface) 65%); pointer-events: none; }
+.vistas { display: grid; gap: 8px; min-width: 0; } .vistas .fila { display: flex; align-items: center; gap: 12px; }
+.tabs.par { display: grid; grid-template-columns: 1fr 1fr; width: 250px; } .tabs.par button { padding: 8px 6px; }
+.recomp { gap: 8px; } .recomp b.name { font-family: var(--display); font-size: 19px; } .pago { margin-top: 4px; }
+.monto { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: 6px; }
+@media (max-width: 520px) { .sheet .monto { display: block; margin-left: 15px; } }
 .info[hidden] { display: none; }
 .ficha .info span { white-space: normal; }
 .opc { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; } .opc input { width: 22px; height: 22px; flex: none; margin-top: 2px; } .opc span { display: grid; }
@@ -744,17 +751,17 @@ function pantallaCarga() {
   $('#app').innerHTML = '<div class="hero">' + wmTubo() + '<div class="wm">' + wordmark().replace(/^<span class="wm">|<\/span>$/g, '') + '</div></div><p class="muted" id="cargando" style="text-align:center">Cargando…</p>';
   document.documentElement.classList.add('inicio');
 }
-// Los códigos, con los de esa persona. En la semilla no va T: su tríada se nombra solo A1.
+// Los códigos, con los de esa persona.
 function codigosHtml(pid) {
   return renglon('A identifica la altura del árbol. Por ejemplo, A' + mlen(pid) + '.') +
-    (mlen(pid) > 1 ? renglon('T identifica la tríada. Por ejemplo, ' + codTri(mparent(pid)).split(' ')[1] + '.') : '') +
+    renglon('T identifica la tríada. Por ejemplo, ' + codTri(mparent(pid)).split(' ')[1] + '.') +
     renglon('P identifica la posición. Por ejemplo, P' + esc(pid) + '.');
 }
 // Quien llega convocada ve lo mismo, venga del correo de convocatoria o de «Tu acceso a WhatMatters».
 function llegadaHtml(c) {
   var n = c.nombres || [], faltan = 2 - n.length;
   var triada = codTri(mparent(c.pos)) + ' · ' + (n.length ? juntar(n.concat(['tú'])) : 'Tú') + (faltan === 1 ? ' · Falta 1 persona' : faltan === 2 ? ' · Faltan 2 personas' : '');
-  return conInfo('<h2>' + esc(c.de || 'Alguien') + ' te convocó a su tríada</h2>', 'llega', renglon('Una tríada son tres personas que deciden apoyarse para hacer realidad algo que les importa.') + codigosHtml(c.pos),
+  return conInfoDatos('<h2>' + esc(c.de || 'Alguien') + ' te convocó a su tríada</h2>', 'llega', renglon('Una tríada son tres personas que deciden apoyarse para hacer realidad algo que les importa.') + codigosHtml(c.pos),
     (c.tema ? '<p class="small">Árbol: <b>' + esc(c.tema) + '</b>' + (c.lugar ? ' · ' + esc(c.lugar) : '') + '<br>'
       : '<p class="small">Este árbol todavía no tiene tema ni lugar: los acuerdan las tres personas de la semilla. Después, cada una puede hacer su aporte.</p><p class="small">') +
     'Tu tríada: <b>' + esc(triada) + '</b><br>Tu posición: <b>' + esc(codPos(c.pos)) + '</b></p>' +
@@ -860,6 +867,44 @@ var RENAME = null, QCONF = null;
 var MV = { z: 0, tx: 0, ty: 0, key: '', focus: '' }, MSEL = null, MHITS = null, M = null, MDRAG = false;
 var S0 = 520, H0 = S0 * Math.sqrt(3) / 2; // el árbol entero es un triángulo que apunta a la derecha (como un "play"), con el centro en el origen
 var T0 = [[-H0 / 3, -S0 / 2], [2 * H0 / 3, 0], [-H0 / 3, S0 / 2]]; // esquinas: 0 arriba a la izquierda, 1 la punta, 2 abajo a la izquierda
+// ---------- recompensas proyectadas ----------
+// ECO: se está mirando la vista «Económica». Cambia solo lo que se ve; siempre se abre en «Social».
+// Se proyecta a la altura más alta con alguien Aceptado (M.top), como si estuviera completa. Cada persona recibe 1 RCE por
+// participar en esa altura y media más por cada altura anterior en la que también está.
+var ECO = false;
+function valorRce() { return S && S.rce > 0 ? S.rce : 1000; }
+function rceDe(alt) { return 1 + (M.top - alt) / 2; } // alt: la altura en la que entró
+function montoDe(pid) { return rceDe(mlen(pid)) * valorRce(); }
+function miles(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function cuantasRce(n) { var p = String(n).split('.'); return miles(p[0]) + (p[1] ? ',' + p[1] : ''); }
+// Lo de una persona, debajo de sus códigos.
+function pagoHtml(pid) {
+  var n = rceDe(mlen(pid)), partes = ['1']; for (var a = mlen(pid); a < M.top; a++) partes.push('0,5');
+  return '<div class="pago"><div><b>Recompensa proyectada: USD&nbsp;' + miles(montoDe(pid)) + '</b></div><div class="small">Pago por colaboración: ' + partes.join(' + ') + (partes.length > 1 ? ' = ' + cuantasRce(n) : '') + ' RCE × USD&nbsp;' + miles(valorRce()) + '</div></div>';
+}
+// La cuenta de todo el árbol, debajo del dibujo y de la lista: un renglón por altura.
+function cuentaHtml() {
+  var t = M.top, total = 0, h = ''; if (!ECO || !t) return '';
+  for (var a = 1; a <= t; a++) {
+    var n = a === 1 ? 3 : 2 * Math.pow(3, a - 1), r = rceDe(a); total += n * r;
+    h += '<div>' + (t === 1 ? 'Semilla' : a === 1 ? 'Tronco' : 'Ramas de la altura ' + a) + ': ' + miles(n) + ' personas × ' + cuantasRce(r) + ' = ' + cuantasRce(n * r) + ' RCE</div>';
+  }
+  return '<div class="card recomp" id="cuenta"><b class="name">Recompensas proyectadas ' + (E_().alcance >= t ? 'con' : 'al lograr') + ' el acuerdo de la altura ' + t + '</b>' +
+    '<div>Pagos por colaboración, con RCE de USD&nbsp;' + miles(valorRce()) + ' cada una</div><div>' + h + '</div>' +
+    '<div><b>Total: ' + cuantasRce(total) + ' RCE × ' + miles(valorRce()) + ' = USD&nbsp;' + miles(total * valorRce()) + '</b></div><div>Hoy este árbol es social.</div></div>';
+}
+function infoEco() {
+  return renglon('En un árbol social, las personas llegan a acuerdos sin recompensas económicas. En un árbol económico, además, reciben recompensas que pueden ser de dos tipos: Pagos por colaboración y Pagos por materialización.') +
+    renglon('Los Pagos por colaboración son por llegar a los acuerdos del árbol y se calculan con base en la RCE (Renta Compartida Exponencial). Cada persona recibe una RCE por participar en la mayor altura, donde están todas. Quienes también están en alturas anteriores suman media RCE más por cada una, por su posición de coordinación. Así, la recompensa crece cada vez que el árbol logra el acuerdo de una altura nueva.') +
+    renglon('El Tronco son las personas de las posiciones 1, 2 y 3. Las ramas de una altura son las personas que se suman en esa altura.') +
+    renglon('Los Pagos por materialización son por realizar lo acordado y se establecen en el presupuesto del árbol, como parte del acuerdo logrado. Por ahora, la app proyecta solo los Pagos por colaboración.') +
+    renglon('Todos los árboles empiezan siendo sociales. Pasan a ser económicos cuando todas las personas lo deciden. Los montos son una proyección: cambian según el valor que se proyecte para la RCE y el dinero que haya para compartir.');
+}
+function vistasHtml() {
+  function b(at, v, sel, t) { return '<button type="button" role="tab" ' + at + '="' + v + '" aria-selected="' + sel + '">' + t + '</button>'; }
+  return '<div class="vistas"><div class="tabs par" role="tablist" aria-label="Cómo ver la red">' + b('data-tab', 'mapa', TAB === 'mapa', 'Árbol') + b('data-tab', 'lista', TAB === 'lista', 'Lista') + '</div>' +
+    '<div class="fila"><div class="tabs par" role="tablist" aria-label="Sin recompensas o con recompensas proyectadas">' + b('data-eco', '', !ECO, 'Social') + b('data-eco', '1', ECO, 'Económica') + '</div>' + iBtn('eco') + '</div>' + iCaja('eco', infoEco()) + '</div>';
+}
 var MANCHA = 5; // lado (en pantalla) por debajo del cual una región se dibuja como una mancha
 function mlen(p) { return p === '' ? 0 : String(p).split('.').length; }
 function mparent(p) { var s = String(p).split('.'); s.pop(); return s.join('.'); }
@@ -911,7 +956,7 @@ function mscr(p) { return [p[0] * MV.z + MV.tx, p[1] * MV.z + MV.ty]; }
 function mapHtml() {
   return '<div class="map" id="map"><svg id="msvg" role="img" aria-label="Árbol visto desde arriba: cada triángulo es una posición"><g id="mfg"></g></svg>' +
     '<div class="zoom">' + (M.me ? '<button class="tool me" id="zme" type="button" aria-label="Ir a mí">Yo</button>' : '') +
-    '<button class="tool" id="zin" type="button" aria-label="Acercar">+</button><button class="tool" id="zout" type="button" aria-label="Alejar">−</button><button class="tool fit" id="zfit" type="button" aria-label="Ver toda la red">Todo</button></div></div>' + mlegend() + '<div class="card ficha-sel" id="ficha" aria-live="polite"></div>';
+    '<button class="tool" id="zin" type="button" aria-label="Acercar">+</button><button class="tool" id="zout" type="button" aria-label="Alejar">−</button><button class="tool fit" id="zfit" type="button" aria-label="Ver toda la red">Todo</button></div><div class="mver" id="mver" hidden></div></div>' + mlegend() + '<div class="card ficha-sel" id="ficha" aria-live="polite"></div>';
 }
 function mfit() {
   var el = $('#map'); if (!el) return;
@@ -930,7 +975,7 @@ function mfocus(slot) {
 function mdraw() {
   var el = $('#map'), fg = $('#mfg'); if (!el || !fg) return;
   var W = el.clientWidth, H = el.clientHeight, MG = 40, D = M.D;
-  var base = '', blobs = '', top = '', labels = '', hits = { leaves: [], unions: [], blobs: [] }, budget = 6000;
+  var base = '', blobs = '', top = '', labels = '', hits = { leaves: [], unions: [], blobs: [] }, budget = 6000, sinVer = 0;
   function vis(pts) {
     var x0 = Math.min(pts[0][0], pts[1][0], pts[2][0]), x1 = Math.max(pts[0][0], pts[1][0], pts[2][0]), y0 = Math.min(pts[0][1], pts[1][1], pts[2][1]), y1 = Math.max(pts[0][1], pts[1][1], pts[2][1]);
     return x1 > -MG && x0 < W + MG && y1 > -MG && y0 < H + MG;
@@ -958,8 +1003,19 @@ function mdraw() {
       // Un nombre largo se achica un poco antes de cortarse.
       while (nf > 8 && !fits(first, nf)) nf -= 0.5;
       second = [full + (mine ? ' (tú)' : ''), full, first].filter(function (t) { return fits(t, nf); })[0] || (b2.w >= nf * 2.4 ? clip(first, Math.floor(b2.w / (nf * 0.52))) : '');
+      // En «Económica» van el nombre y el monto; si no entran los dos, queda la posición y se ven al acercarse.
+      if (ECO) {
+        var mo = miles(montoDe(pid)), mf = fs * 0.92; while (mf > 8 && mo.length * mf * 0.6 > b2.w) mf -= 0.5;
+        if (second && mo.length * mf * 0.6 <= b2.w) {
+          labels += '<text class="tl on" x="' + b2.cx.toFixed(1) + '" y="' + (cy - fs * 0.62).toFixed(1) + '" font-size="' + nf.toFixed(1) + '">' + esc(second) + '</text>' +
+            '<text class="tl id on" x="' + b2.cx.toFixed(1) + '" y="' + (cy + fs * 0.62).toFixed(1) + '" font-size="' + mf.toFixed(1) + '">' + mo + '</text>';
+          return;
+        }
+        second = '';
+      }
     } else if (inv && fits('Convocada', nf)) second = 'Convocada';
     else if (can && b2.w >= fs * 1.5) { second = '+'; secCls = ' plus'; }
+    if (act && !second) sinVer++;
     if (second && cod.length * fs * 0.8 * 0.6 <= b2.w) {
       labels += '<text class="tl id' + cls + '" x="' + b2.cx.toFixed(1) + '" y="' + (cy - fs * 0.62).toFixed(1) + '" font-size="' + (fs * 0.8).toFixed(1) + '">' + esc(cod) + '</text>' +
         '<text class="tl' + cls + secCls + '" x="' + b2.cx.toFixed(1) + '" y="' + (cy + fs * 0.62).toFixed(1) + '" font-size="' + (secCls ? fs * 1.5 : nf).toFixed(1) + '">' + esc(second) + '</text>';
@@ -975,7 +1031,7 @@ function mdraw() {
     if (yaAcordo(b)) base += '<polygon class="luz" points="' + str(U) + '" fill="var(--accent)" fill-opacity=".34" stroke="var(--accent)" stroke-width="1.5" stroke-linejoin="round"/>';
     if (compl || sel) base += '<polygon points="' + str(U) + '" fill="none" stroke="' + (sel ? 'var(--accent)' : 'var(--ink)') + '" stroke-opacity="' + (sel ? 1 : 0.4) + '" stroke-width="' + (sel ? 3 : 1) + '" stroke-linejoin="round"/>';
     hits.unions.push({ b: b, pts: U });
-    // rótulo: la altura de la tríada (A1 en el centro, A2…)
+    // rótulo: la altura de la tríada (A1 T1 en el centro, A2 T1…)
     var alc = mlen(b) + 1, hu = U[0][0] - U[2][0], cx = U[2][0] + 0.6 * hu, cy = U[2][1], fs = Math.max(10, Math.min(18, uside / 8));
     function availU(lines) { var need = lines * fs * 1.25 + 2; return Math.min(0.8 * hu * 0.92, 2 * (0.6 * hu - need * hu / uside)); }
     var partes = codTri(b).split(' '), l1 = partes.join(' ');
@@ -1007,6 +1063,7 @@ function mdraw() {
     drawn[slot] = true;
     if (leafHere(slot)) { leaf(slot, pts, side); return; }
     if (side < MANCHA) {
+      if (M.has[slot]) sinVer++;
       if (M.has[slot]) blobs += '<polygon points="' + str(pts) + '" fill="var(--sap)" fill-opacity=".9"/>';
       hits.blobs.push({ slot: slot, pts: pts }); return;
     }
@@ -1024,6 +1081,8 @@ function mdraw() {
   if (M.me && M.me !== selP) chain(M.me, 2.2);
   if (selP) chain(selP, 3.2);
   fg.innerHTML = base + blobs + top + labels;
+  // Cuando hay nombres (o montos) que no entran, se dice cómo verlos.
+  var av = $('#mver'); if (av) { av.hidden = !sinVer; av.textContent = 'Con «+» se ven los nombres' + (ECO ? ' y los montos' : ''); }
   MHITS = hits;
 }
 function mlegend() {
@@ -1041,10 +1100,10 @@ function mcard() {
   if (ESC && !M.me) ESC = null;
   // Los datos de lo que se toca y la convocatoria van debajo de la leyenda (#ficha); lo que se escribe, en Aportes y Acuerdos.
   var f = $('#ficha'); if (f) { f.innerHTML = fichaHtml(); f.hidden = !f.innerHTML; }
-  var de = [S.arbol && S.arbol.id, TAB, MSEL && (MSEL.pid || MSEL.b), !!ESC].join('|'); if (de !== INFODE) { INFO = {}; INFODE = de; var bt = $('#ayc [data-i="ayc"]'); if (bt) bt.setAttribute('aria-expanded', false); }
+  var de = [S.arbol && S.arbol.id, TAB, MSEL && (MSEL.pid || MSEL.b), !!ESC].join('|'); if (de !== INFODE) { INFO = de.split('|')[0] === INFODE.split('|')[0] ? { altura: INFO.altura, eco: INFO.eco } : {}; INFODE = de; var bt = $('#ayc [data-i="ayc"]'); if (bt) bt.setAttribute('aria-expanded', false); }
   c.innerHTML = ESC ? escVista() : pistaHtml() + (elegidoHtml() || panelHtml());
   var ib = $('#ayc [data-i="ayc"]'); if (ib) ib.hidden = !c.querySelector('[data-info="ayc"]');
-  bind(); paso();
+  bind(); paso(); infoSigue();
 }
 function elegidoHtml() {
   if (!MSEL) return '';
@@ -1061,18 +1120,18 @@ function fichaHtml() {
     var propia = !!entry && !!M.me && slotsOf(entry).map(pidOfSlot).indexOf(M.me) >= 0; // en la propia tríada no hace falta decirlo
     if (act) {
       var TOPA = Math.max(1, S.arbol ? Math.max(S.arbol.completo || 0, S.arbol.enProceso || 0) : 1), pos = [pid], x = pid; while (mlen(x) < TOPA) { x += '.1'; pos.push(x); }
-      h += conInfo('<div class="who"><span class="pdot" style="--c:var(--sap)"></span><b class="name">' + esc(M.people[pid]) + (pid === M.me ? ' (tú)' : '') + '</b></div>', 'f-' + pid, codigosHtml(pid),
-        '<span class="small muted">Está en ' + pos.map(codPos).join(' · ') + '.' + (pid === '1' ? ' Plantó la semilla.' : '') + '</span>');
+      h += conInfoDatos('<div class="who"><span class="pdot" style="--c:var(--sap)"></span><b class="name">' + esc(M.people[pid]) + (pid === M.me ? ' (tú)' : '') + '</b></div>', 'f-' + pid, codigosHtml(pid),
+        '<div class="small muted codigos">' + pos.map(function (p) { return '<div>' + codPos(p) + '</div>'; }).join('') + (pid === '1' ? '<div>Plantó la semilla.</div>' : '') + '</div>' + (ECO ? pagoHtml(pid) : ''));
       h += '<div class="acts"><button type="button" class="xlink" data-golist="' + pid + '">Ver en la lista →</button>' +
         (pid === M.me ? '<button type="button" class="xlink" data-perfil="1">Mi perfil</button>' : '<button type="button" class="xlink" data-vp="' + pid + '">Ver perfil</button>') + '</div>' +
         (ADMIN() && pid !== M.me ? '<div class="adm"><span class="small muted">Administración</span><div class="acts"><button type="button" class="xlink" data-rename="' + pid + '">Corregir nombre</button>' : '') +
         (ADMIN() && pid !== M.me ? (QCONF === pid ? '<span class="small">¿Quitar a ' + esc(M.people[pid]) + ' de este árbol? <button type="button" class="link" data-quitar-ok="' + pid + '">Sí, quitar</button> · <button type="button" class="link" style="color:var(--ink)" data-quitar-no="1">No</button></span>' : '<button type="button" class="link" data-quitar="' + pid + '">Quitar del árbol</button>') + '</div></div>' : '');
     } else if (inv) {
-      h += conInfo('<b class="name">' + (inv.mia ? 'Convocaste a ' + esc(inv.correo || '') : 'Convocada') + '</b>', 'f-' + pid, codigosHtml(pid), '<span class="small muted">' + codPos(pid) + (propia ? '' : ', ' + where) + '. Todavía no aceptó.</span>');
+      h += conInfoDatos('<b class="name">' + (inv.mia ? 'Convocaste a ' + esc(inv.correo || '') : 'Convocada') + '</b>', 'f-' + pid, codigosHtml(pid), '<span class="small muted">' + codPos(pid) + (propia ? '' : ', ' + where) + '. Todavía no aceptó.</span>');
       if (inv.mia) h += '<div class="small"><button class="link" style="color:var(--ink)" data-resend="' + pid + '">Reenviar convocatoria</button> · <button class="link" data-cancel="' + pid + '">Cancelar</button></div>';
       else if (ADMIN()) h += '<div class="small"><button class="link" data-cancel="' + pid + '">Cancelar esta convocatoria</button> <span class="muted">(como administradora)</span></div>';
     } else {
-      h += conInfo('<b class="name">Por convocar · ' + codPos(pid) + '</b>', 'f-' + pid, codigosHtml(pid), (propia ? '' : '<span class="small muted">' + (M.open[entry] || mlen(pid) === 1 ? 'Está ' + where + '.' : 'Su tríada todavía no se abrió.') + '</span>') +
+      h += conInfoDatos('<b class="name">Por convocar · ' + codPos(pid) + '</b>', 'f-' + pid, codigosHtml(pid), (propia ? '' : '<span class="small muted">' + (M.open[entry] || mlen(pid) === 1 ? 'Está ' + where + '.' : 'Su tríada todavía no se abrió.') + '</span>') +
         (l.bloqueo ? '<span class="small muted">' + esc(l.bloqueo) + '</span>' : ''));
       if (l.puedoInvitar) h += '<form class="inv" data-inv="' + pid + '"><input type="email" placeholder="Correo para convocar" aria-label="Correo para la posición ' + pid + '" required><button type="submit">Convocar</button></form>';
     }
@@ -1146,7 +1205,7 @@ window.addEventListener('resize', function () { if ($('#map')) { MV.z = 0; mbind
 // La posición más corta aparece solo en la primera fila de su grupo, como en la hoja "27 nombres".
 function sheetName(slot) {
   var pid = pidOfSlot(slot), l = M.lug[slot];
-  if (M.people[pid]) return '<button type="button" class="pname" data-lp="' + pid + '" title="Ver su aporte"><span class="sdot" style="background:' + colorOf(pid) + '"></span>' + esc(M.people[pid]) + (pid === M.me ? ' <span class="muted">(tú)</span>' : '') + '</button>';
+  if (M.people[pid]) return '<button type="button" class="pname" data-lp="' + pid + '" title="Ver su aporte"><span class="sdot" style="background:' + colorOf(pid) + '"></span>' + esc(M.people[pid]) + (pid === M.me ? ' <span class="muted">(tú)</span>' : '') + '</button>' + (ECO && mlen(slot) === M.top ? ' <span class="monto">' + miles(montoDe(pid)) + '</span>' : ''); // el monto va una sola vez, en la altura que se proyecta
   if (slot === pid && M.invited[pid]) {
     var iv = M.invited[pid];
     return '<span class="sinv">Convocada' + (iv.mia && iv.correo ? ': ' + esc(iv.correo) : '') + '</span>' +
@@ -1265,7 +1324,9 @@ var INFO = {}, INFODE = ''; // las ventanitas se cierran al pasar a mirar otra c
 function iBtn(k) { return '<button type="button" class="ib" data-i="' + esc(k) + '" aria-expanded="' + !!INFO[k] + '" aria-label="Más información">i</button>'; }
 function iCaja(k, lineas) { return '<div class="info" data-info="' + esc(k) + '"' + (INFO[k] ? '' : ' hidden') + '>' + lineas + '</div>'; }
 // Título con su «i»; sin nada que contar, queda el título solo. El recuadro se abre debajo de cuerpo (lo que explica), para no partirlo.
-function conInfo(tit, k, lineas, cuerpo) { cuerpo = cuerpo || ''; return lineas ? '<div class="tit">' + tit + iBtn(k) + '</div>' + cuerpo + iCaja(k, lineas) : tit + cuerpo; }
+// El recuadro se abre debajo del título. Si el renglón de la «i» es parte de los datos que explica, va con conInfoDatos: debajo de esos datos.
+function conInfo(tit, k, lineas, cuerpo) { cuerpo = cuerpo || ''; return lineas ? '<div class="tit">' + tit + iBtn(k) + '</div>' + iCaja(k, lineas) + cuerpo : tit + cuerpo; }
+function conInfoDatos(tit, k, lineas, datos) { return '<div class="tit">' + tit + iBtn(k) + '</div>' + datos + iCaja(k, lineas); }
 function renglon(t) { return t ? '<span>' + t + '</span>' : ''; }
 function queHace(boton, t) { return renglon('<b>' + boton + ':</b> ' + t); }
 // «Ver versiones anteriores» y, si se pidió, el historial.
@@ -1281,8 +1342,12 @@ function versionesHtml(x, versiones) {
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest && ev.target.closest('[data-i]'); if (!b) return;
   var k = b.getAttribute('data-i'), c = Array.prototype.filter.call(document.querySelectorAll('[data-info]'), function (x) { return x.getAttribute('data-info') === k; })[0]; if (!c) return;
-  INFO[k] = !INFO[k]; c.hidden = !INFO[k]; b.setAttribute('aria-expanded', !!INFO[k]);
+  INFO[k] = !INFO[k]; c.hidden = !INFO[k]; b.setAttribute('aria-expanded', !!INFO[k]); infoSigue();
 });
+// Los recuadros largos ocupan hasta un tercio de la pantalla y se leen deslizando; mientras falte texto, el borde de abajo lo muestra.
+function infoSigue() { Array.prototype.forEach.call(document.querySelectorAll('.info:not([hidden])'), function (x) { x.classList.toggle('sigue', x.scrollHeight - x.scrollTop - x.clientHeight > 8); }); }
+document.addEventListener('scroll', function (ev) { if (ev.target.classList && ev.target.classList.contains('info')) infoSigue(); }, true);
+window.addEventListener('resize', infoSigue);
 
 // ---------- Aportes y Acuerdos: la sección debajo de la leyenda ----------
 // Un solo acuerdo por árbol, que se enriquece con las propuestas de las tríadas. Muestra el acuerdo, lo propio y, al tocar el dibujo, a la persona o la unión elegida.
@@ -1294,9 +1359,9 @@ function borrKey(tipo, b) { return 'wm_borr_' + (S.arbol ? S.arbol.id : '') + '_
 function juntar(l) { l = l.map(function (n) { return String(n || '').split(' ')[0]; }); if (l.length < 2) return l[0] || ''; var u = l.pop(); return l.join(', ') + (/^h?i(?![aeou])/i.test(u) ? ' e ' : ' y ') + u; }
 function pidsDe(b) { return slotsOf(b).map(pidOfSlot).filter(function (p) { return !!M.people[p]; }); }
 function alcTri(b) { return mlen(b) + 1; }
-// Códigos: A es la altura, T la tríada dentro de esa altura y P la posición. La semilla es A1.
-function codTri(b) { if (b === '') return 'A1'; var n = 0; String(b).split('.').forEach(function (d) { n = n * 3 + (+d - 1); }); return 'A' + alcTri(b) + ' T' + (n + 1); }
-function codPos(pid) { return 'A' + mlen(pid) + ' P' + pid; }
+// Códigos: A es la altura, T la tríada dentro de esa altura y P la posición. La semilla es A1 T1.
+function codTri(b) { if (b === '') return 'A1 T1'; var n = 0; String(b).split('.').forEach(function (d) { n = n * 3 + (+d - 1); }); return 'A' + alcTri(b) + ' T' + (n + 1); }
+function codPos(pid) { return codTri(mparent(pid)) + ' P' + pid; }
 // Las tríadas se nombran por su código y las personas que la forman; si no está completa, cuántas faltan.
 function triNom(b) {
   var p = pidsDe(b), t = codTri(b) + (p.length ? ' · ' + juntar(p.map(function (x) { return M.people[x]; })) : '');
@@ -1930,8 +1995,8 @@ function pedidosCard() {
     var r = '<div class="ped"><div class="pedh"><b>' + esc(q.nombre) + '</b><span class="small muted">' + esc(q.fecha) + '</span></div>' +
       '<span class="small">Lo que importa: <b>' + esc(q.loQueImporta) + '</b></span>' + (q.mensaje ? '<p class="small pedmsg">«' + esc(q.mensaje) + '»</p>' : '');
     if (q.estado === 'Asignada') {
-      r += '<span class="small muted">Propuesto para la posición ' + esc(q.lugar) + ', en la tríada de ' + esc(q.asignadoNombre || 'P' + q.asignado) + '.</span>';
-      if (q.soyAsignada) r += '<div class="btns"><button type="button" data-pedinv="' + esc(q.id) + '">Convocar a la posición ' + esc(q.lugar) + '</button><button type="button" class="ghost" data-peddev="' + esc(q.id) + '">No puedo</button></div>';
+      r += '<span class="small muted">Propuesto para la posición ' + esc(codPos(q.lugar)) + ', en la tríada de ' + esc(q.asignadoNombre || 'P' + q.asignado) + '.</span>';
+      if (q.soyAsignada) r += '<div class="btns"><button type="button" data-pedinv="' + esc(q.id) + '">Convocar a la posición ' + esc(codPos(q.lugar)) + '</button><button type="button" class="ghost" data-peddev="' + esc(q.id) + '">No puedo</button></div>';
     } else if (q.soyP1) {
       if (S.libres.length) {
         r += '<div class="pedasig"><label class="small" style="font-weight:700">Posición donde se sumaría<select data-pedsel="' + esc(q.id) + '">' +
@@ -1961,7 +2026,7 @@ function marcarAbriendo(b) {
   var i = b.querySelector('.tl'); if (i) i.textContent = 'Abriendo…';
 }
 function switchTree(id) {
-  VP = ''; VPD = null; ARBOL = id; lsSet('wm_arbol', id); MSEL = null; QCONF = null; ESC = null; QAP = null; QCAM = ''; CAMINO = null; PLANTAR = false; SUMAR = false; PROP = false; RENAME = null; MV.z = 0; FOLD = {}; LAST_STATE = '';
+  VP = ''; VPD = null; ECO = false; ARBOL = id; lsSet('wm_arbol', id); MSEL = null; QCONF = null; ESC = null; QAP = null; QCAM = ''; CAMINO = null; PLANTAR = false; SUMAR = false; PROP = false; RENAME = null; MV.z = 0; FOLD = {}; LAST_STATE = '';
   return load();
 }
 // La ficha del árbol, debajo del título y el lugar: el alcance, las cifras y la posición, un tema por renglón.
@@ -2046,9 +2111,9 @@ function render() {
   }
   h += temaCard();
   h += pedidosCard();
-  h += '<div class="tabs" role="tablist" aria-label="Cómo ver la red"><button type="button" role="tab" data-tab="mapa" aria-selected="' + (TAB === 'mapa') + '">Árbol</button><button type="button" role="tab" data-tab="lista" aria-selected="' + (TAB === 'lista') + '">Lista</button></div>';
+  h += vistasHtml();
   h += searchHtml();
-  h += TAB === 'mapa' ? mapHtml() : listHtml();
+  h += (TAB === 'mapa' ? mapHtml() : listHtml()) + cuentaHtml();
   if (S.arbol) h += '<section class="card ayc" id="ayc"><div class="tit"><h2>Aportes y Acuerdos</h2>' + iBtn('ayc') + '</div><div class="mcard" id="mcard" aria-live="polite"></div></section>';
   if (visita) h += '<div class="btns"><button type="button" class="ghost" data-ir="inicio">Volver al inicio</button><button type="button" data-ir="entrar">Entrar</button></div>';
   }
@@ -2060,6 +2125,7 @@ function render() {
   var newW = $('.sheet-wrap'); if (newW && keep) { newW.scrollTop = keep[0]; newW.scrollLeft = keep[1]; }
   if (keep) window.scrollTo(window.scrollX, pageY);
   Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.onclick = function () { TAB = b.getAttribute('data-tab'); lsSet('wm_tab', TAB); render(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-eco]'), function (b) { b.onclick = function () { ECO = !!b.getAttribute('data-eco'); var y = window.scrollY; render(); window.scrollTo(window.scrollX, y); }; });
   if (TAB === 'mapa') mbind(); else mcard();
   document.documentElement.classList.toggle('inicio', !!$('#heroLogo'));
   if ($('#heroLogo')) { if (HERO.done) heroDraw(0); else if (!HERO.raf) heroPlay(); }
