@@ -128,7 +128,6 @@ svg.tree .nm.side { text-anchor: start; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); font-weight: 700; }
 .map { position: relative; height: min(64vh, 560px); min-height: 380px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); touch-action: none; user-select: none; -webkit-user-select: none; }
 .map svg { display: block; width: 100%; height: 100%; cursor: grab; }
-.mver { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; bottom: 10px; padding: 5px 10px; border: 1px solid var(--accent); background: var(--surface); color: var(--ink); font-size: 14px; pointer-events: none; } .mver[hidden] { display: none; }
 .zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
 .tool { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 18px/1 var(--body); display: grid; place-items: center; }
 .tool.fit, .tool.me { font-size: 12.5px; }
@@ -152,9 +151,7 @@ table.sheet { border-collapse: separate; border-spacing: 0; font-size: 15px; min
 .sheet th, .sheet td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 5px 9px; white-space: nowrap; text-align: left; vertical-align: middle; }
 .sheet thead th { position: sticky; top: 0; z-index: 1; background: var(--bg); font-family: var(--display); font-size: 15px; }
 .sheet td.pos { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.sheet td.pos.ocu { color: var(--ink); }
 .sheet td.nm { min-width: 110px; }
-.sheet .a0 { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
 .sheet thead th.a0 { background: color-mix(in srgb, var(--bg) 80%, var(--line)); }
 .sheet tr.b1 td { border-top: 2px solid var(--ink); }
 .sheet tr.b2 td { border-top: 1.5px solid var(--muted); }
@@ -177,9 +174,24 @@ form.sinvf button { min-height: 32px; padding: 4px 10px; font-size: 15px; }
 .sheet td.nm.fix { left: 64px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; box-shadow: 2px 0 0 var(--line); }
 .sheet thead th.fix { left: 0; z-index: 3; box-shadow: 2px 0 0 var(--line); }
 .sheet td.fix { background: var(--surface); }
-.sheet td.fix.a0 { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
 @media (max-width: 520px) { .sheet td.nm.fix { max-width: 104px; } .sheet td.nm { min-width: 96px; } .sheet th, .sheet td { padding: 5px 7px; } }
 .fold { background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; min-height: 0; width: 18px; height: 18px; padding: 0; margin-right: 5px; font-size: 15px; line-height: 15px; font-weight: 700; vertical-align: 1px; }
+/* Lista: cada posición (número y nombre) va en un recuadro del color de su estado; lo que no es posición, en gris. */
+.sheet tbody td { border-right: 0; border-bottom: 0; position: relative; z-index: 0; height: 38px; }
+.sheet tbody td.fix { position: sticky; z-index: 1; }
+.sheet tbody td::before { content: ''; position: absolute; inset: 2px; z-index: -1; border: 0 solid transparent; pointer-events: none; }
+.sheet tbody td.pos::before { right: 0; } .sheet tbody td.nm::before { left: 0; }
+.sheet td.e-g::before { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); }
+.sheet td.e-a::before { background: var(--sap); }
+.sheet td.e-a, .sheet td.e-a.pos, .sheet td.e-a .pname, .sheet td.e-a .muted, .sheet td.e-a .fold { color: var(--on-sap); }
+.sheet td.e-a .fold { border-color: var(--on-sap); }
+.sheet td.e-c::before { background: var(--sap-soft); border: 1.5px dashed var(--sap); }
+.sheet td.e-c .sinv, .sheet td.e-c.pos { color: var(--ink); }
+.sheet td.e-p::before { border: 1.5px solid color-mix(in srgb, var(--sap) 50%, transparent); }
+.sheet td.mia::before { border: 3px solid var(--accent); }
+.sheet tbody td.pos::before { border-right-width: 0; } .sheet tbody td.nm::before { border-left-width: 0; }
+.lfilt button svg { vertical-align: -2px; }
+@media (max-width: 520px) { .lfilt { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; } .lfilt button:nth-child(2n) { border-right: 0; } .lfilt button:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
 .sheet tr.flash td { background: var(--sap-soft) !important; transition: background .6s; }
 .search { position: relative; }
 .search input { padding: 9px 12px; }
@@ -235,14 +247,14 @@ html.claro .asel { border-top-color: var(--sap); }
 .radios label { display: flex; align-items: center; gap: 6px; font-weight: 400; font-size: 16px; }
 .radios input { width: auto; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-details.otros { background: var(--ink); color: var(--bg); border-radius: 16px; margin-top: 6px; overflow: hidden; }
-details.otros > summary { display: flex; align-items: center; gap: 10px; padding: 14px 16px; cursor: pointer; list-style: none; }
+.otros { background: var(--ink); color: var(--bg); border-radius: 16px; margin-top: 6px; overflow: hidden; }
+details.otros > summary, .otros > .osum { display: flex; align-items: center; gap: 10px; padding: 14px 16px; cursor: pointer; list-style: none; }
 details.otros > summary::-webkit-details-marker { display: none; }
 details.otros > summary::after { content: '▾'; margin-left: auto; transition: transform .2s; }
 details.otros[open] > summary::after { transform: rotate(180deg); }
-details.otros .otit { font-family: var(--display); font-weight: 700; font-size: 18px; }
-details.otros .oicon { display: inline-flex; }
-details.otros .obody { background: var(--bg); color: var(--ink); padding: 12px; display: grid; gap: 10px; border: 1px solid var(--ink); border-top: 0; border-radius: 0 0 16px 16px; }
+.otros .otit { font-family: var(--display); font-weight: 700; font-size: 18px; }
+.otros .oicon { display: inline-flex; }
+.otros .obody { background: var(--bg); color: var(--ink); padding: 12px; display: grid; gap: 10px; border: 1px solid var(--ink); border-top: 0; border-radius: 0 0 16px 16px; }
 .titem[hidden] { display: none; }
 .titem { display: grid; gap: 8px; }
 .titem > .tcard { width: 100%; }
@@ -290,10 +302,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 .plant { border-radius: 2px; box-shadow: none; font-family: var(--body); letter-spacing: 0; }
 .welcome details summary { color: var(--accent); }
 .alc-head { border-bottom-color: var(--accent); }
-details.otros { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--accent); border-radius: 0; box-shadow: var(--glow); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
-details.otros > summary { color: var(--accent); }
-details.otros .otit { white-space: nowrap; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 16px; color: var(--ink); }
-details.otros .obody { border: 0; border-top: 1px solid var(--accent); border-radius: 0; }
+.otros { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--accent); border-radius: 0; box-shadow: var(--glow); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+details.otros > summary, .otros > .osum { color: var(--accent); }
+.otros .otit { white-space: nowrap; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 16px; color: var(--ink); }
+.otros .obody { border: 0; border-top: 1px solid var(--accent); border-radius: 0; }
 .toast { border-radius: 2px; background: var(--surface); color: var(--ink); border: 1px solid var(--accent); box-shadow: var(--glow); }
 .top { flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; }
@@ -346,12 +358,12 @@ html:not(.inicio) .wmbg svg { display: none; }
 .wrap { text-shadow: 0 1px 3px var(--halo), 0 0 12px var(--halo); }
 /* Modo claro: en vez de brillo, una sombra cálida. */
 html.claro .tcard, html.claro .tbar, html.claro .triad, html.claro .pick, html.claro .tabs, html.claro .lfilt { box-shadow: 0 3px 10px rgba(150,95,30,.12); }
-button, input, select, textarea, .tcard, .tbar, .tabs, .lfilt, .tool, .chip, .sres, .map, .sheet-wrap, details.otros, .triad, .pick { text-shadow: none; }
+button, input, select, textarea, .tcard, .tbar, .tabs, .lfilt, .tool, .chip, .sres, .map, .sheet-wrap, .otros, .triad, .pick { text-shadow: none; }
 .tcard, .tbar, .tabs, .lfilt, .tool, .chip, .sres, .triad, .pick { background: color-mix(in srgb, var(--surface) 78%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .tabs button, .lfilt button { background: none; }
 .tabs button[aria-selected="true"], .lfilt button[aria-pressed="true"] { background: var(--accent); }
 input, select, textarea { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-details.otros .obody { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.otros .obody { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 /* Modo claro, adentro de la app (la bienvenida no cambia): texto más oscuro y sin halo, campos blancos; en pantallas anchas el contenido va sobre una hoja clara y en el celular sobre un fondo suave. */
 html.claro:not(.inicio) { --ink: #12291C; --muted: #33473B; --accent: #055A6D; --leaf: #08663D; --line: #B38E55; }
 html.claro:not(.inicio) .wrap { text-shadow: none; }
@@ -436,7 +448,7 @@ button.ib[aria-expanded="true"] { background: var(--accent); color: var(--bg); }
 .convo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ficha .convo button, .convo.chica button { padding: 6px 12px; font-size: 14px; min-height: 0; }
 button.mastema { justify-self: start; padding: 4px 10px; font-size: 13px; min-height: 0; }
-.mis-tit { margin: 0; font-family: var(--display); font-size: 20px; }
+.otros .osum h2 { margin: 0; } .otros > .osum { cursor: default; }
 .filat { display: grid; gap: 2px; }
 .arbol-de { display: grid; gap: 4px; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; justify-items: start; }
 .arbol-de span { overflow-wrap: anywhere; }
@@ -627,7 +639,7 @@ document.addEventListener('click', function (e) {
 // Nombre, apodo y temas de quien entra por primera vez.
 function datosEntradaHtml() {
   return '<label>Tu nombre<input id="nameIn" autocomplete="name" required maxlength="60"></label>' +
-    '<label>Apodo <span class="small muted" style="font-weight:400">Opcional, hasta 12 caracteres. Si lo completas, es lo que se ve en el árbol y en las listas.</span><input id="apodoIn" maxlength="12" autocomplete="off"></label>' +
+    '<label>Apodo <span class="small muted" style="font-weight:400">Opcional, hasta 12 caracteres. Si lo completas, es lo que se ve en el fractal y en las listas.</span><input id="apodoIn" maxlength="12" autocomplete="off"></label>' +
     temasEntradaHtml('loQueImportaIn');
 }
 function ubConApodo() { var u = {}; for (var k in UB) u[k] = UB[k]; u.apodoEntrada = $('#apodoIn') ? $('#apodoIn').value.trim() : ''; return u; }
@@ -661,7 +673,7 @@ function arbolDeHtml(t) {
   if (tr) { var n = tr.nombres.length; h += r('Tríada', esc(codTri(tr.b) + (n ? ' · ' + juntar(tr.nombres) : '') + (n < 3 ? (n === 2 ? ' · Falta 1 persona' : ' · Faltan ' + (3 - n) + ' personas') : ''))); }
   if (t.aporte) h += r('Su aporte', '«' + esc(t.aporte) + '»');
   if (t.propuesta) h += r('Propuesta de su tríada', t.propuesta.mantiene ? 'Mantiene el acuerdo' : '«' + esc(t.propuesta.texto) + '»');
-  return h + '<button type="button" class="xlink" data-vparbol="' + esc(t.id) + '" data-vppos="' + esc(t.pos) + '">Ver en el árbol</button></div>';
+  return h + '<button type="button" class="xlink" data-vparbol="' + esc(t.id) + '" data-vppos="' + esc(t.pos) + '">Ver en el fractal</button></div>';
 }
 function contactadasHtml() {
   var l = S.contactadas || []; if (!l.length) return '';
@@ -902,9 +914,14 @@ function infoEco() {
     renglon('Los Pagos por materialización son por realizar lo acordado y se establecen en el presupuesto del árbol, como parte del acuerdo logrado. Por ahora, la app proyecta solo los Pagos por colaboración.') +
     renglon('Todos los árboles empiezan siendo sociales. Pasan a ser económicos cuando todas las personas lo deciden. Los montos son una proyección: cambian según el valor que se proyecte para la RCE y el dinero que haya para compartir.');
 }
+function infoVista() {
+  if (TAB === 'lista') return renglon('Cada columna es una altura. Las celdas con número son posiciones y el color muestra su estado. Las celdas grises no son posiciones: ahí sigue la tríada de la posición de arriba.');
+  return renglon('El árbol se representa con un fractal: un objeto cuya estructura se repite a distintas escalas, de modo que las partes se parecen al todo.') +
+    renglon((M && M.me ? '«Yo» muestra tu sector, ' : '') + '«+» y «−» cambian la escala y «Todo» muestra el árbol completo. Al acercarse con «+» se ven los nombres' + (ECO ? ' y los montos' : '') + ' que no entran.');
+}
 function vistasHtml() {
   function b(at, v, sel, t) { return '<button type="button" role="tab" ' + at + '="' + v + '" aria-selected="' + sel + '">' + t + '</button>'; }
-  return '<div class="vistas"><div class="tabs par" role="tablist" aria-label="Cómo ver la red">' + b('data-tab', 'mapa', TAB === 'mapa', 'Árbol') + b('data-tab', 'lista', TAB === 'lista', 'Lista') + '</div>' +
+  return '<div class="vistas"><div class="fila"><div class="tabs par" role="tablist" aria-label="Cómo ver la red">' + b('data-tab', 'mapa', TAB === 'mapa', 'Fractal') + b('data-tab', 'lista', TAB === 'lista', 'Lista') + '</div>' + iBtn('vista') + '</div>' + iCaja('vista', infoVista()) +
     '<div class="fila"><div class="tabs par" role="tablist" aria-label="Sin recompensas o con recompensas proyectadas">' + b('data-eco', '', !ECO, 'Social') + b('data-eco', '1', ECO, 'Económica') + '</div>' + iBtn('eco') + '</div>' + iCaja('eco', infoEco()) + '</div>';
 }
 var MANCHA = 5; // lado (en pantalla) por debajo del cual una región se dibuja como una mancha
@@ -956,9 +973,9 @@ function mapData() {
 }
 function mscr(p) { return [p[0] * MV.z + MV.tx, p[1] * MV.z + MV.ty]; }
 function mapHtml() {
-  return '<div class="map" id="map"><svg id="msvg" role="img" aria-label="Árbol visto desde arriba: cada triángulo es una posición"><g id="mfg"></g></svg>' +
+  return '<div class="map" id="map"><svg id="msvg" role="img" aria-label="Fractal del árbol: cada triángulo es una posición"><g id="mfg"></g></svg>' +
     '<div class="zoom">' + (M.me ? '<button class="tool me" id="zme" type="button" aria-label="Ir a mí">Yo</button>' : '') +
-    '<button class="tool" id="zin" type="button" aria-label="Acercar">+</button><button class="tool" id="zout" type="button" aria-label="Alejar">−</button><button class="tool fit" id="zfit" type="button" aria-label="Ver toda la red">Todo</button></div><div class="mver" id="mver" hidden></div></div>' + mlegend() + '<div class="card ficha-sel" id="ficha" aria-live="polite"></div>';
+    '<button class="tool" id="zin" type="button" aria-label="Acercar">+</button><button class="tool" id="zout" type="button" aria-label="Alejar">−</button><button class="tool fit" id="zfit" type="button" aria-label="Ver toda la red">Todo</button></div></div>' + mlegend() + '<div class="card ficha-sel" id="ficha" aria-live="polite"></div>';
 }
 function mfit() {
   var el = $('#map'); if (!el) return;
@@ -977,7 +994,7 @@ function mfocus(slot) {
 function mdraw() {
   var el = $('#map'), fg = $('#mfg'); if (!el || !fg) return;
   var W = el.clientWidth, H = el.clientHeight, MG = 40, D = M.D;
-  var base = '', blobs = '', top = '', labels = '', hits = { leaves: [], unions: [], blobs: [] }, budget = 6000, sinVer = 0;
+  var base = '', blobs = '', top = '', labels = '', hits = { leaves: [], unions: [], blobs: [] }, budget = 6000;
   function vis(pts) {
     var x0 = Math.min(pts[0][0], pts[1][0], pts[2][0]), x1 = Math.max(pts[0][0], pts[1][0], pts[2][0]), y0 = Math.min(pts[0][1], pts[1][1], pts[2][1]), y1 = Math.max(pts[0][1], pts[1][1], pts[2][1]);
     return x1 > -MG && x0 < W + MG && y1 > -MG && y0 < H + MG;
@@ -1017,7 +1034,6 @@ function mdraw() {
       }
     } else if (inv && fits('Convocada', nf)) second = 'Convocada';
     else if (can && b2.w >= fs * 1.5) { second = '+'; secCls = ' plus'; }
-    if (act && !second) sinVer++;
     if (second && cod.length * fs * 0.8 * 0.6 <= b2.w) {
       labels += '<text class="tl id' + cls + '" x="' + b2.cx.toFixed(1) + '" y="' + (cy - fs * 0.62).toFixed(1) + '" font-size="' + (fs * 0.8).toFixed(1) + '">' + esc(cod) + '</text>' +
         '<text class="tl' + cls + secCls + '" x="' + b2.cx.toFixed(1) + '" y="' + (cy + fs * 0.62).toFixed(1) + '" font-size="' + (secCls ? fs * 1.5 : nf).toFixed(1) + '">' + esc(second) + '</text>';
@@ -1065,7 +1081,6 @@ function mdraw() {
     drawn[slot] = true;
     if (leafHere(slot)) { leaf(slot, pts, side); return; }
     if (side < MANCHA) {
-      if (M.has[slot]) sinVer++;
       if (M.has[slot]) blobs += '<polygon points="' + str(pts) + '" fill="var(--sap)" fill-opacity=".9"/>';
       hits.blobs.push({ slot: slot, pts: pts }); return;
     }
@@ -1083,16 +1098,19 @@ function mdraw() {
   if (M.me && M.me !== selP) chain(M.me, 2.2);
   if (selP) chain(selP, 3.2);
   fg.innerHTML = base + blobs + top + labels;
-  // Cuando hay nombres (o montos) que no entran, se dice cómo verlos.
-  var av = $('#mver'); if (av) { av.hidden = !sinVer; av.textContent = 'Con «+» se ven los nombres' + (ECO ? ' y los montos' : ''); }
   MHITS = hits;
 }
+function tri(fill, fo, stroke, so, dash, w) { return '<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true" style="vertical-align:middle;margin-right:5px"><polygon points="2,2 16,8 2,14" fill="' + fill + '" fill-opacity="' + fo + '" stroke="' + stroke + '" stroke-opacity="' + so + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="3 2.5"' : '') + ' stroke-linejoin="round"/></svg>'; }
+var MUESTRA = {
+  aceptadas: function () { return tri('var(--sap)', 1, 'var(--sap)', 1, false, 1); },
+  convocadas: function () { return tri('var(--sap)', 0.22, 'var(--sap)', 1, true, 1.6); },
+  porconvocar: function () { return tri('none', 0, 'var(--sap)', 0.45, false, 1.4); }
+};
 function mlegend() {
-  function tri(fill, fo, stroke, so, dash, w) { return '<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true" style="vertical-align:middle;margin-right:5px"><polygon points="2,2 16,8 2,14" fill="' + fill + '" fill-opacity="' + fo + '" stroke="' + stroke + '" stroke-opacity="' + so + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="3 2.5"' : '') + ' stroke-linejoin="round"/></svg>'; }
   var h = '<span class="lrow">';
-  h += '<span>' + tri('var(--sap)', 1, 'var(--sap)', 1, false, 1) + 'Aceptada</span>';
-  h += '<span>' + tri('var(--sap)', 0.22, 'var(--sap)', 1, true, 1.6) + 'Convocada</span>';
-  h += '<span>' + tri('none', 0, 'var(--sap)', 0.45, false, 1.4) + 'Por convocar</span>';
+  h += '<span>' + MUESTRA.aceptadas() + 'Aceptada</span>';
+  h += '<span>' + MUESTRA.convocadas() + 'Convocada</span>';
+  h += '<span>' + MUESTRA.porconvocar() + 'Por convocar</span>';
   h += '<span>' + tri('none', 0, 'var(--accent)', 1, false, 2.4) + 'Tus posiciones</span></span>';
   if (M.invitables) h += '<span><b style="color:var(--accent);font-size:16px;margin-right:5px">+</b>Puedes convocar</span>';
   return '<div class="legend mlegend">' + h + '</div>';
@@ -1102,7 +1120,7 @@ function mcard() {
   if (ESC && !M.me) ESC = null;
   // Los datos de lo que se toca y la convocatoria van debajo de la leyenda (#ficha); lo que se escribe, en Aportes y Acuerdos.
   var f = $('#ficha'); if (f) { f.innerHTML = fichaHtml(); f.hidden = !f.innerHTML; }
-  var de = [S.arbol && S.arbol.id, TAB, MSEL && (MSEL.pid || MSEL.b), !!ESC].join('|'); if (de !== INFODE) { INFO = de.split('|')[0] === INFODE.split('|')[0] ? { altura: INFO.altura, eco: INFO.eco, 'eco-c': INFO['eco-c'] } : {}; INFODE = de; var bt = $('#ayc [data-i="ayc"]'); if (bt) bt.setAttribute('aria-expanded', false); }
+  var de = [S.arbol && S.arbol.id, TAB, MSEL && (MSEL.pid || MSEL.b), !!ESC].join('|'); if (de !== INFODE) { INFO = de.split('|')[0] === INFODE.split('|')[0] ? { altura: INFO.altura, eco: INFO.eco, 'eco-c': INFO['eco-c'], vista: INFO.vista } : {}; INFODE = de; var bt = $('#ayc [data-i="ayc"]'); if (bt) bt.setAttribute('aria-expanded', false); }
   c.innerHTML = ESC ? escVista() : pistaHtml() + (elegidoHtml() || panelHtml());
   var ib = $('#ayc [data-i="ayc"]'); if (ib) ib.hidden = !c.querySelector('[data-info="ayc"]');
   bind(); paso(); infoSigue();
@@ -1207,7 +1225,7 @@ window.addEventListener('resize', function () { if ($('#map')) { MV.z = 0; mbind
 // La posición más corta aparece solo en la primera fila de su grupo, como en la hoja "27 nombres".
 function sheetName(slot) {
   var pid = pidOfSlot(slot), l = M.lug[slot];
-  if (M.people[pid]) return '<button type="button" class="pname" data-lp="' + pid + '" title="Ver su aporte"><span class="sdot" style="background:' + colorOf(pid) + '"></span>' + esc(M.people[pid]) + (pid === M.me ? ' <span class="muted">(tú)</span>' : '') + '</button>' + (ECO && mlen(slot) === M.top ? ' <span class="monto">' + miles(montoDe(pid)) + '</span>' : ''); // el monto va una sola vez, en la altura que se proyecta
+  if (M.people[pid]) return '<button type="button" class="pname" data-lp="' + pid + '" title="Ver su aporte">' + esc(M.people[pid]) + (pid === M.me ? ' <span class="muted">(tú)</span>' : '') + '</button>' + (ECO && mlen(slot) === M.top ? ' <span class="monto">' + miles(montoDe(pid)) + '</span>' : ''); // el monto va una sola vez, en la altura que se proyecta
   if (slot === pid && M.invited[pid]) {
     var iv = M.invited[pid];
     return '<span class="sinv">Convocada' + (iv.mia && iv.correo ? ': ' + esc(iv.correo) : '') + '</span>' +
@@ -1241,7 +1259,7 @@ function listHtml() {
   });
   var h = '<div class="ltools"><div class="lfilt" role="group" aria-label="Qué posiciones mostrar">' +
     [['todas', 'Todas', rows.length], ['aceptadas', 'Aceptadas', cuenta.aceptadas], ['convocadas', 'Convocadas', cuenta.convocadas], ['porconvocar', 'Por convocar', cuenta.porconvocar]].map(function (f) {
-      return '<button type="button" data-lfilt="' + f[0] + '" aria-pressed="' + (LFILT === f[0]) + '">' + f[1] + ' <small>' + f[2] + '</small></button>';
+      return '<button type="button" data-lfilt="' + f[0] + '" aria-pressed="' + (LFILT === f[0]) + '">' + (MUESTRA[f[0]] ? MUESTRA[f[0]]() : '') + f[1] + ' <small>' + f[2] + '</small></button>';
     }).join('') + '</div>' + (M.me ? '<button type="button" class="lme" id="goMe">Ir a mí</button>' : '') + '</div>';
   h += '<div class="sheet-wrap"><table class="sheet"><thead><tr>';
   for (var a = 1; a <= D; a++) h += '<th colspan="2" class="a' + (a % 2) + (a === 1 ? ' fix' : '') + '">Altura ' + a + '</th>';
@@ -1256,12 +1274,13 @@ function listHtml() {
     for (var a = 1; a <= D; a++) {
       var cls = ' a' + (a % 2) + (a === 1 ? ' fix' : '');
       var slot = seg.slice(0, a).join('.'), first = a <= seg.length && (!prev || prev.slice(0, a).join('.') !== slot);
-      if (!first) { h += '<td class="pos' + cls + '"></td><td class="nm' + cls + '"></td>'; continue; }
+      if (!first) { h += '<td class="pos e-g' + cls + '"></td><td class="nm e-g' + cls + '"></td>'; continue; }
       // como en la hoja: posición y nombre solo en la primera fila de su grupo
       var canFold = a < seg.length && (size[slot] || 0) > 1, folded = !!FOLD[slot];
       var fold = canFold || folded ? '<button type="button" class="fold" data-fold="' + slot + '" aria-label="' + (folded ? 'Desplegar ' : 'Plegar ') + 'P' + slot + '">' + (folded ? '+' : '−') + '</button>' : '';
       var more = folded ? ' <span class="muted small">(' + (size[slot] || 1) + ' filas)</span>' : '';
-      h += '<td class="pos' + cls + (M.people[pidOfSlot(slot)] ? ' ocu' : '') + '">' + fold + 'P' + slot + '</td><td class="nm' + cls + '" data-cell="' + slot + '">' + sheetName(slot) + more + '</td>';
+      var q = pidOfSlot(slot), est = (M.people[q] ? ' e-a' : M.invited[q] ? ' e-c' : ' e-p') + (M.me && q === M.me ? ' mia' : '');
+      h += '<td class="pos' + cls + est + '">' + fold + 'P' + slot + '</td><td class="nm' + cls + est + '" data-cell="' + slot + '">' + sheetName(slot) + more + '</td>';
     }
     h += '</tr>'; prev = seg;
   });
@@ -1515,7 +1534,7 @@ function pistaHtml() {
   var e = E_(), ap = Object.keys(e.aportes).some(tieneAporte), ac = e.hecho || e.prox, pr = e.ronda > 1, f = [];
   if (TAB !== 'mapa') { if (ap) f.push('Al tocar un nombre en la lista se ' + (pr ? 'leen su aporte y la propuesta de su tríada.' : 'lee su aporte.')); }
   else {
-    if (ap) f.push('Al tocar a una persona en el árbol se lee su aporte.');
+    if (ap) f.push('Al tocar a una persona en el fractal se lee su aporte.');
     if (ac) f.push('Al tocar el triángulo del centro se lee el acuerdo del árbol.');
     if (pr) f.push('Al tocar el triángulo que une a tres personas (tríada) se lee su propuesta para enriquecerlo.');
   }
@@ -1649,7 +1668,7 @@ function propuestasHtml(abajo) {
     que += queHace(t, alcTri(b) < R ? 'la tríada conversa las tres y una persona las reúne en una.' : 'la tríada conversó y quiere enriquecer el acuerdo. La escribe una de las tres personas.') + (btnMantener(b) ? queHace('Mantener el acuerdo', 'la tríada conversó y no quiere cambiar nada.') : '');
     return (alcTri(b) < R ? '<span class="small"><b>Llegaron a tu tríada ' + codTri(b) + ':</b></span>' + tresHtml(slotsOf(b)) : '') + '<div class="btns"><button type="button" data-prmod="' + b + '">' + t + '</button>' + btnMantener(b) + '</div>';
   }).join('');
-  // Con el nuevo acuerdo esperando respuestas, las propuestas ya sumadas se leen en el árbol.
+  // Con el nuevo acuerdo esperando respuestas, las propuestas ya sumadas se leen en el fractal.
   if (esperando && !mias) return abajo || '';
   var mb = M.me ? triadaDe(M.me) : null, mt = '', fg = '';
   if (mb !== null && pidsDe(mb).length < 3) { mt = faltaGente(mb).t; fg = faltaGente(mb).slot; }
@@ -1767,7 +1786,7 @@ function aporteHtml(pid) {
     else h += entradasHtml(x, propio, false, true) + (propio && !listaDe(x).some(function (a) { return !a.borrado && a.alt === altAporte(pid); }) ? '<div class="acts"><button type="button" class="xlink" data-aportar="1">Escribir mi aporte para el acuerdo de la altura ' + altAporte(pid) + '</button></div>' : '') + (propio ? '' : quitarApHtml(x));
     h += '</div>' + liberarFicha(pid);
   }
-  if (M.people[pid] && S.arbol && S.arbol.acordado) h += propDeSuTriada(pid) + (TAB === 'lista' ? '<div class="acts"><button type="button" class="xlink" data-gomap="' + pid + '">Ver en el árbol</button>' + (pid !== M.me ? '<button type="button" class="xlink" data-vp="' + pid + '">Ver perfil</button>' : '') + '</div>' : '');
+  if (M.people[pid] && S.arbol && S.arbol.acordado) h += propDeSuTriada(pid) + (TAB === 'lista' ? '<div class="acts"><button type="button" class="xlink" data-gomap="' + pid + '">Ver en el fractal</button>' + (pid !== M.me ? '<button type="button" class="xlink" data-vp="' + pid + '">Ver perfil</button>' : '') + '</div>' : '');
   return h + idosHtml(function (o) { return o.pos === pid; });
 }
 function quitarApHtml(x) {
@@ -1904,7 +1923,7 @@ function escBind() {
       (t === 'aporte' ? call('guardarAporte', TOKEN, ARBOL, ESC.texto, ESC.enlaces, ESC.base) : t === 'reserva' && ESC.base ? call('modificarReserva', TOKEN, ARBOL, ESC.base, ESC.texto) : t === 'propuesta' ? call('guardarPropuesta', TOKEN, ARBOL, ESC.base, ESC.texto, ESC.enlaces, ESC.noInt, ESC.desde) :
         t === 'acuerdo' ? call('guardarAcuerdo', TOKEN, ARBOL, ESC.texto, ESC.enlaces, ESC.noInt, integra, ESC.desde) : call('responder', TOKEN, ARBOL, t, ESC.texto, ESC.desde)).then(function (r) {
         busy(false); escCerrar(); LAST_STATE = ''; HIST = {};
-        toast(r.igual ? 'Quedó igual.' : t === 'aporte' ? (yaEscribioLaMia() ? 'Aporte guardado. Se lee al tocarte en el árbol.' : 'Aporte guardado.') : t === 'propuesta' ? 'Propuesta enviada.' :
+        toast(r.igual ? 'Quedó igual.' : t === 'aporte' ? (yaEscribioLaMia() ? 'Aporte guardado. Se lee al tocarte en el fractal.' : 'Aporte guardado.') : t === 'propuesta' ? 'Propuesta enviada.' :
           t === 'acuerdo' ? (r.pide ? 'Guardado. ' + (r.avisadas === 1 ? 'La otra persona recibe' : 'Las otras ' + num(r.avisadas) + ' personas reciben') + ' el aviso para responder.' : 'Guardado.') : t === 'reserva' ? (r.hecho ? 'Respondieron todas las personas: el acuerdo está logrado.' : 'Reserva guardada.') : 'Guardado. Tu tríada recibe un aviso para poder hablarlo.');
         return load();
       }).catch(function (err) {
@@ -1923,7 +1942,7 @@ var NAV = 'arboles', VISTAS = null; // VISTAS: hasta dónde había visto al abri
 function nuevas() { return (S.novedades || []).filter(function (x) { return x.f > S.correos.visto; }).length; }
 function navHtml() {
   function b(k, t, n) { return '<button type="button" role="tab" data-nav="' + k + '" aria-selected="' + (NAV === k) + '">' + t + (n ? ' <span class="cuenta">' + (n > 99 ? '99+' : n) + '</span>' : '') + '</button>'; }
-  return '<div class="tabs nav" role="tablist" aria-label="Tu actividad">' + b('arboles', 'Árboles', 0) + b('acciones', 'Acciones', S.acciones.mias.length) + b('novedades', 'Novedades', NAV === 'novedades' ? 0 : nuevas()) + '</div>';
+  return '<div class="tabs nav" role="tablist" aria-label="Tu actividad">' + b('arboles', 'Red', 0) + b('acciones', 'Acciones', S.acciones.mias.length) + b('novedades', 'Novedades', NAV === 'novedades' ? 0 : nuevas()) + '</div>';
 }
 function irBtn(x, cont) { return '<button type="button" class="paso" data-irarbol="' + esc(x.arbol) + '" data-irlugar="' + esc(x.ir || '') + '">' + cont + '<span class="flecha" aria-hidden="true">→</span></button>'; }
 function accionesHtml() {
@@ -2004,7 +2023,7 @@ function misArboles() {
   var mios = S.arboles.filter(function (t) { return !t.ajeno && t.estado !== 'Convocada'; });
   var pendiente = S.arboles.some(function (t) { return t.estado === 'Convocada'; });
   var h = '<section class="mis" aria-label="Tus árboles">';
-  if (mios.length) h += '<h2 class="mis-tit">' + (mios.length === 1 ? 'Tu árbol' : 'Tus árboles') + '</h2>';
+  if (mios.length) h += '<div class="otros mios"><div class="osum"><span class="oicon">' + wmMini(24) + '</span><h2 class="otit">' + (mios.length === 1 ? 'Tu árbol' : 'Tus árboles') + '</h2></div><div class="obody">';
   h += '<div class="tlist">' + mios.map(function (t) { return tcardHtml(t, true); }).join('') + '</div>';
   if (S.puedoPlantar || CAMINO) {
     if (PLANTAR) {
@@ -2020,14 +2039,14 @@ function misArboles() {
       h += '<button type="button" class="plant" id="plantSi">+ Plantar un árbol nuevo</button>';
     }
   } else if (pendiente) h += '<p class="small muted">Tienes una convocatoria esperando respuesta.</p>';
-  return h + '</section>';
+  return h + (mios.length ? '</div></div>' : '') + '</section>';
 }
 // El desplegable con los árboles de la red: con sesión, solo los que no son de la persona ("Tus árboles" va arriba).
 function todosArboles() {
   var otros = !!S.yo, lista = (S.arboles || []).filter(function (t) { return !otros || t.ajeno || t.estado === 'Convocada'; });
   if (!lista.length) return '';
   var icon = wmMini(24);
-  return '<details class="otros"' + (OTROS ? ' open' : '') + '><summary><span class="oicon">' + icon + '</span><span class="otit">' + (otros ? 'Más árboles de la red' : 'Árboles de la red') + '</span></summary>' +
+  return '<details class="otros"' + (OTROS ? ' open' : '') + '><summary><span class="oicon">' + icon + '</span><span class="otit">' + (otros ? 'Más árboles' : 'Árboles de la red') + '</span></summary>' +
     '<div class="obody">' +
     (lista.length > 1 ? '<div class="search"><input id="tq" type="search" placeholder="Buscar un árbol" autocomplete="off" aria-label="Buscar un árbol por tema o lugar"></div>' : '') +
     '<div class="tlist" id="tlistAll">' +
@@ -2155,7 +2174,7 @@ function render() {
   if (PERFIL && S.yo) {
     h += '<div class="card"><div class="mis-head"><h2>Mi perfil</h2><button type="button" class="xlink" id="perfilCerrar">Cerrar</button></div><form id="perfilForm" style="display:grid;gap:10px">' +
       '<label>Nombre <span class="small muted" style="font-weight:400">Se ve en tu perfil y en las convocatorias, en todos tus árboles.</span><input id="pNombre" value="' + esc(S.yo.nombre || '') + '" required maxlength="60" autocomplete="name"></label>' +
-      '<label>Apodo <span class="small muted" style="font-weight:400">Opcional, hasta 12 caracteres. Si lo completas, es lo que se ve en el árbol y en las listas.</span><input id="pApodo" value="' + esc(S.yo.apodo || '') + '" maxlength="12" autocomplete="off"></label>' +
+      '<label>Apodo <span class="small muted" style="font-weight:400">Opcional, hasta 12 caracteres. Si lo completas, es lo que se ve en el fractal y en las listas.</span><input id="pApodo" value="' + esc(S.yo.apodo || '') + '" maxlength="12" autocomplete="off"></label>' +
       temasHtml() +
       ubicHtml() +
       '<p class="small muted" style="margin:0">Tu correo (' + esc(S.yo.correo) + ') no se muestra en la red.</p>' +

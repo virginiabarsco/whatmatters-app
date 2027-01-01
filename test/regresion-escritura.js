@@ -87,7 +87,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('nada nuevo entre el tema y las pestañas', await page.locator('.escri').count() === 0);
   const pan = await txt('#ayc');
   const pista = await ev(() => document.querySelector('#mcard [data-info="ayc"]').textContent);
-  ok('panel', /Aportes y Acuerdos/.test(pan) && !/Al tocar a una persona/.test(pan) && /Al tocar a una persona en el árbol se lee su aporte\. Al tocar el triángulo del centro/.test(pista) && /Acuerdo logrado de la altura 1\n/.test(pan) && /Propuestas para el acuerdo de la altura 2/.test(pan) && /A2 T1 · Tu tríada\s+Sumar un encuentro por mes\./.test(pan) && /Propuesta 2/.test(pan) && /Propuesta 3/.test(pan) && /Escribir el acuerdo de la altura 2/.test(pan) && !/Todavía no escribieron|de 3 tríadas|Sumar la|Cada tríada conversa|logrado el|Tu aporte/.test(pan), pan);
+  ok('panel', /Aportes y Acuerdos/.test(pan) && !/Al tocar a una persona/.test(pan) && /Al tocar a una persona en el fractal se lee su aporte\. Al tocar el triángulo del centro/.test(pista) && /Acuerdo logrado de la altura 1\n/.test(pan) && /Propuestas para el acuerdo de la altura 2/.test(pan) && /A2 T1 · Tu tríada\s+Sumar un encuentro por mes\./.test(pan) && /Propuesta 2/.test(pan) && /Propuesta 3/.test(pan) && /Escribir el acuerdo de la altura 2/.test(pan) && !/Todavía no escribieron|de 3 tríadas|Sumar la|Cada tríada conversa|logrado el|Tu aporte/.test(pan), pan);
   await page.click('#ayc [data-i="ayc"]'); ok('la «i» del título abre cómo se lee', /Al tocar a una persona/.test(await txt('#ayc')));
   await page.click('#ayc [data-i="ayc"]');
   ok('sin los textos que se sacaron', !/cualquiera que vea|brevedad|compartidos|te gustaría que pase/i.test(await ev(() => document.body.innerText)));
@@ -206,9 +206,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.click('#aycVolver'); ok('volver', /cuerdo (logrado )?de la altura/.test(await txt('#mcard')));
   await page.click('[data-tab="lista"]'); await page.waitForTimeout(200); ok('también en Lista', /Propuestas para el acuerdo de la altura/.test(await txt('#ayc')));
   await page.click('[data-lp="1"] >> nth=0').catch(async () => { await page.click('[data-lp] >> nth=0'); }); await page.waitForTimeout(400);
-  const li = await txt('#mcard'); ok('en la Lista se lee ahí mismo, con la propuesta de la tríada', await ev(() => TAB === 'lista') && /Aporte/.test(li) && /Propuesta de (tu|su) tríada/.test(li) && /Ver en el árbol/.test(li) && /Ver el acuerdo del árbol/.test(li), li);
+  const li = await txt('#mcard'); ok('en la Lista se lee ahí mismo, con la propuesta de la tríada', await ev(() => TAB === 'lista') && /Aporte/.test(li) && /Propuesta de (tu|su) tríada/.test(li) && /Ver en el fractal/.test(li) && /Ver el acuerdo del árbol/.test(li), li);
   await page.screenshot({ path: SHOT('esc-lista'), fullPage: true });
-  await page.click('#mcard [data-gomap]'); await page.waitForTimeout(500); ok('Ver en el árbol lleva al árbol', await ev(() => TAB === 'mapa' && !!MSEL && MSEL.type === 'p'));
+  await page.click('#mcard [data-gomap]'); await page.waitForTimeout(500); ok('Ver en el fractal lleva al fractal', await ev(() => TAB === 'mapa' && !!MSEL && MSEL.type === 'p'));
   await page.click('#aycVolver'); await page.waitForTimeout(200);
   const mio = await txt('#mcard'); ok('con la propuesta de la tríada ya escrita, Tu aporte no está en la sección', !/Tus? aportes?\n/.test(mio) && !/\d de acuerdo/.test(mio), mio);
   await ev(() => goMap(M.me)); await page.waitForTimeout(500);

@@ -34,7 +34,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await foto('economica');
   await ev(() => { MSEL = { type: 'p', pid: '2.3' }; mdraw(); mcard(); }); f = await txt('#ficha');
   ok('persona de las ramas', /A2 T2 P2\.3/.test(f) && /Pago por colaboración: 1 RCE × USD 1\.000/.test(f), f);
-  ok('altura 2: no hace falta el aviso', !(await page.locator('#mver').isVisible()));
+  ok('no hay aviso sobre el dibujo', await page.locator('#mver').count() === 0);
   await page.click('[data-i="eco-c"]'); ok('la cuenta tiene su «i», con la misma explicación', await ev(() => !$('[data-info="eco-c"]').hidden && $('[data-info="eco-c"]').textContent === $('[data-info="eco"]').textContent && $('[data-info="eco"]').hidden)); await foto('cuenta-i'); await page.click('[data-i="eco-c"]');
   // recuadro largo
   await page.click('[data-i="eco"]');
@@ -70,7 +70,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   const tot = await ev(() => [1, 2, 3, 4, 5].map(t => { M.top = t; S.rce = 1000; const d = document.createElement('div'); d.innerHTML = cuentaHtml(); return d.textContent.match(/USD\s([\d.]+)Hoy/)[1] + (t === 1 ? /Semilla: 3 personas × 1 = 3 RCE/.test(d.textContent) : ''); }));
   ok('totales de las alturas 1 a 5', tot.join() === '3.000true,10.500,33.000,100.500,303.000', tot.join());
   // altura 3: lo que no entra se ve al acercarse
-  await crecer(3); await cargar(); await foto('altura3'); ok('altura 3: avisa cómo ver nombres y montos', /Con «\+» se ven los nombres y los montos/.test(await txt('#mver')) && await page.locator('#mver').isVisible()); await page.waitForTimeout(500);
+  await crecer(3); await cargar(); await foto('altura3'); ok('altura 3: la «i» de Fractal dice cómo ver nombres y montos', /se ven los nombres y los montos/.test(await ev(() => $('[data-info="vista"]').textContent))); await page.waitForTimeout(500);
   ok('altura 3 en celular: al acercarse se ven nombre y monto', await ev(async () => { $('#zin').click(); await new Promise(r => setTimeout(r, 300)); return /2\.000/.test($('#mfg').textContent) && /1\.000/.test($('#mfg').textContent); })); await foto('altura3-cerca');
   await ev(() => switchTree('t1')); await page.waitForTimeout(300);
   ok('al abrir un árbol vuelve a Social', await ev(() => !ECO));

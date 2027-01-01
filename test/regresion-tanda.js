@@ -60,12 +60,12 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.screenshot({ path: SHOT('t-convocar') });
   await ver('v'); a = await txt('#ayc');
   ok('propuestas: un renglón por tríada', /A2 T1 · Tu tríada\s+(Faltan? \d|Propuesta)/.test(a) && /A2 T2 ·/.test(a) && /A2 T3 ·/.test(a) && !/Todavía no escribieron/.test(a) && (a.match(/A2 T1/g) || []).length <= 2, a);
-  ok('el título de tus árboles', /Tu árbol/.test(await txt('.mis')), await txt('.mis'));
+  ok('el título de tus árboles', /Tu árbol/i.test(await txt('.mis')), await txt('.mis'));
   ok('las uniones del medio dicen altura y tríada', /A2( T1|T1)/.test(await ev(() => $('#mfg').textContent)), await ev(() => $('#mfg').textContent));
   // el perfil de otra persona
   await ev(() => { guardarAporte(T.a, 't1', 'Lo de Ana', []); });
   await ev(() => { VP = 't1:1.2'; VPD = null; render(); }); await page.waitForTimeout(900); a = await txt('.perfil');
-  ok('perfil ajeno: en qué anda en cada árbol', /Altura: .* · Posición: P1\.2/.test(a) && /Tríada: A2 T1 · .*Ana.*Faltan? \d? ?personas?/.test(a) && /Su aporte: «Lo de Ana»/.test(a) && /Ver en el árbol/.test(a), a);
+  ok('perfil ajeno: en qué anda en cada árbol', /Altura: .* · Posición: P1\.2/.test(a) && /Tríada: A2 T1 · .*Ana.*Faltan? \d? ?personas?/.test(a) && /Su aporte: «Lo de Ana»/.test(a) && /Ver en el fractal/.test(a), a);
   await page.screenshot({ path: SHOT('t-ajeno'), fullPage: true });
   await clic('.perfil [data-vparbol]'); await page.waitForTimeout(800);
   ok('ver en el árbol va a su posición', await ev(() => !!MSEL && !VP && $('#map').getBoundingClientRect().top < 400), await ev(() => JSON.stringify(MSEL)));

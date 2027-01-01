@@ -34,7 +34,7 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   });
   await page.waitForTimeout(500);
   const d = await ev(() => ({ D: M.D, leaves: MHITS.leaves.length, unions: MHITS.unions.length, tab: document.querySelector('[data-tab="mapa"]').textContent, top: M.top, n: M.n }));
-  ok('la pestaña se llama Árbol', d.tab === 'Árbol', d.tab);
+  ok('la pestaña se llama Fractal', d.tab === 'Fractal', d.tab);
   // hay Aceptadas hasta el alcance 2 (N = 2) y una convocatoria pendiente en 1.1.2: 9 triángulos y solo la región de 1.1 se subdivide
   ok('se dibuja hasta N y se subdivide solo donde hay alguien Convocado', d.top === 2 && d.leaves === 11 && d.unions === 5, JSON.stringify(d));
   ok('la convocada del alcance 3 se ve en el árbol entero', await ev(() => MHITS.leaves.some(l => l.slot === '1.1.2' && M.invited['1.1.2'])));
