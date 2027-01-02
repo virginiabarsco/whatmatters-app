@@ -14,10 +14,9 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 | Prueba | 100 | https://whatmatters.pro/prueba |
 
 - La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
-- **Revisado por Virginia en la prueba (1 y 2 ene):** la pestaña «Red» y las vistas; los puntos de encuentro en Mi perfil; el modo claro más verde; cada acuerdo con su altura (99); la convocatoria de alguien que ya está en la red (What M, en «Familia que se elige»); la «i» de la altura y las fichas.
+- **Revisado por Virginia en la prueba (1 y 2 ene):** la pestaña «Red» y las vistas; los puntos de encuentro en Mi perfil; el modo claro más verde; cada acuerdo con su altura (99); las recompensas proyectadas (97), en la app y en las reglas; la convocatoria de alguien que ya está en la red (What M, en «Familia que se elige»); la «i» de la altura y las fichas.
 - **Falta revisar:**
   - El acuerdo esperando respuestas, «Respuestas que faltan» y «Acuerdos anteriores» (98): se revisa con la 101, ya con el procedimiento nuevo.
-  - Las recompensas proyectadas en la app (97). Las reglas, sección 5 del doc, ya están revisadas.
   - La entrada de alguien que llega por primera vez (93 a 96): con la primera persona real.
   - El texto de los correos y novedades la próxima vez que se escriba un acuerdo de verdad.
 - **Para revisar la 101, «Confianza que se construye»:** la altura 2 está completa. Ya están las propuestas de A2 T1 (Virginia, mantiene el acuerdo) y A2 T3 (What M, «Reunirnos una vez por mes»). Falta la de A2 T2 (Impor Tantistas, Primi y Amanda). Después, el acuerdo de la altura 2. Virginia usa un perfil de Chrome por cuenta.
@@ -32,7 +31,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 
 **Programar la 101** (ver «Decidido para la 101») y pasarla a la prueba cuando Virginia lo pida. Después, ella la revisa.
 
-1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (desde la 97). Las reglas están en el doc, sección 5 (revisada); lo que falta definir, en la 9.
+1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (desde la 97), revisadas por Virginia. Las reglas están en el doc, sección 5 (revisada); lo que falta definir, en la 9.
 2. **«Cómo funciona»** se cierra después, porque depende de lo que se defina. El texto es de Virginia y está en un [doc de Drive](https://docs.google.com/document/d/1jZ_fQCDhLMFeybBCfuNAI2zflYVRkz4X2uSP0e1kRH0/edit). La hoja «Cómo se juega» de la planilla se reescribe con el mismo texto, más largo; hoy está atrasada. Al cerrarlo, cambiar también el lema de `README.md` y el de la hoja (`ordenarPlanilla` en `Code.gs`). **No ejecutar `ordenarPlanilla` antes.** «Tronco» y «Ramas» ya se usan en la cuenta de las recompensas (decidido el 1 ene); en el resto de la app, «Tronco» espera a ese texto. La pantalla tiene que decir que el fruto todavía no está en la app y que las recompensas son una proyección.
 3. **Una tríada de personas reales** cuando estén las recompensas proyectadas, para ver si alguien nuevo entiende la app.
 
