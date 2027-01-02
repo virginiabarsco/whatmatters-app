@@ -31,7 +31,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 
 **Revisar la 101 en la prueba** (publicada el 2 ene).
 
-**Pendiente de Virginia:** aceptar en el editor el permiso de Drive para la copia automática (función `copiarPlanilla`, «Revisar permisos»). Mientras no lo acepte, la tarea diaria puede fallar.
+El permiso de Drive quedó aceptado y la primera copia automática de la planilla se hizo el 2 ene.
 
 1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (desde la 97), revisadas por Virginia. Las reglas están en el doc, sección 5 (revisada); lo que falta definir, en la 9.
 2. **«Cómo funciona»** se cierra después, porque depende de lo que se defina. El texto es de Virginia y está en un [doc de Drive](https://docs.google.com/document/d/1jZ_fQCDhLMFeybBCfuNAI2zflYVRkz4X2uSP0e1kRH0/edit). La hoja «Cómo se juega» de la planilla se reescribe con el mismo texto, más largo; hoy está atrasada. Al cerrarlo, cambiar también el lema de `README.md` y el de la hoja (`ordenarPlanilla` en `Code.gs`). **No ejecutar `ordenarPlanilla` antes.** «Tronco» y «Ramas» ya se usan en la cuenta de las recompensas (decidido el 1 ene); en el resto de la app, «Tronco» espera a ese texto. La pantalla tiene que decir que el fruto todavía no está en la app y que las recompensas son una proyección.
