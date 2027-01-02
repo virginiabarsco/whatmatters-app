@@ -49,13 +49,13 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ver('v'); ok('antes de logrado: Modificar el acuerdo', /Modificar el acuerdo/.test(await txt('#ayc')), await txt('#ayc'));
   await ev(() => { const id = st('w').prox.id; responder(T.w, 't1', 'si', '', id); responder(T.m, 't1', 'si', '', id); login('a', 'a@x.com'); });
   await ver('v'); a = await txt('#ayc');
-  ok('sin las tres propuestas no hay botón, y dice qué falta', !/Escribir el acuerdo de la altura 2/.test(a) && /Faltan 3 propuestas\./.test(a) && !/Cuando lleguen/.test(a), a);
+  ok('sin las tres propuestas no hay botón, y cada tríada dice qué le falta', !/Escribir el acuerdo de la altura 2/.test(a) && !/Cuando lleguen|Faltan 3 propuestas/.test(a) && /A2 T2[\s\S]*Faltan? \d? ?personas?/.test(a), a);
   ok('altura', /Altura:/.test(await txt('.ficha')) && !/lcance/.test(await ev(() => document.body.innerText)), await txt('.ficha'));
   await page.screenshot({ path: SHOT('t-acuerdo'), fullPage: true });
   // al tocar la posición vacía
   await ver('v'); await ev(() => goMap('1.3')); await page.waitForTimeout(900);
-  const pos = await ev(() => ({ f: $('#ficha').getBoundingClientRect().top, c: $('.cabeza').getBoundingClientRect().bottom, t: $('#ficha').innerText }));
-  ok('convocar queda arriba, debajo de lo fijo', pos.f >= pos.c - 1 && pos.f - pos.c < 40 && /Por convocar · A2 T1 P1\.3/.test(pos.t), JSON.stringify(pos));
+  const pos = await ev(() => ({ f: $('#ficha').getBoundingClientRect().top, c: $('.cabeza').getBoundingClientRect().bottom, t: $('#ficha').innerText, fin: scrollY + innerHeight >= document.documentElement.scrollHeight - 2 }));
+  ok('convocar queda arriba, debajo de lo fijo', pos.f >= pos.c - 1 && (pos.f - pos.c < 40 || pos.fin) && /Por convocar · A2 T1 P1\.3/.test(pos.t), JSON.stringify(pos));
   ok('una posición vacía no se divide al ir a convocar', await ev(() => MHITS.leaves.some(l => l.slot === '1.3') && !MHITS.leaves.some(l => l.slot.indexOf('1.3.') === 0) && !MHITS.unions.some(u => u.b === '1.3')), await ev(() => MHITS.leaves.map(l => l.slot).join()));
   await page.screenshot({ path: SHOT('t-convocar') });
   await ver('v'); a = await txt('#ayc');

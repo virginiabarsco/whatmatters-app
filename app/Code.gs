@@ -1213,7 +1213,9 @@ function revisarAcuerdo_(arbol) {
 // Quién escribe: una sola persona por tríada, que eligen entre las tres y se vuelve a elegir en cada acuerdo.
 // base '' es la semilla (A1 T1), que escribe el acuerdo. Cada elección es una fila «Elige» en Escritos.
 // Sin elección, si ya hay un texto guardado, quien escribe es quien lo escribió. Si la persona deja la tríada, se elige de nuevo.
-function eleccionDe_(esc, ac, base) { return esc.filter(function (x) { return x.tipo === 'Elige' && x.clave === base && x.alc === ac.ronda && x.estado === 'Vigente'; }).pop() || null; }
+// Una tríada que todavía no llegó a su turno elige para la primera propuesta que le toque.
+function rondaEsc_(ac, base) { return Math.max(ac.ronda, base ? alcanceTriada_(base) : 1); }
+function eleccionDe_(esc, ac, base) { var r = rondaEsc_(ac, base); return esc.filter(function (x) { return x.tipo === 'Elige' && x.clave === base && x.alc === r && x.estado === 'Vigente'; }).pop() || null; }
 function escritor_(esc, ac, map, base) {
   var el = eleccionDe_(esc, ac, base), x = el;
   if (!x) x = base ? propuestaDe_(esc, base, ac.ronda) : (ac.prox && ac.prox.alc === ac.ronda ? ac.prox : null);
@@ -1223,7 +1225,7 @@ function anotarEscritor_(a, base, p) {
   var el = eleccionDe_(a.esc, a.ac, base);
   if (el && el.correo === p.correo) return;
   if (el) setEsc_(el, 11, 'Anterior');
-  appendEsc_({ arbol: a.arbol, tipo: 'Elige', clave: base, nombre: p.nombre, correo: p.correo, estado: 'Vigente', alc: a.ac.ronda });
+  appendEsc_({ arbol: a.arbol, tipo: 'Elige', clave: base, nombre: p.nombre, correo: p.correo, estado: 'Vigente', alc: rondaEsc_(a.ac, base) });
 }
 // Quien guarda un texto tiene que ser quien escribe (o todavía no haber nadie elegido).
 function soloEscribe_(a, base) {
@@ -1234,19 +1236,13 @@ function elegirEscribe(token, arbol, base, pos) {
   arbol = String(arbol || ''); base = String(base || ''); pos = String(pos || '');
   if (base && !/^[1-3](\.[1-3])*$/.test(base)) fail_('No encontramos esa tríada.');
   return withLock_(function () {
-    var a = arbolParaEscribir_(token, arbol), ms = miembros_(a.map, base), R = a.ac.ronda, k = alcanceTriada_(base);
+    var a = arbolParaEscribir_(token, arbol), ms = miembros_(a.map, base), R = a.ac.ronda;
     if (!ms.some(function (p) { return p.pos === a.me.pos; })) fail_('Quién escribe lo eligen las tres personas de la tríada.');
     if (ms.length < 3) fail_('Se puede elegir cuando la tríada esté completa.');
     var e = ms.filter(function (p) { return p.pos === pos; })[0];
     if (!e) fail_('No encontramos a esa persona en la tríada.');
-    if (!base) {
-      if (R > 1 && !a.ac.prox && !SEMILLA.every(function (b) { return enviada_(propuestaDe_(a.esc, b, R)); })) fail_('Se puede elegir cuando lleguen las tres propuestas.');
-    } else {
-      if (k > R) fail_('La propuesta se escribe cuando estén todas las respuestas al acuerdo' + (k > 2 ? ' de la altura ' + (k - 1) : '') + '.');
-      var ant = propuestaDe_(a.esc, base, R);
-      if (ant && ant.estado === 'Integrada') fail_('Esta propuesta ya se sumó.');
-      if (k < R && !slotsOf_(base).every(function (s) { return enviada_(propuestaDe_(a.esc, s, R)); })) fail_('Se puede elegir cuando lleguen las tres propuestas.');
-    }
+    var ant = base ? propuestaDe_(a.esc, base, R) : null;
+    if (ant && ant.estado === 'Integrada') fail_('Esta propuesta ya se sumó.');
     anotarEscritor_(a, base, e);
     cancelarLiberar_(a.esc, a.me.correo);
     return true;

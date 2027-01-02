@@ -96,9 +96,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('sin los textos que se sacaron', !/cualquiera que vea|brevedad|compartidos|te gustaría que pase/i.test(await ev(() => document.body.innerText)));
   ok('uniones encendidas: centro y tres tríadas', await page.locator('.luz').count() === 4, await page.locator('.luz').count());
   await page.screenshot({ path: SHOT('esc-panel'), fullPage: true });
-  ok('arriba dice qué falta', /Están las tres propuestas\. Falta elegir quién escribe el acuerdo/.test(await txt('#ayc')) && await page.locator('#ayc [data-acmod]').count() === 0, await txt('#ayc'));
+  ok('sin renglón aparte; el botón lleva a los nombres', !/Falta elegir quién escribe el acuerdo\b/.test(await txt('#ayc')) && await page.locator('.faltaac').count() === 0 && await page.locator('#ayc [data-goac=""]').count() === 1 && await page.locator('#ayc [data-acmod]').count() === 0, await txt('#ayc'));
   await page.click('#ayc [data-goac=""]'); await page.waitForTimeout(600);
-  ok('se elige en el triángulo A1 T1', /A1 T1 · [\s\S]*¿Quién escribe el acuerdo de la altura 2\?/.test(await txt('#ficha')), await txt('#ficha'));
+  ok('se elige en el triángulo A1 T1', /A1 T1 · [\s\S]*¿Quién escribe el acuerdo\?/.test(await txt('#ficha')), await txt('#ficha'));
   await page.screenshot({ path: SHOT('quien-acuerdo'), fullPage: true });
   await page.click('#ficha [data-elige=""][data-pos="1"]'); await page.waitForTimeout(900);
   ok('al escribirlo: las tres propuestas, reservas y no se sumó, sin casillas', /Sumar un encuentro/.test(await txt('#ayc')) && /Propuesta 2/.test(await txt('#ayc')) && /Reservas/.test(await txt('#ayc')) && await page.locator('[data-integra], #escForm input[type=checkbox]').count() === 0 && await page.locator('#escNoInt').count() === 1);
@@ -185,7 +185,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ev(() => { [['1.1.2', 'Uno', 'f@x.com', '1'], ['1.1.3', 'Dos', 'g@x.com', '1'], ['1.2.2', 'Tres', 'h@x.com', '1.2'], ['1.2.3', 'Cuatro', 'j@x.com', '1.2'], ['1.3.2', 'Cinco', 'k@x.com', '1.3'], ['1.3.3', 'Seis', 'l@x.com', '1.3']].forEach(p => { sumar(p[0], p[1], p[2], p[3]); login(p[2][0], p[2]); guardarAporte(T[p[2][0]], 't1', 'Aporte ' + p[1], []); }); });
   ok('la intermedia espera las tres', /tres propuestas/.test(await t("guardarPropuesta(T.v,'t1','1','x',[],'',''  )")), await t("guardarPropuesta(T.v,'t1','1','x',[],'','')"));
   await ev(() => { [['1.1', 'v', 'fg'], ['1.2', 'a', 'hj'], ['1.3', 'b', 'kl']].forEach(x => { guardarPropuesta(T[x[1]], 't1', x[0], 'De ' + x[0], [], '', ''); }); });
-  await ver('v'); ok('sus tríadas y la de reunir', /A2 T1 · Tu tríada\s+Propuesta por escribir/.test(await txt('#ayc')) && !/Todavía no escribieron/.test(await txt('#ayc')) && /Llegaron a tu tríada A2 T1:\s+A3 T1 · /.test(await txt('#ayc')) && /Elegir quién escribe la propuesta/.test(await txt('#ayc')), await txt('#ayc'));
+  await ver('v'); ok('sus tríadas y la de reunir', /A2 T1 · Tu tríada\s+Falta elegir quién escribe/.test(await txt('#ayc')) && !/Todavía no escribieron/.test(await txt('#ayc')) && /Llegaron a tu tríada A2 T1:\s+A3 T1 · /.test(await txt('#ayc')) && /Elegir quién escribe la propuesta/.test(await txt('#ayc')), await txt('#ayc'));
   await ev(() => goUnion('1')); await page.waitForTimeout(700);
   ok('la unión muestra las tres propuestas recibidas', /De 1\.1/.test(await txt('#mcard')) && /De 1\.3/.test(await txt('#mcard')) && /¿Quién escribe la propuesta\?/.test(await txt('#ficha')), await txt('#ficha'));
   await page.screenshot({ path: SHOT('esc-union'), fullPage: true });

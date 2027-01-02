@@ -114,12 +114,12 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await clic('#ficha [data-elige="1"][data-pos="1.2"]');
   ok('quien toca su nombre pasa directo a escribir', await page.locator('#escTxt').count() === 1 && /¿Qué quiere sumar tu tríada\?/.test(await txt('#ayc')), await txt('#ayc'));
   await clic('#escNo'); await ev(() => goUnion('1')); await page.waitForTimeout(600);
-  ok('elegida: quién escribe, «Cambiar» y los dos botones', /Escribe la propuesta: Ana/.test(await txt('#ficha')) && await page.locator('#ficha [data-cambq]').count() === 1 && await page.locator('#mcard [data-prmod]').count() === 1 && await page.locator('#mcard [data-mantener]').count() === 1 && /De Beto/.test(await txt('#mcard')), await txt('#mcard'));
+  ok('elegida: quién escribe, «Cambiar» y los dos botones', /Escribe: Ana/.test(await txt('#ficha')) && await page.locator('#ficha [data-cambq]').count() === 1 && await page.locator('#mcard [data-prmod]').count() === 1 && await page.locator('#mcard [data-mantener]').count() === 1 && /De Beto/.test(await txt('#mcard')), await txt('#mcard'));
   await page.screenshot({ path: SHOT('quien-elegida'), fullPage: true });
   await ver('b'); await ev(() => goUnion('1')); await page.waitForTimeout(600);
-  ok('otra persona de la tríada: ve quién escribe y «Cambiar», sin botón de escribir', /Escribe la propuesta: Ana/.test(await txt('#ficha')) && await page.locator('#ficha [data-cambq]').count() === 1 && await page.locator('#mcard [data-prmod], #mcard [data-mantener]').count() === 0, await txt('#mcard'));
+  ok('otra persona de la tríada: ve quién escribe y «Cambiar», sin botón de escribir', /Escribe: Ana/.test(await txt('#ficha')) && await page.locator('#ficha [data-cambq]').count() === 1 && await page.locator('#mcard [data-prmod], #mcard [data-mantener]').count() === 0, await txt('#mcard'));
   await ver('w'); await ev(() => goUnion('1')); await page.waitForTimeout(600);
-  ok('quien no es de la tríada: solo quién escribe', /Escribe la propuesta: Ana/.test(await txt('#ficha')) && await page.locator('#ficha [data-cambq], #ficha [data-elige]').count() === 0, await txt('#mcard'));
+  ok('quien no es de la tríada: solo quién escribe', /Escribe: Ana/.test(await txt('#ficha')) && await page.locator('#ficha [data-cambq], #ficha [data-elige]').count() === 0, await txt('#mcard'));
   ok('y no lo puede cambiar', /las tres personas de la tríada/.test(await t("elegirEscribe(T.w,'t1','1','1.2')")));
   await ver('a'); await ev(() => goUnion('1')); await page.waitForTimeout(600);
   await clic('#mcard .acuerdo [data-i]');
