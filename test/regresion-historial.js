@@ -88,6 +88,20 @@ const ok = (nombre, cond, extra) => { if (!cond) fallas++; console.log((cond ? '
   await p.evaluate(a => irLugar(a, 't:'), otro); await esperar(); await atras();
   ok('ir desde una acción a otro árbol es un solo paso', (await L()).a === a0, await lugar());
 
+  // Escribir se cierra con «atrás», sin salir de la app y sin perder lo escrito
+  {
+    const antes = await p.evaluate(() => history.state.i);
+    await p.evaluate(() => { escAbrir('aporte', '', null, ''); }); await esperar();
+    await p.fill('#escTxt', 'borrador que no se pierde'); await atras();
+    ok('atrás cierra lo que se estaba escribiendo', await p.locator('#escForm').count() === 0 && (await p.evaluate(() => history.state.i)) === antes, await lugar());
+    await p.evaluate(() => { escAbrir('aporte', '', null, ''); }); await esperar();
+    ok('lo escrito queda como borrador', await p.inputValue('#escTxt') === 'borrador que no se pierde');
+    await p.click('#escNo'); await esperar();
+    ok('«Cancelar» no deja un paso de más', (await p.evaluate(() => history.state.i)) === antes, await lugar());
+    await p.evaluate(() => { CAMBQ = ''; mcard(); }); await esperar(); await atras();
+    ok('atrás cierra la elección de quién escribe', await p.evaluate(() => CAMBQ === null) && (await p.evaluate(() => history.state.i)) === antes, await lugar());
+  }
+
   // Pantalla: orden, textos
   const orden = await p.evaluate(() => { const y = q => document.querySelector(q).compareDocumentPosition.bind(document.querySelector(q)); return !!(y('#map')(document.querySelector('.mlegend')) & 4) && !!(y('.mlegend')(document.querySelector('#ficha')) & 4) && !!(y('#ficha')(document.querySelector('#ayc')) & 4); });
   ok('orden: árbol, leyenda, datos, Aportes y Acuerdos', orden, '');

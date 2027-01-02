@@ -113,7 +113,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('el nuevo acuerdo espera y el anterior sigue', e.hecho.t === 'Primero, la palabra dada.' && e.prox.pide && /horario/.test(e.prox.noInt), JSON.stringify(e.prox));
   ok('integrada ya no cambia', /ya se sumó\. Se puede conversar con Virginia, Ana y Bruno para cambiar el acuerdo/.test(await t("guardarPropuesta(T.a,'t1','1','x',[],'',st('a').propuestas['1'].id)")));
   // --- respuestas desde la pantalla
-  await ver('a'); ok('le toca responder', /Falta tu respuesta\./.test(await txt('#ayc')) && /Respuestas que faltan[\s\S]*y 2 más/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
+  await ver('a'); ok('le toca responder', /Falta tu respuesta\./.test(await txt('#ayc')) && /Respuestas que faltan[\s\S]*A1 T1 P2[\s\S]*A1 T1 P3[\s\S]*A2 T1 P1\.3[\s\S]*A2 T3 P3\.3/.test(await txt('#ayc')) && !/y \d+ más/.test(await txt('#ayc')) && await page.locator('[data-resp]').count() === 3, await txt('#ayc'));
   await page.screenshot({ path: SHOT('esc-responder'), fullPage: true });
   await page.click('[data-resp="si"]'); await page.waitForTimeout(250);
   ok('respondió', /estás de acuerdo/.test(await txt('#ayc')));

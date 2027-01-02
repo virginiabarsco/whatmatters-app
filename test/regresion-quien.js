@@ -37,6 +37,26 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   const p = await ev(() => ({ f: document.querySelector('#ficha').getBoundingClientRect(), c: document.querySelector('.cabeza').getBoundingClientRect().bottom, h: innerHeight }));
   ok('tocar A1 T1 deja los nombres a la vista', p.f.top >= p.c - 2 && p.f.top < p.h - 40, JSON.stringify(p));
   await page.screenshot({ path: SHOT('quien-centro') });
+  await ver('a'); await ev(() => { window.scrollTo(0, 0); goUnion('1'); }); await page.waitForTimeout(900);
+  { const q = await ev(() => ({ f: document.querySelector('#ficha').getBoundingClientRect().top, c: document.querySelector('.cabeza').getBoundingClientRect().bottom, fin: scrollY + innerHeight >= document.documentElement.scrollHeight - 2 }));
+    ok('al tocar una tríada, los nombres quedan arriba', q.f >= q.c - 2 && (q.f - q.c < 30 || q.fin), JSON.stringify(q)); }
+  await page.click('#ficha [data-cambq]'); await page.waitForTimeout(300);
+  ok('cambiar: los tres nombres y «Cancelar»', await page.locator('#ficha [data-elige]').count() === 3 && await page.locator('#ficha [data-cambno]').count() === 1 && await page.locator('#ficha [data-prmod]').count() === 0, await txt('#ficha'));
+  await page.click('#ficha [data-cambno]'); await page.waitForTimeout(300);
+  ok('«Cancelar» vuelve sin cambiar', await page.locator('#ficha [data-elige]').count() === 0 && await page.locator('#ficha [data-cambq]').count() === 1, await txt('#ficha'));
+  // un corte momentáneo al actualizar no muestra el mensaje rojo; si sigue, sí
+  { const cortar = async () => { await ev(() => { window.__call = window.__call || call; call = () => Promise.reject(new Error(SIN_CONEXION)); LAST_STATE = ''; return load(); }); await page.waitForTimeout(100); };
+    await ev(() => { document.querySelector('#toastRoot').innerHTML = ''; });
+    await cortar(); ok('un corte: sin mensaje rojo', await page.locator('.toast.err').count() === 0);
+    await cortar(); await cortar(); ok('si sigue: el mensaje rojo', await page.locator('.toast.err').count() === 1);
+    await ev(() => { call = window.__call; LAST_STATE = ''; return load(); }); }
+  // al escribir, los aportes vienen cerrados
+  await ev(() => { guardarAporte(T.w, 't1', 'Aporte de w', []); elegirEscribe(T.v, 't1', '', '1'); });
+  await ver('v'); await ev(() => abrirAcuerdo()); await page.waitForTimeout(600);
+  ok('aportes cerrados al escribir', await page.locator('#ayc details.plegado[data-plegado="ap"]:not([open])').count() === 1, await txt('#ayc'));
+  await page.click('#ayc details.plegado summary'); await page.waitForTimeout(200); await ev(() => render()); await page.waitForTimeout(200);
+  ok('y quedan abiertos si se abren', await page.locator('#ayc details.plegado[open]').count() === 1);
+  await ev(() => { escCerrar(); mcard(); });
   await page.click('[data-tab="lista"]'); await page.waitForTimeout(300);
   ok('en la Lista, A1 T1 va al principio de Acuerdos', /^Acuerdos[\s\S]{0,40}A1 T1 · /.test((await txt('#ayc')).trim()), (await txt('#ayc')).slice(0, 120));
   await b.close(); console.log(fallas ? fallas + ' FALLAS' : 'TODO BIEN');
