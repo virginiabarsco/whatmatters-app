@@ -1,6 +1,6 @@
 # WhatMatters · notas de la app
 
-Para retomar el trabajo en una conversación nueva. Última actualización: 1 de enero de 2027.
+Para retomar el trabajo en una conversación nueva. Última actualización: 2 de enero de 2027.
 
 - **Reglas y vocabulario de WhatMatters** (árbol, acuerdos, recompensas, bosque): doc [WhatMatters: el árbol, el bosque y cómo se decide](https://claude.ai/artifact/M23v9skuGWTJodWadzrLT1). Es la única fuente de las reglas; lo reemplazado está en [WhatMatters: historial de reglas](https://claude.ai/artifact/HbWKHASicTRXA9ThiU9YPm). Si estas notas y el doc dicen algo distinto, vale el doc.
 - **Estas notas:** estado de la app, lo pendiente, cómo se ve y cómo se publica.
@@ -38,6 +38,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 ### Decidido, sin programar
 
 - **Planilla, paso 2.** Se hace al pasar a la principal la misma versión que la prueba, después de una copia de seguridad: renombrar en Personas «Alcance de entrada» a «Altura de entrada» y «Un lugar que te guste» a «Un posible punto de encuentro»; pasar t1… a «Árbol 1»… en todas las pestañas con columna Árbol; borrar las cuatro columnas sin uso de Árboles (Propuesta: tema, Propuesta: lugar, Propuso, De acuerdo). Los enlaces ya enviados con `arbol=t1` tienen que seguir funcionando. «Fecha del acuerdo» y «Por convocar por salida» se siguen usando.
+- **Copia automática de la planilla (2 ene 2027).** Una vez por semana, la app copia la planilla en una carpeta privada del Drive de Virginia y guarda solo las últimas cuatro copias automáticas; las hechas a mano no se tocan. Va con la próxima versión de la prueba y tiene que estar antes de la primera tríada de personas reales. Google quizás pida un permiso nuevo, que acepta Virginia. Como la planilla es una sola y las tareas usan el código guardado en el editor, alcanza con una tarea para la prueba y la principal.
 - **Panel de administración** (solo para la administradora): personas con correo, convocatorias pendientes, solicitudes y un botón para actualizar la hoja «Cómo se juega».
 - **Un solo buscador** arriba, para árboles y personas de toda la red, sin mostrar correos. Incluye el buscador de «Más árboles de la red».
 
