@@ -11,7 +11,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 | | Versión | Dirección |
 |---|---|---|
 | Principal | 92 | https://whatmatters.pro |
-| Prueba | 99 | https://whatmatters.pro/prueba |
+| Prueba | 100 | https://whatmatters.pro/prueba |
 
 - La 97 (1 ene 2027, solo en la prueba; `0f5b75c`) tiene: códigos con la tríada, recompensas proyectadas (ver 5) y los recuadros «i» debajo del título. Falta que Virginia la revise. La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
 - La 98 (1 ene, solo en la prueba; `b42c488`) suma: el acuerdo esperando respuestas reordenado, «Respuestas que faltan» con confirmación, «Acuerdos anteriores» (ver 5) y la «i» junto al título de las recompensas. Falta que Virginia la revise. En sus árboles de prueba todavía no hay ningún acuerdo anterior para ver.
@@ -28,6 +28,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 ## 2. Lo próximo
 
 - **Publicado en la prueba, por revisar (1 ene, solo pantallas, `36b2e50`; Apps Script sigue en la 99):** la pestaña «Red»; «Tu árbol» y «Más árboles» con el mismo formato (solo la segunda se despliega; con el primer bosque suman «y bosques»); vistas «Fractal | Lista», cada una con su «i»; la leyenda sigue bajo el fractal y los filtros de la Lista llevan la muestra de cada estado; en la Lista las posiciones van pintadas por estado, las propias con borde cian y lo que no es posición en gris; «Ver en el fractal» y demás frases donde «árbol» era el dibujo; el título del acuerdo mide 18. Donde estas notas dicen «Árbol | Lista» o «Árboles» en las pestañas, vale esto. Falta que Virginia la revise.
+- **La 100 (1 ene, solo en la prueba; `29f5b3b`), por revisar:** «Posibles puntos de encuentro» en Mi perfil, sin límite, con «Sumar otro lugar» (pestaña nueva de la planilla, «Puntos de encuentro», un renglón por lugar; el primero sigue además en la fila de la persona, para la principal); fuera del perfil se ve solo la ciudad. Además: la sección se llama «Acuerdos»; modo claro más verde (opción 1, «verde suave»), igual en celular y compu; en modo oscuro sin el rectángulo negro arriba; nombres en negrita en la Lista; botones parejos; esquinas completas.
 - **Pendiente de revisar de la 99 (1 ene):** las pantallas de «cada acuerdo con su altura» en «Familia que se elige» (entre ellas, «Aporte 2» en «Aportes para este acuerdo»), y el texto de los correos y novedades la próxima vez que se escriba un acuerdo de verdad.
 
 1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (desde la 97). Las reglas están en el doc, sección 5; lo que falta definir, en la 9. Falta que Virginia las revise ahí.
@@ -142,7 +143,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 1 de
 
 - **Pantallas:** `app/Index.html`. `web/construir.py` arma `docs/index.html` (principal) y `docs/prueba/index.html` (prueba), que GitHub Pages publica desde la rama `main`, carpeta `/docs`.
 - **Reglas, datos y correos:** `app/Code.gs`, en Google Apps Script. La web lo llama por `doPost`, con una lista cerrada de funciones (`API_PUBLICA`): **una función nueva para la app hay que sumarla ahí**.
-- **Datos:** la [planilla](https://docs.google.com/spreadsheets/d/1RqiKrjwNhJcK7soUsX_vkRyC_eAtIi6konjOEXLU2ng/edit), pestañas Personas, Árboles, Quieren sumarse, Escritos (una fila por versión), Novedades, Ciudades, Ajustes y Cómo se juega. Las columnas se buscan por el nombre de su cabecera; `COL_ALT` guarda los nombres equivalentes.
+- **Datos:** la [planilla](https://docs.google.com/spreadsheets/d/1RqiKrjwNhJcK7soUsX_vkRyC_eAtIi6konjOEXLU2ng/edit), pestañas Personas, Puntos de encuentro, Árboles, Quieren sumarse, Escritos (una fila por versión), Novedades, Ciudades, Ajustes y Cómo se juega. Las columnas se buscan por el nombre de su cabecera; `COL_ALT` guarda los nombres equivalentes.
 - **Preferencias** en las propiedades del script: `pref_<correo>` y `resumen_<correo>`.
 - **Tarea diaria** a las 9 de Montevideo: vencimientos, recordatorios, respuestas y resumen. **Usa el código guardado en el editor, no la versión implementada**, y es la misma para la prueba y la principal: lo que se guarda en el editor vale enseguida para todas las personas. Sus correos llevan a la principal (`WEB_ESCRITURA`).
 - **Dominio** en DonDominio: `whatmatters.pro` (ANAME) y `www` (CNAME) apuntan a `virginiabarsco.github.io`. Antes apuntaban a `hostingsrv114.dondominio.com`.

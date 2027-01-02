@@ -184,6 +184,7 @@ form.sinvf button { min-height: 32px; padding: 4px 10px; font-size: 15px; }
 .sheet td.e-g::before { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); }
 .sheet td.e-a::before { background: var(--sap); }
 .sheet td.e-a, .sheet td.e-a.pos, .sheet td.e-a .pname, .sheet td.e-a .muted, .sheet td.e-a .fold { color: var(--on-sap); }
+.sheet td.e-a, .sheet td.e-a.pos, .sheet td.e-a .pname, .sheet td.e-a .muted { font-weight: 700; }
 .sheet td.e-a .fold { border-color: var(--on-sap); }
 .sheet td.e-c::before { background: var(--sap-soft); border: 1.5px dashed var(--sap); }
 .sheet td.e-c .sinv, .sheet td.e-c.pos { color: var(--ink); }
@@ -247,6 +248,7 @@ html.claro .asel { border-top-color: var(--sap); }
 .radios label { display: flex; align-items: center; gap: 6px; font-weight: 400; font-size: 16px; }
 .radios input { width: auto; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.btns.pares { display: grid; grid-template-columns: 1fr 1fr; } @media (max-width: 520px) { .btns.pares { grid-template-columns: 1fr; } }
 .otros { background: var(--ink); color: var(--bg); border-radius: 16px; margin-top: 6px; overflow: hidden; }
 details.otros > summary, .otros > .osum { display: flex; align-items: center; gap: 10px; padding: 14px 16px; cursor: pointer; list-style: none; }
 details.otros > summary::-webkit-details-marker { display: none; }
@@ -302,7 +304,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 .plant { border-radius: 2px; box-shadow: none; font-family: var(--body); letter-spacing: 0; }
 .welcome details summary { color: var(--accent); }
 .alc-head { border-bottom-color: var(--accent); }
-.otros { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--accent); border-radius: 0; box-shadow: var(--glow); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.otros { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--accent); border-radius: 0; box-shadow: var(--glow); }
 details.otros > summary, .otros > .osum { color: var(--accent); }
 .otros .otit { white-space: nowrap; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 16px; color: var(--ink); }
 .otros .obody { border: 0; border-top: 1px solid var(--accent); border-radius: 0; }
@@ -347,7 +349,7 @@ svg.wmlogo line.k.te { stroke: var(--tk-e); } svg.wmlogo line.k.tn { stroke: var
 .wmbg .sp.y { fill: none; stroke: var(--accent); stroke-opacity: .8; }
 html { background-color: var(--bg); }
 body { background: transparent; }
-.wmbg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.wmbg { position: fixed; inset: 0 0 auto 0; height: 100vh; z-index: 0; pointer-events: none; overflow: hidden; }
 .wmbg { background: var(--grad); }
 .wmbg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 html:not(.inicio) .wmbg svg { display: none; }
@@ -364,17 +366,14 @@ button, input, select, textarea, .tcard, .tbar, .tabs, .lfilt, .tool, .chip, .sr
 .tabs button[aria-selected="true"], .lfilt button[aria-pressed="true"] { background: var(--accent); }
 input, select, textarea { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .otros .obody { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-/* Modo claro, adentro de la app (la bienvenida no cambia): texto más oscuro y sin halo, campos blancos; en pantallas anchas el contenido va sobre una hoja clara y en el celular sobre un fondo suave. */
+/* Modo claro, adentro de la app (la bienvenida no cambia): texto más oscuro y sin halo, campos blancos y recuadros opacos sobre un degradé suave, igual en la compu y en el celular. */
 html.claro:not(.inicio) { --ink: #12291C; --muted: #33473B; --accent: #055A6D; --leaf: #08663D; --line: #B38E55; }
 html.claro:not(.inicio) .wrap { text-shadow: none; }
 html.claro:not(.inicio) input, html.claro:not(.inicio) select, html.claro:not(.inicio) textarea { background: #FFFFFF; }
 html.claro:not(.inicio) input::placeholder, html.claro:not(.inicio) textarea::placeholder { color: #55655B; opacity: 1; }
-@media (min-width: 700px) {
-  html.claro:not(.inicio) .wrap { max-width: 688px; margin: 18px auto; padding-left: 24px; padding-right: 24px; background: rgba(255,252,246,.94); box-shadow: 0 0 0 1px rgba(150,110,60,.22), 0 10px 40px rgba(120,80,30,.14); }
-}
-@media (max-width: 699px) {
-  html.claro:not(.inicio) { --grad: linear-gradient(180deg, #DDEDED 0%, #FBF4E8 40%, #FCEBD6 80%, #DDEBEA 100%); }
-}
+html.claro:not(.inicio) { --grad: linear-gradient(180deg, #CBE3C4 0%, #EEF3DE 40%, #D9EBC6 80%, #BBDAB6 100%); }
+@media (min-width: 700px) { html.claro:not(.inicio) { --grad: radial-gradient(30% 34% at 0% 62%, rgba(100,165,80,.55), transparent 100%), radial-gradient(30% 34% at 100% 68%, rgba(90,155,75,.5), transparent 100%), radial-gradient(34% 40% at 100% 8%, rgba(250,190,120,.35), transparent 100%), linear-gradient(180deg, #CBE3C4 0%, #EEF3DE 38%, #D9EBC6 78%, #BBDAB6 100%); } }
+html.claro:not(.inicio) .tcard:not(.cur), html.claro:not(.inicio) .tabs, html.claro:not(.inicio) .lfilt, html.claro:not(.inicio) .tool, html.claro:not(.inicio) .tbar, html.claro:not(.inicio) .chip { background-color: var(--surface); }
 /* Aportes y acuerdos */
 .esct { white-space: pre-wrap; overflow-wrap: anywhere; }
 .aporte, .partida, .hist > div { display: grid; gap: 4px; border-left: 3px solid var(--sap); padding: 2px 0 2px 12px; margin-top: 6px; min-width: 0; }
@@ -440,10 +439,9 @@ button.ib[aria-expanded="true"] { background: var(--accent); color: var(--bg); }
 .tilde { display: flex; align-items: center; gap: 10px; font-weight: 400; } .tilde input { width: 22px; height: 22px; flex: none; }
 .nav { max-width: 100%; background: color-mix(in srgb, var(--surface) 95%, transparent); }
 /* La parte de arriba (logo, botones y pestañas) queda fija; el lugar al que se lleva queda justo debajo (ver ajustarCabeza). */
-.cabeza { position: -webkit-sticky; position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: -18px -16px 0; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 8px; background: var(--bg); }
+.cabeza { position: -webkit-sticky; position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: -18px -16px 0; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 8px; background: var(--grad); background-size: 100vw 100vh; background-position: 50% 0; background-repeat: no-repeat; }
 .cabeza .nav { align-self: flex-start; }
 @media (max-width: 480px) { .cabeza .nav { align-self: stretch; } }
-@media (min-width: 700px) { html.claro:not(.inicio) .cabeza { margin: -18px -24px 0; padding-left: 24px; padding-right: 24px; background: #FFFCF6; } }
 .apariencia { display: flex; align-items: center; gap: 12px; }
 .convo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ficha .convo button, .convo.chica button { padding: 6px 12px; font-size: 14px; min-height: 0; }
@@ -633,7 +631,7 @@ function temasEntradaHtml(id, vals) {
   for (var i = 2; i <= 3; i++) h += '<input class="temain"' + (/1$/.test(id) ? ' id="' + id.slice(0, -1) + i + '"' : '') + ' aria-label="Tema ' + i + '" placeholder="Tema ' + i + '" maxlength="80" value="' + esc(vals[i - 1] || '') + '"' + (vals[i - 1] ? '' : ' style="display:none"') + '>';
   return h + (vals.length < 3 ? '<button type="button" class="ghost mastema" data-mastema="1">Sumar otro tema</button>' : '') + '</div>';
 }
-var AVISO_ENTRADA = '<p class="small muted">Una vez adentro, en el botón con tu nombre se puede cambiar todo esto y sumar un posible punto de encuentro.</p>';
+var AVISO_ENTRADA = '<p class="small muted">Una vez adentro, en el botón con tu nombre se puede cambiar todo esto y sumar posibles puntos de encuentro.</p>';
 function temasDe(sel) {
   var el = $(sel); if (!el) return '';
   return Array.prototype.map.call(el.closest('.temas').querySelectorAll('.temain'), function (i) { return i.value.replace(/·/g, '-').trim(); }).filter(Boolean).join(' · ');
@@ -664,7 +662,7 @@ function perfilDeHtml() {
   var h = '<button type="button" class="xlink" id="vpVolver">← Volver ' + (PERFIL ? 'a Mi perfil' : 'al árbol') + '</button><div class="card perfil">', d = VPD && VPD.d;
   if (!d) return h + '<p class="small muted">Cargando el perfil…</p></div>';
   var dato = function (k, v) { return '<p class="small"><b>' + k + ':</b> ' + (v ? esc(v) : '<span class="muted">Todavía sin completar</span>') + '</p>'; };
-  h += '<h2>' + esc(d.nombre) + '</h2>' + dato('Lo que importa', d.loQueImporta) + dato('Ciudad', d.ciudad) + dato('Un posible punto de encuentro', [d.lugarNombre, d.lugar].filter(Boolean).join(' · '));
+  h += '<h2>' + esc(d.nombre) + '</h2>' + dato('Lo que importa', d.loQueImporta) + dato('Ciudad', d.ciudad) + puntosPerfilHtml(d.puntos);
   if (d.apodo) h += dato('Apodo', d.apodo);
   if (d.escrito) h += '<p class="small muted">Le escribiste el ' + esc(d.escrito) + '.</p>';
   if (d.contactable && d.hoy) h += '<p class="small muted">Mañana se puede volver a escribir.</p>';
@@ -702,8 +700,19 @@ function bindPerfilDe() {
   };
 }
 // ---- ciudad y lugar: buscador ----
+// En el perfil de otra persona: un lugar por renglón.
+function puntosPerfilHtml(ps) {
+  var l = (ps || []).map(function (p) { return [p.nombre, p.lugar].filter(Boolean).join(' · '); }).filter(Boolean);
+  return '<div class="small puntos-ver"><b>Posibles puntos de encuentro:</b> ' + (l.length ? l.map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') : '<span class="muted">Todavía sin completar</span>') + '</div>';
+}
+// Los campos de un punto de encuentro en Mi perfil. Puede haber todos los que se quiera.
+function puntoHtml(p, i) {
+  var id = function (x) { return x + (i ? i + 1 : ''); };
+  return '<div class="punto" data-punto="' + i + '" style="display:grid;gap:10px' + (i ? ';border-top:1px solid var(--line);padding-top:10px' : '') + '"><label>Nombre del lugar<input id="' + id('ubLugarNombre') + '" class="pnom" maxlength="60" autocomplete="off"' + (i ? '' : ' placeholder="Por ejemplo, Café Brasilero"') + ' value="' + esc(p.nombre || '') + '"></label><label>Dirección<span class="ubrow"><input id="' + id('ubLugar') + '" class="pdir" maxlength="120" autocomplete="off" value="' + esc(p.lugar || '') + '"><button type="button" class="ghost" data-ubbuscar="lugar">Buscar</button></span></label><div class="ubres"></div></div>';
+}
 var UB = {};
-function ubSet(u) { u = u || {}; UB = { base: u.ciudad || '', ciudad: u.ciudad || '', ciudadLat: '', ciudadLng: '', lugar: u.lugar || '', lugarNombre: u.lugarNombre || '', lugarLat: '', lugarLng: '' }; }
+function ubSet(u) { u = u || {}; var ps = (u.puntos || []).map(function (p) { return { nombre: p.nombre || '', lugar: p.lugar || '', lat: '', lng: '' }; });
+  UB = { base: u.ciudad || '', ciudad: u.ciudad || '', ciudadLat: '', ciudadLng: '', lugar: u.lugar || '', lugarLat: '', lugarLng: '', puntos: ps.length ? ps : [{ nombre: '', lugar: '', lat: '', lng: '' }] }; }
 // Mi perfil: hasta tres temas, guardados juntos y separados por un punto medio.
 function temasHtml() { return temasEntradaHtml('pTema1', String((S.yo && S.yo.loQueImporta) || '').split(' · ').filter(Boolean)); }
 function temasTxt() { return temasDe('#pTema1'); }
@@ -711,16 +720,26 @@ function temasTxt() { return temasDe('#pTema1'); }
 function ubicHtml(entrada, sinTitulo) {
   return '<div class="ubic" style="display:grid;gap:10px">' +
     '<label>' + (sinTitulo ? '' : 'Tu ciudad') + '<span class="ubrow"><input id="ubCiudad" aria-label="Tu ciudad" maxlength="80" autocomplete="off" value="' + esc(UB.ciudad || '') + '" required><button type="button" class="ghost" data-ubbuscar="ciudad">Buscar</button></span></label><div class="ubres" id="ubCiudadRes"></div>' +
-    (entrada ? '</div>' : '<label>Un posible punto de encuentro <span class="small muted" style="font-weight:400">Un lugar público donde te gustaría encontrarte con otras personas de la red: una plaza, un café, un centro cultural. Es opcional, y elegirlo no compromete a ir.</span></label><label>Nombre del lugar<input id="ubLugarNombre" maxlength="60" autocomplete="off" placeholder="Por ejemplo, Café Brasilero" value="' + esc(UB.lugarNombre || '') + '"></label><label>Dirección<span class="ubrow"><input id="ubLugar" maxlength="120" autocomplete="off" value="' + esc(UB.lugar || '') + '"><button type="button" class="ghost" data-ubbuscar="lugar">Buscar</button></span></label><div class="ubres" id="ubLugarRes"></div></div>');
+    (entrada ? '</div>' : '</div><div class="puntos" style="display:grid;gap:10px"><div><b class="small">Posibles puntos de encuentro</b> <span class="small muted">(Opcional)</span><div class="small muted">Lugares públicos donde te gustaría encontrarte con otras personas de la red: plazas, cafés, centros culturales, etc.</div></div><div id="puntosLista" style="display:grid;gap:10px">' + (UB.puntos || []).map(puntoHtml).join('') + '</div><button type="button" class="ghost mastema" id="masLugar">Sumar otro lugar</button></div>');
 }
 function ubBind() {
-  var c = $('#ubCiudad'), l = $('#ubLugar'), ln = $('#ubLugarNombre');
-  if (ln) ln.oninput = function () { UB.lugarNombre = ln.value; };
+  var c = $('#ubCiudad');
   if (c) c.oninput = function () { UB.ciudad = c.value; UB.ciudadLat = ''; UB.ciudadLng = ''; };
-  if (l) l.oninput = function () { UB.lugar = l.value; UB.lugarLat = ''; UB.lugarLng = ''; };
+  Array.prototype.forEach.call(document.querySelectorAll('.punto'), function (d) {
+    var p = UB.puntos[Number(d.getAttribute('data-punto'))], n = d.querySelector('.pnom'), l = d.querySelector('.pdir');
+    n.oninput = function () { p.nombre = n.value; };
+    l.oninput = function () { p.lugar = l.value; p.lat = ''; p.lng = ''; };
+  });
+  var mas = $('#masLugar');
+  if (mas) mas.onclick = function () {
+    var i = UB.puntos.length, p = { nombre: '', lugar: '', lat: '', lng: '' }; UB.puntos.push(p);
+    $('#puntosLista').insertAdjacentHTML('beforeend', puntoHtml(p, i)); ubBind();
+    $('#puntosLista').lastChild.querySelector('.pnom').focus();
+  };
   Array.prototype.forEach.call(document.querySelectorAll('[data-ubbuscar]'), function (b) {
     b.onclick = function () {
-      var modo = b.getAttribute('data-ubbuscar'), inp = $(modo === 'ciudad' ? '#ubCiudad' : '#ubLugar'), box = $(modo === 'ciudad' ? '#ubCiudadRes' : '#ubLugarRes');
+      var modo = b.getAttribute('data-ubbuscar'), d = modo === 'lugar' ? b.closest('.punto') : null;
+      var inp = d ? d.querySelector('.pdir') : $('#ubCiudad'), box = d ? d.querySelector('.ubres') : $('#ubCiudadRes');
       if (!inp || !box) return; if (BUSY) return; var falta = b.falta; b.falta = false;
       box.innerHTML = '<span class="small muted">Buscando…</span>';
       call('buscarLugar', inp.value, modo, modo === 'lugar' ? UB.ciudad : '').then(function (rs) {
@@ -729,7 +748,7 @@ function ubBind() {
         Array.prototype.forEach.call(box.querySelectorAll('[data-ubi]'), function (o) {
           o.onclick = function () {
             var r = rs[Number(o.getAttribute('data-ubi'))]; inp.value = r.nombre;
-            if (modo === 'ciudad') { UB.ciudad = r.nombre; UB.ciudadLat = r.lat; UB.ciudadLng = r.lng; } else { UB.lugar = r.nombre; UB.lugarLat = r.lat; UB.lugarLng = r.lng; }
+            if (modo === 'ciudad') { UB.ciudad = r.nombre; UB.ciudadLat = r.lat; UB.ciudadLng = r.lng; } else { var p = UB.puntos[Number(d.getAttribute('data-punto'))]; p.lugar = r.nombre; p.lat = r.lat; p.lng = r.lng; }
             box.innerHTML = '<span class="small muted">Elegido: ' + esc(r.nombre) + '</span>';
           };
         });
@@ -737,11 +756,11 @@ function ubBind() {
     };
   });
 }
-function ubOk() { var c = $('#ubCiudad'); if (c) UB.ciudad = c.value; var l = $('#ubLugar'); if (l) UB.lugar = l.value; if (!String(UB.ciudad || '').trim()) { toast('Falta tu ciudad.', true); return false; }
+function ubOk() { var c = $('#ubCiudad'); if (c) UB.ciudad = c.value; if (!String(UB.ciudad || '').trim()) { toast('Falta tu ciudad.', true); return false; }
   // La ciudad se guarda solo si se eligió en la lista (o si es la que ya estaba): si falta elegir, se busca sola.
   if (UB.ciudad !== UB.base && UB.ciudadLat === '') { var b = $('[data-ubbuscar="ciudad"]'); setTimeout(function () { if (b && b.isConnected) { b.falta = true; b.click(); } }, 0); return false; }
   return true; }
-function ubTxt(u) { return u ? [u.ciudad, u.lugarNombre, u.lugar].filter(Boolean).join(' · ') : ''; }
+function ubTxt(u) { return u ? u.ciudad || '' : ''; }
 function nPers(n) { return num(n) + (n === 1 ? ' persona' : ' personas'); }
 function nPos(n) { return num(n) + (n === 1 ? ' posición' : ' posiciones'); }
 function modoVisita() { return !S.yo && !ACCN && !S.invitacion; }
@@ -1754,7 +1773,7 @@ function objeciones() {
   var que = puede ? queHace('Dejar una reserva', 'sigues adelante, dejando constancia de algo a tener en cuenta.') + queHace('Tomar otro camino', 'dejas tu posición, o plantas otro árbol con el mismo tema.') : '';
   var h, g = function (k, tit, l) { return l.length ? '<details' + (OBJ[k] ? ' open' : '') + ' data-obj="' + k + '"><summary>' + tit + ' <span class="muted">' + l.filter(function (r) { return !r.borrada; }).length + '</span></summary>' + l.map(objHtml).join('') + '</details>' : ''; };
   h = '<div class="lista obj caja">' + conInfo('<h3>Reservas y otros caminos</h3>', 'obj', que, (e.miCamino ? caminoHtml() : '') + g('r', 'Reservas', e.reservas) + g('c', 'Otros caminos', e.caminos));
-  if (puede) h += '<div class="btns"><button type="button" class="ghost" data-resp="reserva">Dejar una reserva</button><button type="button" class="ghost" data-resp="camino">Tomar otro camino</button></div>';
+  if (puede) h += '<div class="btns pares"><button type="button" class="ghost" data-resp="reserva">Dejar una reserva</button><button type="button" class="ghost" data-resp="camino">Tomar otro camino</button></div>';
   return h + '</div>';
 }
 var OBJ = { r: false, c: false };
@@ -2206,7 +2225,7 @@ function render() {
   h += vistasHtml();
   h += searchHtml();
   h += (TAB === 'mapa' ? mapHtml() : listHtml()) + cuentaHtml();
-  if (S.arbol) h += '<section class="card ayc" id="ayc"><div class="tit"><h2>Aportes y Acuerdos</h2>' + iBtn('ayc') + '</div><div class="mcard" id="mcard" aria-live="polite"></div></section>';
+  if (S.arbol) h += '<section class="card ayc" id="ayc"><div class="tit"><h2>Acuerdos</h2>' + iBtn('ayc') + '</div><div class="mcard" id="mcard" aria-live="polite"></div></section>';
   if (visita) h += '<div class="btns"><button type="button" class="ghost" data-ir="inicio">Volver al inicio</button><button type="button" data-ir="entrar">Entrar</button></div>';
   }
   }
@@ -2308,7 +2327,7 @@ function bind() {
   if (pf) pf.onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return; busy(true);
     if (!ubOk()) { busy(false); return; }
-    UB.apodo = $('#pApodo').value; UB.lugarNombre = $('#ubLugarNombre').value;
+    UB.apodo = $('#pApodo').value;
     call('cambiarPerfil', TOKEN, $('#pNombre').value, temasTxt(), UB).then(function () { busy(false); PERFIL = false; LAST_STATE = ''; toast('Perfil guardado'); return load(); }).catch(function (err) { busy(false); toast(errMsg(err), true); });
   };
   var rf = $('#renameForm');
