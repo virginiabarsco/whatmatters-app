@@ -59,7 +59,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('una posición vacía no se divide al ir a convocar', await ev(() => MHITS.leaves.some(l => l.slot === '1.3') && !MHITS.leaves.some(l => l.slot.indexOf('1.3.') === 0) && !MHITS.unions.some(u => u.b === '1.3')), await ev(() => MHITS.leaves.map(l => l.slot).join()));
   await page.screenshot({ path: SHOT('t-convocar') });
   await ver('v'); a = await txt('#ayc');
-  ok('propuestas: un renglón por tríada', /A2 T1 · Tu tríada\s+(Faltan? \d|Propuesta)/.test(a) && /A2 T2 ·/.test(a) && /A2 T3 ·/.test(a) && !/Todavía no escribieron/.test(a) && (a.match(/A2 T1/g) || []).length <= 2, a);
+  ok('propuestas: un renglón por tríada', /A2 T1 · [^\n]*\(tu tríada\)\s+Faltan? \d/.test(a) && /A2 T2 ·/.test(a) && /A2 T3 ·/.test(a) && !/Todavía no escribieron/.test(a) && (a.match(/A2 T1/g) || []).length <= 2, a);
   ok('el título de tus árboles', /Tu árbol/i.test(await txt('.mis')), await txt('.mis'));
   ok('las uniones del medio dicen altura y tríada', /A2( T1|T1)/.test(await ev(() => $('#mfg').textContent)), await ev(() => $('#mfg').textContent));
   // el perfil de otra persona

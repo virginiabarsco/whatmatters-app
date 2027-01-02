@@ -27,7 +27,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.click('#ficha [data-elige="1"][data-pos="1.2"]'); await page.waitForTimeout(900);
   ok('queda elegida y no se abre el formulario', await page.locator('#escTxt').count() === 0);
   await ev(() => goUnion('1')); await page.waitForTimeout(600);
-  ok('al lado de los nombres: quién escribe y «Cambiar»', /A2 T1 · [^\n]*\s+Escribe: Ana[^\n]*\s+Cambiar/.test(await txt('#ficha')), await txt('#ficha'));
+  ok('al lado de los nombres: quién escribe y «Cambiar»', /A2 T1 · [^\n]*\s+Falta que se logre el acuerdo de la altura 1\. Después, (Ana escribe|escribes)[^\n]*\s+Cambiar/.test(await txt('#ficha')), await txt('#ficha'));
   await page.screenshot({ path: SHOT('quien-antes') });
   ok('todavía no aparece en Acciones', await ev(() => !/quién escribe|Escribir la propuesta/i.test(JSON.stringify(getState(T.a, '', 't1').acciones.mias))));
   // cuando llega su turno, la elección sigue (la ronda guardada es la del alcance de la tríada)

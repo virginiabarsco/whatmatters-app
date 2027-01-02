@@ -33,13 +33,13 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('mientras no se eligió, las tres tienen que elegir quién escribe', ['v', 'w', 'm'].length === 3 && /Elegir quién escribe el acuerdo/.test(await J('mias', 'v')) && /Elegir quién escribe el acuerdo/.test(await J('mias', 'm')) && !/acuerdo/.test(await J('mias', 'i')), await J('mias', 'v'));
   await ev(() => elegirEscribe(T.m, 't1', '', '1'));
   ok('elegida la persona, escribir le toca solo a ella', /Escribir el acuerdo/.test(await J('mias', 'v')) && !/acuerdo del árbol/.test(await J('mias', 'm') + await J('mias', 'w')), await J('mias', 'm'));
-  ok('novedades: las de la tríada y no la propia', /Ana Torres escribió su aporte/.test(await J('nov', 'v')) && !/Virginia Barsco escribió/.test(await J('nov', 'v')), await J('nov', 'v'));
-  ok('Carla ve lo de su tríada y no lo de Bruno', /Ana Torres escribió/.test(await J('nov', 'i')) && !/Bruno Díaz escribió/.test(await J('nov', 'i')), await J('nov', 'i'));
+  ok('novedades: las de la tríada y no la propia', /Ana Torres \(A1 T1 P2\) escribió su aporte/.test(await J('nov', 'v')) && !/Virginia Barsco .*escribió/.test(await J('nov', 'v')), await J('nov', 'v'));
+  ok('Carla ve lo de su tríada y no lo de Bruno', /Ana Torres \(A1 T1 P2\) escribió/.test(await J('nov', 'i')) && !/Bruno Díaz .*escribió/.test(await J('nov', 'i')), await J('nov', 'i'));
   let n = await ev(() => __mails.length);
   await ev(() => { guardarCorreos(T.m, false, false); guardarAcuerdo(T.v, 't1', 'Primer texto', [], '', [], ''); });
   ok('quien no quiere avisos no los recibe', await ev(n => __mails.slice(n).map(m => m.to).join(), n) === 'w@x.com' && /Mi perfil/.test(await ev(() => __mails[__mails.length - 1].htmlBody)));
   ok('igual lo ve en Acciones', /Responder al acuerdo/.test(await J('mias', 'm')) && /Ana Torres\+Bruno Díaz: Sus respuestas al acuerdo del árbol/.test(await J('esp', 'v')), await J('esp', 'v'));
-  ok('el acuerdo es novedad para todo el árbol', /Virginia Barsco escribió el acuerdo/.test(await J('nov', 'i')));
+  ok('el acuerdo es novedad para todo el árbol', /Virginia Barsco \(A1 T1 P1\) escribió el acuerdo/.test(await J('nov', 'i')));
   await ev(() => { __clearWait(); pedirCodigo('m@x.com'); }); ok('el correo para entrar llega siempre', await ev(() => __mails[__mails.length - 1].to) === 'm@x.com');
   await ev(() => { responder(T.w, 't1', 'si', '', getState(T.w, '', 't1').escritos.prox.id); responder(T.m, 't1', 'reserva', 'Plazos', getState(T.m, '', 't1').escritos.prox.id); });
   ok('acuerdo hecho', /El acuerdo de la altura 1 está logrado/.test(await J('nov', 'i')) && /dejó una reserva/.test(await J('nov', 'i')));
