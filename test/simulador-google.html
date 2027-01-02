@@ -33,6 +33,12 @@ if (!/fresh/.test(location.search)) {
   book.getSheetByName = function (n) { return book.sheets[n] || null; };
   book.insertSheet = function (n) { var s = new Sheet(n); book.sheets[n] = s; return s; };
   window.SpreadsheetApp = { getActive: function () { return book; }, flush: function () {} };
+  // Drive: carpetas y copias, para probar la copia automática.
+  window.__drive = [];
+  function archivo(id, nombre, carpeta) { return { id: id, nombre: nombre, carpeta: carpeta, trashed: false, getId: function () { return id; }, isTrashed: function () { return this.trashed; }, setTrashed: function (v) { this.trashed = v; }, makeCopy: function (n, f) { var c = archivo('copia' + __drive.length, n, f.getId()); __drive.push(c); return c; } }; }
+  var carpetas = {};
+  window.DriveApp = { createFolder: function (n) { var id = 'carpeta' + Object.keys(carpetas).length; return (carpetas[id] = archivo(id, n)); }, getFolderById: function (id) { if (!carpetas[id]) throw new Error('no'); return carpetas[id]; }, getFileById: function (id) { return __drive.filter(function (f) { return f.id === id; })[0] || archivo(id, 'planilla'); } };
+  book.getId = function () { return 'planilla'; };
   window.Session = { getScriptTimeZone: function () { return 'x'; }, getEffectiveUser: function () { return { getEmail: function () { return 'v@x.com'; } }; } };
   window.Utilities = { formatDate: function (d) { return d.toISOString().slice(0, 10); }, getUuid: function () { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }); } };
   window.__mails = [];

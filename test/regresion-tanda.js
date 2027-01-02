@@ -49,7 +49,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await ver('v'); ok('antes de logrado: Modificar el acuerdo', /Modificar el acuerdo/.test(await txt('#ayc')), await txt('#ayc'));
   await ev(() => { const id = st('w').prox.id; responder(T.w, 't1', 'si', '', id); responder(T.m, 't1', 'si', '', id); login('a', 'a@x.com'); });
   await ver('v'); a = await txt('#ayc');
-  ok('sin las tres propuestas no hay botón, y dice cuándo', !/Escribir el acuerdo de la altura 2/.test(a) && /Cuando lleguen las tres propuestas, la semilla escribe el acuerdo de la altura 2\./.test(a), a);
+  ok('sin las tres propuestas no hay botón, y dice qué falta', !/Escribir el acuerdo de la altura 2/.test(a) && /Faltan 3 propuestas\./.test(a) && !/Cuando lleguen/.test(a), a);
   ok('altura', /Altura:/.test(await txt('.ficha')) && !/lcance/.test(await ev(() => document.body.innerText)), await txt('.ficha'));
   await page.screenshot({ path: SHOT('t-acuerdo'), fullPage: true });
   // al tocar la posición vacía
@@ -71,9 +71,9 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   ok('ver en el árbol va a su posición', await ev(() => !!MSEL && !VP && $('#map').getBoundingClientRect().top < 400), await ev(() => JSON.stringify(MSEL)));
   await ev(() => { MSEL = null; window.scrollTo(0, 0); render(); });
   await clic('#miPerfil'); await page.screenshot({ path: SHOT('t-perfil'), fullPage: true });
-  ok('perfil: apodo, lugar y modo', await page.locator('#pApodo').inputValue() === 'La Vir' && await page.locator('#ubLugarNombre').inputValue() === 'Café Brasilero' && await page.locator('#perfilForm #modo').count() === 1);
-  await clic('#perfilForm #modo'); await page.screenshot({ path: SHOT('t-oscuro') });
-  ok('el modo cambia desde el perfil', await ev(() => !!document.documentElement.getAttribute('data-theme')));
+  ok('perfil: apodo, lugar y apariencia', await page.locator('#pApodo').inputValue() === 'La Vir' && await page.locator('#ubLugarNombre').inputValue() === 'Café Brasilero' && await page.locator('#perfilForm [data-apar]').count() === 2 && await page.locator('#perfilForm #modo').count() === 0);
+  await clic('#perfilForm [data-apar="oscuro"]'); await page.screenshot({ path: SHOT('t-oscuro') });
+  ok('la apariencia cambia desde el perfil y queda marcada', await ev(() => document.documentElement.getAttribute('data-theme') === 'dark' && document.querySelector('[data-apar="oscuro"]').getAttribute('aria-checked') === 'true'));
   // convocar en una altura: la tríada propia de la anterior tiene que estar completa (aceptadas)
   await ver('v');
   const lug = () => ev(() => { const l = M.lug['1.1.2'] || {}; return JSON.stringify({ p: !!l.puedoInvitar, b: l.bloqueo || '' }); });

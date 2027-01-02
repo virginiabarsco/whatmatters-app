@@ -47,7 +47,7 @@ function doGet(e) {
 
 // ---------- puerta para la web de afuera (whatmatters.pro) ----------
 // Lista cerrada: solo estas funciones, las mismas que usa la app, se pueden pedir desde afuera de Google.
-var API_PUBLICA = ['perfilDe', 'rechazarEnApp', 'rechazarInvitacion', 'rechazarAcceso', 'rechazarConCodigo', 'contactar', 'tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'mantenerAcuerdo', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'sigoEnElArbol', 'solicitarDesdeVencida', 'verEscrito', 'verificarCodigo', 'verConvocatoria'];
+var API_PUBLICA = ['perfilDe', 'rechazarEnApp', 'rechazarInvitacion', 'rechazarAcceso', 'rechazarConCodigo', 'contactar', 'tomarOtroCamino', 'aceptarEnApp', 'aceptarInvitacion', 'anotarTema', 'asignarPedido', 'borrarAporte', 'borrarReserva', 'buscarLugar', 'cambiarNombre', 'cambiarPerfil', 'cancelarInvitacion', 'cerrarPedido', 'cerrarSesion', 'confirmarCamino', 'confirmarPedido', 'devolverPedido', 'elegirEscribe', 'entrarConEnlace', 'getState', 'guardarAcuerdo', 'guardarAporte', 'guardarCorreos', 'guardarPropuesta', 'guardarUbicacion', 'invitar', 'invitarPedido', 'irseDelArbol', 'liberarPosicion', 'mantenerAcuerdo', 'marcarVistas', 'modificarReserva', 'pedirCodigo', 'pedirSumarme', 'plantarArbol', 'quitarAporte', 'quitarPersona', 'reenviarInvitacion', 'responder', 'sigoEnElArbol', 'solicitarDesdeVencida', 'verEscrito', 'verificarCodigo', 'verConvocatoria'];
 var API_MAX = 150000; // caracteres por pedido
 // Direcciones de afuera a las que pueden llevar los enlaces de los correos (lista cerrada).
 // Valen para lo que se envía al usar esa página; los recordatorios automáticos llevan a la principal.
@@ -1210,10 +1210,52 @@ function revisarAcuerdo_(arbol) {
   novedad_({ arbol: arbol, que: 'El acuerdo de la altura ' + ac.prox.alc + ' está logrado', todos: true, ir: 'acuerdo' });
   return true;
 }
+// Quién escribe: una sola persona por tríada, que eligen entre las tres y se vuelve a elegir en cada acuerdo.
+// base '' es la semilla (A1 T1), que escribe el acuerdo. Cada elección es una fila «Elige» en Escritos.
+// Sin elección, si ya hay un texto guardado, quien escribe es quien lo escribió. Si la persona deja la tríada, se elige de nuevo.
+function eleccionDe_(esc, ac, base) { return esc.filter(function (x) { return x.tipo === 'Elige' && x.clave === base && x.alc === ac.ronda && x.estado === 'Vigente'; }).pop() || null; }
+function escritor_(esc, ac, map, base) {
+  var el = eleccionDe_(esc, ac, base), x = el;
+  if (!x) x = base ? propuestaDe_(esc, base, ac.ronda) : (ac.prox && ac.prox.alc === ac.ronda ? ac.prox : null);
+  return x ? miembros_(map, base).filter(function (p) { return p.correo === x.correo; })[0] || null : null;
+}
+function anotarEscritor_(a, base, p) {
+  var el = eleccionDe_(a.esc, a.ac, base);
+  if (el && el.correo === p.correo) return;
+  if (el) setEsc_(el, 11, 'Anterior');
+  appendEsc_({ arbol: a.arbol, tipo: 'Elige', clave: base, nombre: p.nombre, correo: p.correo, estado: 'Vigente', alc: a.ac.ronda });
+}
+// Quien guarda un texto tiene que ser quien escribe (o todavía no haber nadie elegido).
+function soloEscribe_(a, base) {
+  var w = escritor_(a.esc, a.ac, a.map, base);
+  if (w && w.correo !== a.me.correo) fail_((base ? 'La propuesta la escribe ' : 'El acuerdo lo escribe ') + vis_(w) + '. Cualquiera de las tres personas puede cambiar quién escribe.');
+}
+function elegirEscribe(token, arbol, base, pos) {
+  arbol = String(arbol || ''); base = String(base || ''); pos = String(pos || '');
+  if (base && !/^[1-3](\.[1-3])*$/.test(base)) fail_('No encontramos esa tríada.');
+  return withLock_(function () {
+    var a = arbolParaEscribir_(token, arbol), ms = miembros_(a.map, base), R = a.ac.ronda, k = alcanceTriada_(base);
+    if (!ms.some(function (p) { return p.pos === a.me.pos; })) fail_('Quién escribe lo eligen las tres personas de la tríada.');
+    if (ms.length < 3) fail_('Se puede elegir cuando la tríada esté completa.');
+    var e = ms.filter(function (p) { return p.pos === pos; })[0];
+    if (!e) fail_('No encontramos a esa persona en la tríada.');
+    if (!base) {
+      if (R > 1 && !a.ac.prox && !SEMILLA.every(function (b) { return enviada_(propuestaDe_(a.esc, b, R)); })) fail_('Se puede elegir cuando lleguen las tres propuestas.');
+    } else {
+      if (k > R) fail_('La propuesta se escribe cuando estén todas las respuestas al acuerdo' + (k > 2 ? ' de la altura ' + (k - 1) : '') + '.');
+      var ant = propuestaDe_(a.esc, base, R);
+      if (ant && ant.estado === 'Integrada') fail_('Esta propuesta ya se sumó.');
+      if (k < R && !slotsOf_(base).every(function (s) { return enviada_(propuestaDe_(a.esc, s, R)); })) fail_('Se puede elegir cuando lleguen las tres propuestas.');
+    }
+    anotarEscritor_(a, base, e);
+    cancelarLiberar_(a.esc, a.me.correo);
+    return true;
+  });
+}
 function vistaTexto_(x) { return { id: x.id, t: x.texto.slice(0, TEXTO_VISTA), mas: x.texto.length > TEXTO_VISTA, enlaces: x.enlaces, fecha: x.fechaTxt, noInt: x.noInt }; }
 // Lo escrito en un árbol, para mostrarlo (sin correos).
 function escritosState_(arbol, people, me, trees) {
-  var esc = readEsc_(arbol), map = index_(people), ac = acuerdoDe_(esc), out = { aportes: {}, idos: [], alcance: ac.alcance, ronda: ac.ronda, versiones: ac.n, propuestas: {}, reservas: [], caminos: [], liberar: [] };
+  var esc = readEsc_(arbol), map = index_(people), ac = acuerdoDe_(esc), out = { aportes: {}, idos: [], alcance: ac.alcance, ronda: ac.ronda, versiones: ac.n, propuestas: {}, reservas: [], caminos: [], liberar: [], escribe: {} };
   var act = {}; people.forEach(function (p) { if (p.estado === 'Aceptada') act[p.correo] = p; });
   var yo = me && me.estado === 'Aceptada' ? me : null, nom = function (x) { return act[x.correo] ? vis_(act[x.correo]) : x.nombre; };
   var ap = aportesPorCorreo_(esc), filas = filasAportes_(esc);
@@ -1235,8 +1277,8 @@ function escritosState_(arbol, people, me, trees) {
   var faltan = faltanResponder_(people, esc, ac);
   if (ac.prox) {
     var x = ac.prox, mia = yo ? respuestaDe_(esc, x.id, yo.correo) : null;
-    var base = miembros_(map, ''), enBase = !!(yo && base.some(function (p) { return p.pos === yo.pos; }));
-    out.prox = vistaTexto_(x); out.prox.mio = !!(yo && yo.correo === x.correo); out.prox.puedeMod = enBase;
+    var base = miembros_(map, ''), enBase = !!(yo && base.some(function (p) { return p.pos === yo.pos; })), escribeAc = escritor_(esc, ac, map, '');
+    out.prox = vistaTexto_(x); out.prox.mio = !!(yo && yo.correo === x.correo); out.prox.puedeMod = enBase && (!escribeAc || escribeAc.pos === yo.pos);
     out.prox.nombre = nom(x); out.prox.alcance = x.alc; out.prox.pide = ac.pide; out.prox.de = x.datos.de || [];
     if (ac.pide) {
       out.prox.total = people.filter(function (p) { return p.estado === 'Aceptada' && p.alcance <= x.alc; }).length;
@@ -1252,8 +1294,13 @@ function escritosState_(arbol, people, me, trees) {
     var x = propuestaDe_(esc, b); if (!x) { delete out.propuestas[b]; return; }
     var r = vistaTexto_(x), sumada = x.estado === 'Integrada';
     r.estado = x.estado; r.alcance = x.alc; r.actual = x.alc === ac.ronda; r.nombre = nom(x); r.versiones = x.v; r.mia = !!(yo && yo.correo === x.correo); r.mantiene = !!x.datos.mantiene;
-    r.puedeMod = !!(yo && !sumada && r.actual && miembros_(map, b).some(function (p) { return p.pos === yo.pos; }));
+    var w = escritor_(esc, ac, map, b);
+    r.puedeMod = !!(yo && !sumada && r.actual && miembros_(map, b).some(function (p) { return p.pos === yo.pos; }) && (!w || w.pos === yo.pos));
     out.propuestas[b] = r;
+  });
+  // Quién escribe, por tríada ('' es el acuerdo).
+  [''].concat(Object.keys(out.propuestas), esc.filter(function (x) { return x.tipo === 'Elige'; }).map(function (x) { return x.clave; })).forEach(function (b) {
+    var w = escritor_(esc, ac, map, b); if (w) out.escribe[b] = w.pos;
   });
   esc.forEach(function (x) {
     if (x.tipo === 'Respuesta' && x.datos.borrada) { out.reservas.unshift({ id: x.id, nombre: nom(x), mio: !!(yo && yo.correo === x.correo), alcance: x.alc, borrada: fmtDate_(new Date(x.datos.borrada)) }); return; }
@@ -1281,7 +1328,7 @@ function escritosState_(arbol, people, me, trees) {
 }
 // El texto completo y su historial. Lo puede pedir cualquiera, como la red.
 function verEscrito(arbol, id) {
-  var esc = readEsc_(String(arbol || '')), x = esc.filter(function (e) { return e.id === String(id || '') && e.tipo !== 'Liberar'; })[0];
+  var esc = readEsc_(String(arbol || '')), x = esc.filter(function (e) { return e.id === String(id || '') && e.tipo !== 'Liberar' && e.tipo !== 'Elige'; })[0];
   if (!x || x.estado === 'Quitado') fail_('No encontramos ese texto.');
   // Los aportes y las reservas no tienen historial: lo que se modifica o se borra no queda.
   var vs = x.tipo === 'Respuesta' || x.tipo === 'Aporte' ? [x] : esc.filter(function (e) { return e.tipo === x.tipo && (x.tipo === 'Acuerdo' || e.clave === x.clave) && e.estado !== 'Quitado'; });
@@ -1424,6 +1471,8 @@ function enviarPropuesta_(token, arbol, base, texto, enlaces, noInt, desde, mant
     var ant = propuestaDe_(a.esc, base, R);
     if (ant && ant.estado === 'Integrada') fail_('Esta propuesta ya se sumó. Se puede conversar con ' + juntarNombres_(miembros_(a.map, parent_(base))) + ' para cambiar ' + (k === 2 ? 'el acuerdo' : 'su propuesta') + '.');
     if ((ant ? ant.id : '') !== desde) fail_('Mientras tanto se guardó otra versión de esta propuesta. Lo que escribiste no se perdió: conviene mirar la nueva antes de guardar.');
+    soloEscribe_(a, base);
+    anotarEscritor_(a, base, a.me);
     if (mismoTexto_(ant, texto, enlaces, noInt)) return { igual: true };
     if (ant) setEsc_(ant, 11, 'Anterior');
     appendEsc_({ arbol: arbol, tipo: 'Propuesta', clave: base, v: ultimaVersion_(a.esc, 'Propuesta', base) + 1, nombre: a.me.nombre, correo: a.me.correo, texto: texto, enlaces: enlaces, noInt: noInt, estado: 'Lista', alc: R, datos: mantiene ? { mantiene: 1 } : null });
@@ -1448,6 +1497,7 @@ function guardarAcuerdo(token, arbol, texto, enlaces, noInt, integra, desde) {
   var r = withLock_(function () {
     var a = arbolParaEscribir_(token, arbol), ms = miembros_(a.map, ''), R = a.ac.ronda, ult = a.ac.prox || a.ac.hecho, cambia = a.ac.pide;
     if (!ms.some(function (p) { return p.pos === a.me.pos; })) fail_('El acuerdo lo escriben las tres primeras personas.');
+    soloEscribe_(a, '');
     if (R === 1) {
       if (ms.length < 3) fail_('El acuerdo se puede escribir cuando estén las tres primeras personas.');
       noInt = ''; integra = [];
@@ -1460,6 +1510,7 @@ function guardarAcuerdo(token, arbol, texto, enlaces, noInt, integra, desde) {
     }
     var nuevas = props.filter(function (p) { return p && p.estado === 'Lista' && integra.indexOf(p.id) >= 0; });
     var pide = true;
+    anotarEscritor_(a, '', a.me);
     if (!nuevas.length && mismoTexto_(ult, texto, enlaces, noInt) && (cambia || !pide)) return { igual: true };
     var de = (a.ac.prox && R > 1 ? a.ac.prox.datos.de || [] : []).concat(nuevas.map(function (p) { return juntarNombres_(miembros_(a.map, p.clave)); }));
     if (a.ac.prox) setEsc_(a.ac.prox, 11, 'Anterior');
@@ -1693,16 +1744,18 @@ function accionesDe_(c, p) {
   if (!c.tree.acordado) { if (p.pos === '1' && base.length === 3) add('Anotar el tema y el lugar del árbol', 'tema'); }
   else {
     if (caminoPendiente_(c.esc, p.correo)) add('Decidir si te quedas o tomas otro camino', 'acuerdo');
-    if (R === 1 && !x && p.alcance === 1 && base.length === 3) add('Escribir el acuerdo del árbol', 'acuerdo');
+    // Escribir, solo a la persona elegida; mientras no se eligió, a las tres, elegir.
+    var turno = function (b, escribir, elegir, ir) { var w = escritor_(c.esc, c.ac, c.map, b); if (!w) add(elegir, ir); else if (w.correo === p.correo) add(escribir, ir); };
+    if (R === 1 && !x && p.alcance === 1 && base.length === 3) turno('', 'Escribir el acuerdo del árbol', 'Elegir quién escribe el acuerdo del árbol', 'quien');
     if (c.ac.pide && p.alcance <= x.alc && !respuestaDe_(c.esc, x.id, p.correo) && !caminoPendiente_(c.esc, p.correo)) add('Responder al acuerdo del árbol', 'acuerdo', 'acuerdo');
     basesDe_(p.pos, R).forEach(function (b) {
       var k = alcanceTriada_(b), ms = miembros_(c.map, b); if (k < 2 || k > R || ms.length < 3) return;
       if (propuestaDe_(c.esc, b, R)) return;
-      if (k === R) add('Escribir la propuesta de tu tríada A' + k + ' en el árbol', 't:' + b);
-      else if (slotsOf_(b).every(function (s) { return enviada_(propuestaDe_(c.esc, s, R)); })) add('Reunir las tres propuestas que llegaron', 't:' + b);
+      if (k === R) turno(b, 'Escribir la propuesta de tu tríada A' + k + ' en el árbol', 'Elegir quién escribe la propuesta de tu tríada A' + k + ' en el árbol', 't:' + b);
+      else if (slotsOf_(b).every(function (s) { return enviada_(propuestaDe_(c.esc, s, R)); })) turno(b, 'Reunir las tres propuestas que llegaron', 'Elegir quién escribe la propuesta de tu tríada A' + k + ' en el árbol', 't:' + b);
     });
     if (R > 1 && p.alcance === 1 && !c.ac.pide) {
-      if (SEMILLA.every(function (b) { return enviada_(propuestaDe_(c.esc, b, R)); })) add('Escribir el acuerdo de la altura ' + R + ' del árbol', 'acuerdo');
+      if (SEMILLA.every(function (b) { return enviada_(propuestaDe_(c.esc, b, R)); })) turno('', 'Escribir el acuerdo de la altura ' + R + ' del árbol', 'Elegir quién escribe el acuerdo de la altura ' + R + ' del árbol', 'quien');
     }
     companierasDe_(c.map, p.pos).forEach(function (o) { var lo = liberarDe_(c.esc, o.correo); if (lo && lo.estado === 'Propuesta' && lo.aceptaron.indexOf(p.correo) < 0) add('Responder sobre la posición de ' + o.nombre, 'p:' + o.pos); });
   }
@@ -2057,6 +2110,8 @@ function cambiarPerfil(token, nombre, loQueImporta, ubic) {
     var yo = requireYo_(readAll_(), token);
     yo.rows.forEach(function (r) { if (r.estado !== 'Aceptada') return; sheet_().getRange(r.row, physCol_(sheet_(), HEAD, 3)).setValue(nombre); sheet_().getRange(r.row, physCol_(sheet_(), HEAD, 9)).setValue(loQueImporta); escribirUbic_(r.row, ub); });
     if (puntos) guardarPuntos_(yo.correo, puntos);
+    var c = ubic && ubic.correos;
+    if (c) setPref_(yo.correo, { a: c.a === true, r: c.r === true, m: c.m === true });
     return true;
   });
 }
@@ -2394,7 +2449,38 @@ function quitarPersona(token, arbol, pos) {
 // La tarea automática no sabe a qué página corresponde la app: sin WEB_, Google le daba una dirección que ya no existe.
 function revisarConvocatorias() {
   WEB_ = WEBS.principal;
+  try { copiaSemanal_(); } catch (e) { Logger.log('No se pudo copiar la planilla: ' + e.message); } // primero, y sin frenar lo demás
   try { procesarVencimientos_(); } finally { try { revisarRespuestas_(); } finally { resumenDiario_(); } }
+}
+// ---------- copia automática de la planilla ----------
+// Una vez por semana, en una carpeta privada del Drive de la administradora. Quedan las últimas cuatro copias automáticas.
+// Solo se borran las que hizo esta función (se guardan sus códigos): las hechas a mano no se tocan.
+var CARPETA_COPIAS = 'WhatMatters · copias automáticas', COPIAS_MAX = 4;
+function carpetaCopias_(props) {
+  var id = props.getProperty('copias_carpeta');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {} }
+  var nueva = DriveApp.createFolder(CARPETA_COPIAS);
+  props.setProperty('copias_carpeta', nueva.getId());
+  return nueva;
+}
+function copiaSemanal_(ya) {
+  var props = PropertiesService.getScriptProperties();
+  // Seis días y medio: la tarea corre una vez por día y no siempre a la misma hora exacta.
+  if (!ya && Date.now() - Number(props.getProperty('copias_ultima') || 0) < 6.5 * 864e5) return false;
+  var nombre = 'WhatMatters planilla · copia automática ' + Utilities.formatDate(new Date(), 'America/Montevideo', 'yyyy-MM-dd');
+  var copia = DriveApp.getFileById(SpreadsheetApp.getActive().getId()).makeCopy(nombre, carpetaCopias_(props));
+  var ids = json_(props.getProperty('copias_ids'), []);
+  ids.push(copia.getId());
+  while (ids.length > COPIAS_MAX) { var vieja = ids.shift(); try { DriveApp.getFileById(vieja).setTrashed(true); } catch (e) {} }
+  props.setProperty('copias_ids', JSON.stringify(ids));
+  props.setProperty('copias_ultima', String(Date.now()));
+  return true;
+}
+// Para ejecutar desde el editor: pide el permiso de Drive la primera vez y deja hecha una copia.
+function copiarPlanilla() {
+  soloAdministradora_();
+  copiaSemanal_(true);
+  Logger.log('Copia hecha en la carpeta «' + CARPETA_COPIAS + '».');
 }
 function instalarTareaDiaria() {
   soloAdministradora_();
