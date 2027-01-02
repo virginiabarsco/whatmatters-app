@@ -11,15 +11,15 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 | | Versión | Dirección |
 |---|---|---|
 | Principal | 92 | https://whatmatters.pro |
-| Prueba | 102 | https://whatmatters.pro/prueba |
+| Prueba | 103 | https://whatmatters.pro/prueba |
 
 - La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
 - **Revisado por Virginia en la prueba (1 y 2 ene):** la pestaña «Red» y las vistas; los puntos de encuentro en Mi perfil; el modo claro más verde; cada acuerdo con su altura (99); las recompensas proyectadas (97), en la app y en las reglas; la convocatoria de alguien que ya está en la red (What M, en «Familia que se elige»); la «i» de la altura y las fichas.
 - **Falta revisar:**
-  - La 101 y la 102 (quién escribe al lado de los nombres, Mi perfil, Apariencia, «Social | Económico»), y con ella el acuerdo esperando respuestas, «Respuestas que faltan» y «Acuerdos anteriores» (98).
+  - La 101 a la 103 (qué falta en cada tríada y formulario de acuerdos y propuestas; quién escribe al lado de los nombres, Mi perfil, Apariencia, «Social | Económico»), y con ella el acuerdo esperando respuestas, «Respuestas que faltan» y «Acuerdos anteriores» (98).
   - La entrada de alguien que llega por primera vez (93 a 96): con la primera persona real.
   - El texto de los correos y novedades la próxima vez que se escriba un acuerdo de verdad.
-- **Para revisar la 102, «Confianza que se construye»:** la altura 2 está completa. Ya están las propuestas de A2 T1 (Virginia, mantiene el acuerdo) y A2 T3 (What M, «Reunirnos una vez por mes»). Falta la de A2 T2 (Impor Tantistas, Primi y Amanda): primero eligen quién escribe. Después, el acuerdo de la altura 2. Virginia usa un perfil de Chrome por cuenta.
+- **Para revisar la 103, «Confianza que se construye»:** la altura 2 está completa. A2 T1 mantiene el acuerdo, A2 T3 propone «Reunirnos una vez por mes» y falta la propuesta de A2 T2, que escribe Amanda. Después, What M escribe el acuerdo de la altura 2. Virginia usa un perfil de Chrome por cuenta.
 - La pestaña «Ajustes» de la planilla ya está creada.
 - La 95 (30 dic) tiene: una sola pantalla para quien llega convocada (correo de convocatoria y «Tu acceso», con «Aceptar» y «Ahora no»); botón «i» en esa pantalla, en la ficha de una persona o posición y junto a la altura del árbol; la ficha muestra altura y posición («Está en A1 P1 · A2 P1.1»); «Completa»; el correo «Tu acceso» de quien todavía no aceptó. A quien llega convocada no se le ofrece «Quiero sumarme».
 - La 96 (30 dic) tiene: los recuadros «i» se abren debajo de lo que explican; texto nuevo de la «i» de la altura; la convocatoria a una semilla sin tema dice que el tema y el lugar los acuerdan las tres personas; desde «Entrar», la convocatoria se ve recién después de escribir el código; «hacer tu aporte»; quien ya está en otro árbol con la sesión abierta ve los mismos datos de la convocatoria. El texto de la hoja «Cómo se juega» dice «Tronco», pero la hoja todavía no se reescribió, así que no se ve.
@@ -29,7 +29,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 
 ## 2. Lo próximo
 
-**Revisar la 102 en la prueba** (publicada el 2 ene). Corrige tres cosas que Virginia vio en la 101: el renglón de arriba repetía lo de las tríadas, al tocar A1 T1 la pantalla seguía de largo y no se veía dónde se elige quién escribe en A1 T1.
+**Revisar la 103 en la prueba** (publicada el 2 ene): qué dice cada tríada, el formulario para escribir acuerdos y propuestas, y los códigos junto a los nombres.
 
 El permiso de Drive quedó aceptado y la primera copia automática de la planilla se hizo el 2 ene.
 
@@ -87,7 +87,7 @@ El permiso de Drive quedó aceptado y la primera copia automática de la planill
 
 ## 5. Cómo es la app
 
-Describe la versión 102.
+Describe la versión 103.
 
 ### Reglas de pantalla
 
@@ -116,14 +116,25 @@ Describe la versión 102.
 - El título dice «al lograr el acuerdo de la altura N» o, si ya está logrado, «con el acuerdo de la altura N».
 - Totales para comprobar, con RCE de USD 1.000: altura 1, 3.000; altura 2, 10.500; altura 3, 33.000; altura 4, 100.500; altura 5, 303.000. Prueba: `test/regresion-recompensas.js`.
 
-### Quién escribe (102)
+### Quién escribe y qué falta (103)
 
-- Una persona por tríada, elegida entre las tres, en cada acuerdo. La puede cambiar cualquiera de las tres. Solo quien escribe ve «Escribir», «Mantener» y «Modificar».
-- Va al lado de los nombres de la tríada y se puede elegir desde que la tríada está completa: «Escribe: X · Cambiar», o «¿Quién escribe el acuerdo?» (o «la propuesta») y los tres nombres. Quien no es de la tríada ve «Escribe: X» o «Falta elegir quién escribe…».
-- En el Fractal se ve en `#ficha`, al tocar el triángulo; sin nada elegido muestra A1 T1. En la Lista, A1 T1 va al principio de «Acuerdos». Al tocar A1 T1 la pantalla se detiene en los nombres. Quien toca su nombre pasa a escribir solo si ya le toca.
-- No hay renglón arriba de los acuerdos. En la lista de propuestas cada tríada dice «Falta elegir quién escribe» o «Escribe: X»; cuando llegaron las tres, quien no tiene a quién escribir ve el botón «Elegir quién escribe el acuerdo», que lleva a los nombres.
+- Una persona por tríada, elegida entre las tres, en cada acuerdo. La puede cambiar cualquiera de las tres. Solo quien escribe ve «Escribir», «Mantener» y «Modificar». Se elige desde que la tríada está completa. Al elegir se ve enseguida y se guarda por detrás.
+- Cada tríada dice una sola frase, con lo primero que falta, igual al tocar el triángulo y en la lista de propuestas; los botones van al lado. Orden: personas; quién escribe («¿Quién escribe…?» con tres nombres, o «Falta elegir quién escribe…»); las propuestas que faltan, por nombre («Falta la propuesta de A2 T2. Después, What escribe el acuerdo de la altura 2»); escribir; las respuestas («Faltan 8 respuestas»). Quien escribe lee «Falta que escribas…». «Cambiar» antes de escrito, «Cambiar quién escribe» después.
+- En la lista la propia tríada también lleva los nombres, con «(tu tríada)». «Escribir el acuerdo» está junto a A1 T1 y al final de las propuestas. Mientras se escribe no se muestra la línea de quién escribe.
 - En la planilla queda como una fila «Elige» en Escritos. Si no hay elección y ya hay un texto, quien escribe es quien lo escribió.
 - «Reservas y otros caminos» se ve solo si hay alguno. Logrado el acuerdo, no se agregan reservas nuevas desde la app.
+
+### Escribir acuerdos y propuestas (103)
+
+- Orden: título; una frase que dice qué hay debajo; el recuadro; los enlaces; «Qué no se sumó y por qué» (cerrado; solo si alguna tríada propuso algo); avisos; botones; y debajo de los botones las propuestas o aportes a tener en cuenta, ordenados por T y con el mismo formato.
+- El acuerdo desde la altura 2 trae cargado el anterior. La propuesta empieza vacía.
+- Los recuadros para escribir ocupan hasta un tercio de la pantalla, con la misma flechita que los de las «i».
+
+### Palabras y códigos (103)
+
+- «Cambiar» es para quién escribe; «modificar», para aportes, propuestas y acuerdos. «Agregar» para enlaces, temas y lugares; «sumar», para aportes, propuestas y sumarse a un árbol.
+- Un nombre que aparece solo lleva su código («A1 T1 P1 · Impor Tantistas»; en correos y novedades, «Amanda (A2 T2 P2.3)»). No hace falta si el código de la tríada está al lado, ni dentro de frases de la app o botones. Los asuntos de los correos van sin código.
+- La pantalla se actualiza apenas se vuelve a la ventana.
 
 ### El acuerdo mientras espera respuestas (1 ene)
 
