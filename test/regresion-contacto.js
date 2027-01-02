@@ -52,7 +52,7 @@ const ok = (n, c, x) => { if (!c) fallas++; console.log((c ? 'OK   ' : 'FALLA') 
   await page.screenshot({ path: SHOT('mi-perfil'), fullPage: true });
   await page.click('.contactadas [data-vp]'); await page.waitForTimeout(800);
   let w = await txt('.perfil'); ok('desde la lista abre el perfil', /Le escribiste el [\d\/-]{10}/.test(w) && /a Mi perfil/.test(await txt('#vpVolver')), w);
-  ok('campos vacíos dichos', /Un posible punto de encuentro:\s*Todavía sin completar/.test(w), w);
+  ok('campos vacíos dichos', /Posibles puntos de encuentro:\s*Todavía sin completar/.test(w), w);
   await page.screenshot({ path: SHOT('perfil-escrito'), fullPage: true });
   await page.click('#vpVolver'); await page.waitForTimeout(300); ok('vuelve a Mi perfil', !!(await page.$('#perfilForm')));
   await ev(() => { PERFIL = false; render(); });

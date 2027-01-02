@@ -101,6 +101,9 @@ function headerStyle_(r) { return r.setFontWeight('bold').setBackground('#1F4E3D
 
 // ---------- columnas por nombre ----------
 // La app busca cada columna por el nombre de su cabecera (en la primera fila), así que se pueden mover o ocultar a mano sin romper nada.
+// Puntos de encuentro: un renglón por lugar. El primero se guarda además en la fila de la persona (columnas "Nombre del lugar" y "Un lugar que te guste").
+var SHEET_PUN = 'Puntos de encuentro';
+var PHEAD = ['Correo', 'Nombre del lugar', 'Dirección', 'Latitud', 'Longitud'];
 var COL_OPCIONALES = ['Propuesta: tema', 'Propuesta: lugar', 'Propuso (posición)', 'De acuerdo (posiciones)']; // ya no se usan: si no están, no se leen ni se escriben
 var colCache_ = {};
 function resetCols_() { colCache_ = {}; }
@@ -475,7 +478,7 @@ function buildState_(correo, arbolPedido) {
   var mias = correo ? rowsOf_(all, correo) : [];
   var activas = mias.filter(function (p) { return p.estado === 'Aceptada'; });
   var admin = !!(correo && activas.length && isAdminMail_(correo));
-  var yo = activas.length ? { correo: correo, nombre: activas[0].nombre, loQueImporta: activas[0].loQueImporta, ciudad: activas[0].ciudad, lugar: activas[0].lugar, apodo: activas[0].apodo, lugarNombre: activas[0].lugarNombre, admin: admin } : null;
+  var yo = activas.length ? { correo: correo, nombre: activas[0].nombre, loQueImporta: activas[0].loQueImporta, ciudad: activas[0].ciudad, lugar: activas[0].lugar, apodo: activas[0].apodo, lugarNombre: activas[0].lugarNombre, puntos: puntosDe_(activas[0]), admin: admin } : null;
   // Qué árbol se muestra: el pedido, si existe; si no, el primero de la persona; si no, el más antiguo.
   var pick = treeById_(trees, arbolPedido);
   if (!pick && mias.length) pick = treeById_(trees, mias[0].arbol);
@@ -1823,7 +1826,7 @@ function perfilDe(token, arbol, pos) {
     arboles.push(enQueAnda_(t, peopleOf_(all, t.id), r, !propio && !!mios[t.id]));
   });
   var msj = entro && !propio ? mensajesDe_(yo) : null;
-  return { nombre: p.nombre, apodo: p.apodo || '', loQueImporta: p.loQueImporta || '', ciudad: p.ciudad || '', lugar: p.lugar || '', lugarNombre: p.lugarNombre || '', arboles: arboles,
+  return { nombre: p.nombre, apodo: p.apodo || '', loQueImporta: p.loQueImporta || '', ciudad: p.ciudad || '', lugar: p.lugar || '', lugarNombre: p.lugarNombre || '', puntos: puntosDe_(p), arboles: arboles,
     escrito: (msj && msj.h[p.correo]) || '', hoy: !!(msj && msj.d === fmtDate_(new Date()) && msj.a.indexOf(p.correo) >= 0),
     contactable: entro && !propio && pref_(p.correo).m };
 }
@@ -2039,6 +2042,13 @@ function isAdminMail_(correo) { var a = adminMail_(); return !!a && normMail_(co
 function cambiarPerfil(token, nombre, loQueImporta, ubic) {
   nombre = clean_(nombre, 60); loQueImporta = cleanLoQueImporta_(loQueImporta);
   needNombreLoQueImporta_(nombre, loQueImporta);
+  var puntos = null;
+  if (ubic && Array.isArray(ubic.puntos)) {
+    var quien = emailFromToken_(token);
+    puntos = cleanPuntos_(ubic.puntos, quien ? tablaPuntos_(quien) : []);
+    var uno = puntos[0] || { nombre: '', lugar: '', lat: '', lng: '' };
+    ubic.lugar = uno.lugar; ubic.lugarNombre = uno.nombre; ubic.lugarLat = uno.lat; ubic.lugarLng = uno.lng;
+  }
   var ub = ubicDeFila_(cleanUbic_(ubic, true));
   if (ubic && ubic.apodo !== undefined) ub.apodo = clean_(ubic.apodo, 12);
   if (ubic && ubic.lugarNombre !== undefined) ub.lugarNombre = ub.lugar || clean_(ubic.lugarNombre, 60) ? clean_(ubic.lugarNombre, 60) : '';
@@ -2046,6 +2056,7 @@ function cambiarPerfil(token, nombre, loQueImporta, ubic) {
   return withLock_(function () {
     var yo = requireYo_(readAll_(), token);
     yo.rows.forEach(function (r) { if (r.estado !== 'Aceptada') return; sheet_().getRange(r.row, physCol_(sheet_(), HEAD, 3)).setValue(nombre); sheet_().getRange(r.row, physCol_(sheet_(), HEAD, 9)).setValue(loQueImporta); escribirUbic_(r.row, ub); });
+    if (puntos) guardarPuntos_(yo.correo, puntos);
     return true;
   });
 }
@@ -2057,6 +2068,39 @@ function guardarUbicacion(token, ubic) {
     yo.rows.forEach(function (r) { if (r.estado === 'Aceptada') escribirUbic_(r.row, ub); });
     return true;
   });
+}
+
+// ---------- puntos de encuentro ----------
+function filasPuntos_() {
+  var s = SpreadsheetApp.getActive().getSheetByName(SHEET_PUN), n = s ? s.getLastRow() - 1 : 0;
+  return n > 0 ? s.getRange(2, 1, n, PHEAD.length).getValues().map(function (r, i) {
+    return { row: i + 2, correo: normMail_(r[0]), nombre: clean_(sinMarca_(r[1]), 60), lugar: clean_(sinMarca_(r[2]), 120), lat: numeroGeo_(r[3], 90), lng: numeroGeo_(r[4], 180) };
+  }) : [];
+}
+function tablaPuntos_(correo) { return filasPuntos_().filter(function (x) { return x.correo === correo; }); }
+// La lista de una persona. Si el primer lugar se cambió o se borró desde una versión que solo conoce uno, vale lo que dice su fila.
+function puntosDe_(p) {
+  var tabla = tablaPuntos_(p.correo).map(function (x) { return { nombre: x.nombre, lugar: x.lugar }; });
+  var fila = p.lugar || p.lugarNombre ? { nombre: p.lugarNombre || '', lugar: p.lugar || '' } : null;
+  if (!fila) return tabla.slice(1);
+  if (tabla.length && tabla[0].nombre === fila.nombre && tabla[0].lugar === fila.lugar) return tabla;
+  return [fila].concat(tabla.slice(1));
+}
+// Sin límite en la pantalla; el tope de 100 solo evita un pedido desmedido. Si no llegan coordenadas, se conservan las que ya había.
+function cleanPuntos_(lista, previos) {
+  return lista.slice(0, 100).map(function (u) {
+    u = u || {};
+    var p = { nombre: clean_(u.nombre, 60), lugar: clean_(u.lugar, 120), lat: numeroGeo_(u.lat, 90), lng: numeroGeo_(u.lng, 180) };
+    var antes = previos.filter(function (x) { return x.lugar === p.lugar && x.lat !== ''; })[0];
+    if (p.lat === '' && p.lugar && antes) { p.lat = antes.lat; p.lng = antes.lng; }
+    return p;
+  }).filter(function (p) { return p.nombre || p.lugar; });
+}
+function guardarPuntos_(correo, puntos) {
+  var ss = SpreadsheetApp.getActive(), s = ss.getSheetByName(SHEET_PUN);
+  if (!s) { if (!puntos.length) return; s = ss.insertSheet(SHEET_PUN); headerStyle_(s.getRange(1, 1, 1, PHEAD.length).setValues([PHEAD])); }
+  tablaPuntos_(correo).reverse().forEach(function (x) { s.deleteRow(x.row); });
+  if (puntos.length) s.getRange(Math.max(s.getLastRow(), 1) + 1, 1, puntos.length, PHEAD.length).setValues(puntos.map(function (p) { return [correo, celda_(p.nombre), celda_(p.lugar), p.lat, p.lng]; }));
 }
 
 // ---------- ciudad y lugar de cada persona ----------
@@ -2441,6 +2485,8 @@ function reiniciarRed() {
     if (nv && nv.getLastRow() > 1) nv.deleteRows(2, nv.getLastRow() - 1);
     var es = sheetEsc_();
     if (es && es.getLastRow() > 1) es.deleteRows(2, es.getLastRow() - 1);
+    var pu = SpreadsheetApp.getActive().getSheetByName(SHEET_PUN);
+    if (pu && pu.getLastRow() > 1) pu.deleteRows(2, pu.getLastRow() - 1);
   });
   var props = PropertiesService.getScriptProperties();
   var all = props.getProperties();
