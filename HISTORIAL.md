@@ -603,3 +603,10 @@ Cuidados: si la pestaña del editor deja de responder a las capturas, cerrarla y
 - **Versión 64 en la prueba (22 dic 2026):** modo claro más legible adentro de la app: texto casi negro, verde y verde azulado más oscuros, sin halo, campos blancos; hoja clara con el paisaje a los costados en pantallas anchas y fondo suave en el celular. La bienvenida y el modo oscuro no cambian. Falta la revisión de Virginia.
 - **Versión 65 en la prueba (22 dic 2026):** mismo ancho en los dos modos, con 640 px de contenido (a Virginia le gusta más grande).
 - **Versión 66 en la prueba (22 dic 2026):** al cambiar de modo nada se mueve (mismo margen de 18 px arriba en pantallas anchas y botón de modo de ancho fijo).
+
+## Reemplazado el 2 de enero de 2027
+- **Quién escribe.** Hasta la 100, la propuesta la podía escribir o modificar cualquiera de las tres personas de la tríada, y el acuerdo, cualquiera de las posiciones 1, 2 y 3. El botón les aparecía a las tres y no se sabía a quién le tocaba. Se descartó asignar de antemano a quien convocó a la tríada: la tarea recaería siempre en la misma persona. También se descartó elegir antes de empezar, porque suma un paso.
+- **«Para tener en cuenta»**, debajo del formulario: no se entendía y desaparecía al guardar.
+- **«Modo claro / Modo oscuro»** pasa a Apariencia, y **«Económica»**, a «Económico».
+- **Casillas de correos** que se guardaban solas al tocarlas: pasan a guardarse con «Guardar».
+- **Reglas:** «modalidad» pasa a «modo»; los árboles de una micorriza ya no deciden si suman altura: la suman siempre. Detalle en el historial de reglas.

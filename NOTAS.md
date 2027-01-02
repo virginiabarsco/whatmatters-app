@@ -13,12 +13,15 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 | Principal | 92 | https://whatmatters.pro |
 | Prueba | 100 | https://whatmatters.pro/prueba |
 
-- La 97 (1 ene 2027, solo en la prueba; `0f5b75c`) tiene: códigos con la tríada, recompensas proyectadas (ver 5) y los recuadros «i» debajo del título. Falta que Virginia la revise. La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
-- La 98 (1 ene, solo en la prueba; `b42c488`) suma: el acuerdo esperando respuestas reordenado, «Respuestas que faltan» con confirmación, «Acuerdos anteriores» (ver 5) y la «i» junto al título de las recompensas. Falta que Virginia la revise. En sus árboles de prueba todavía no hay ningún acuerdo anterior para ver.
-- La 99 (1 ene, solo en la prueba; `5cc5b1c`) suma: cada acuerdo con su altura (ver 5). Falta que Virginia la revise.
+- La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
+- **Revisado por Virginia en la prueba (1 y 2 ene):** la pestaña «Red» y las vistas; los puntos de encuentro en Mi perfil; el modo claro más verde; cada acuerdo con su altura (99); la convocatoria de alguien que ya está en la red (What M, en «Familia que se elige»); la «i» de la altura y las fichas.
+- **Falta revisar:**
+  - El acuerdo esperando respuestas, «Respuestas que faltan» y «Acuerdos anteriores» (98): se revisa con la 101, ya con el procedimiento nuevo.
+  - Las recompensas proyectadas en la app (97). Las reglas, sección 5 del doc, ya están revisadas.
+  - La entrada de alguien que llega por primera vez (93 a 96): con la primera persona real.
+  - El texto de los correos y novedades la próxima vez que se escriba un acuerdo de verdad.
+- **Para revisar la 101, «Confianza que se construye»:** la altura 2 está completa. Ya están las propuestas de A2 T1 (Virginia, mantiene el acuerdo) y A2 T3 (What M, «Reunirnos una vez por mes»). Falta la de A2 T2 (Impor Tantistas, Primi y Amanda). Después, el acuerdo de la altura 2. Virginia usa un perfil de Chrome por cuenta.
 - La pestaña «Ajustes» de la planilla ya está creada.
-- **Revisión de la prueba (1 ene).** Virginia revisó lo que se ve con su sesión: la «i» de la altura, la ficha de una persona y de una posición, y las «i» de «Aportes y Acuerdos» y de «Lo que importa» en Mi perfil. Falta revisar lo que ve quien llega convocada.
-- La 93 y la 94 cambian la pantalla de entrada y hacen que el código entienda los nombres viejos y nuevos de la planilla. Falta que Virginia las revise.
 - La 95 (30 dic) tiene: una sola pantalla para quien llega convocada (correo de convocatoria y «Tu acceso», con «Aceptar» y «Ahora no»); botón «i» en esa pantalla, en la ficha de una persona o posición y junto a la altura del árbol; la ficha muestra altura y posición («Está en A1 P1 · A2 P1.1»); «Completa»; el correo «Tu acceso» de quien todavía no aceptó. A quien llega convocada no se le ofrece «Quiero sumarme».
 - La 96 (30 dic) tiene: los recuadros «i» se abren debajo de lo que explican; texto nuevo de la «i» de la altura; la convocatoria a una semilla sin tema dice que el tema y el lugar los acuerdan las tres personas; desde «Entrar», la convocatoria se ve recién después de escribir el código; «hacer tu aporte»; quien ya está en otro árbol con la sesión abierta ve los mismos datos de la convocatoria. El texto de la hoja «Cómo se juega» dice «Tronco», pero la hoja todavía no se reescribió, así que no se ve.
 - El correo «todavía no respondió» nuevo ya vale para todas las personas, porque sale de la tarea diaria.
@@ -27,18 +30,39 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 
 ## 2. Lo próximo
 
-- **Publicado en la prueba, por revisar (1 ene, solo pantallas, `36b2e50`; Apps Script sigue en la 99):** la pestaña «Red»; «Tu árbol» y «Más árboles» con el mismo formato (solo la segunda se despliega; con el primer bosque suman «y bosques»); vistas «Fractal | Lista», cada una con su «i»; la leyenda sigue bajo el fractal y los filtros de la Lista llevan la muestra de cada estado; en la Lista las posiciones van pintadas por estado, las propias con borde cian y lo que no es posición en gris; «Ver en el fractal» y demás frases donde «árbol» era el dibujo; el título del acuerdo mide 18. Donde estas notas dicen «Árbol | Lista» o «Árboles» en las pestañas, vale esto. Falta que Virginia la revise.
-- **La 100 (1 ene, solo en la prueba; `29f5b3b`), por revisar:** «Posibles puntos de encuentro» en Mi perfil, sin límite, con «Sumar otro lugar» (pestaña nueva de la planilla, «Puntos de encuentro», un renglón por lugar; el primero sigue además en la fila de la persona, para la principal); fuera del perfil se ve solo la ciudad. Además: la sección se llama «Acuerdos»; modo claro más verde (opción 1, «verde suave»), igual en celular y compu; en modo oscuro sin el rectángulo negro arriba; nombres en negrita en la Lista; botones parejos; esquinas completas.
-- **Pendiente de revisar de la 99 (1 ene):** las pantallas de «cada acuerdo con su altura» en «Familia que se elige» (entre ellas, «Aporte 2» en «Aportes para este acuerdo»), y el texto de los correos y novedades la próxima vez que se escriba un acuerdo de verdad.
+**Programar la 101** (ver «Decidido para la 101») y pasarla a la prueba cuando Virginia lo pida. Después, ella la revisa.
 
-1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (desde la 97). Las reglas están en el doc, sección 5; lo que falta definir, en la 9. Falta que Virginia las revise ahí.
+1. **Recompensas proyectadas (se llaman así, no «simuladas»).** En la prueba (desde la 97). Las reglas están en el doc, sección 5 (revisada); lo que falta definir, en la 9.
 2. **«Cómo funciona»** se cierra después, porque depende de lo que se defina. El texto es de Virginia y está en un [doc de Drive](https://docs.google.com/document/d/1jZ_fQCDhLMFeybBCfuNAI2zflYVRkz4X2uSP0e1kRH0/edit). La hoja «Cómo se juega» de la planilla se reescribe con el mismo texto, más largo; hoy está atrasada. Al cerrarlo, cambiar también el lema de `README.md` y el de la hoja (`ordenarPlanilla` en `Code.gs`). **No ejecutar `ordenarPlanilla` antes.** «Tronco» y «Ramas» ya se usan en la cuenta de las recompensas (decidido el 1 ene); en el resto de la app, «Tronco» espera a ese texto. La pantalla tiene que decir que el fruto todavía no está en la app y que las recompensas son una proyección.
 3. **Una tríada de personas reales** cuando estén las recompensas proyectadas, para ver si alguien nuevo entiende la app.
+
+4. **Reglas por revisar en el doc:** la sección 9 (temas abiertos). Cuando Virginia diga «revisado», pasarla a la copia de Drive, que tiene la lista anterior. Además, ampliar las tres formas de asignar el FCI (6.2): hay un comentario abierto de Virginia en el doc.
+
+### Decidido para la 101 (2 ene 2027)
+
+Por qué: al probar los acuerdos, Virginia se perdió. La pantalla no decía en qué iba el acuerdo ni a quién le tocaba. La regla está en el doc, sección 4.
+
+1. **Mi perfil.** Orden: datos, «Correos que quieres recibir», «Tu correo (…) no se muestra en la red.», botón «Guardar» y, debajo, Apariencia. «Guardar» guarda todo, también las casillas de correos (hoy se guardan solas al tocarlas).
+2. **Apariencia.** «Clara | Oscura», dos botones parejos con el que está en uso marcado. Sin sesión, arriba sigue el ícono solo, con «Pasar a apariencia clara» (u oscura) para lectores de pantalla.
+3. **«Social | Económico»** en lugar de «Económica». La palabra «modo» va en la «i», no junto a los botones: «Todos los árboles empiezan en modo social. Pasan al modo económico cuando todas las personas lo deciden.»
+4. **Quién escribe.** Una sola persona por tríada, que eligen entre las tres. Se elige al tocar el triángulo de la tríada, debajo de los nombres: «¿Quién escribe la propuesta?» y los tres nombres como botones. Si alguien toca el suyo, se abre directamente el espacio para escribir. Ya elegida: «Escribe la propuesta: Primi · Cambiar».
+   - Ven los botones y «Cambiar» solo las tres personas de la tríada; las demás, solo quién escribe. Lo puede cambiar cualquiera de las tres, hasta que la propuesta se sume al acuerdo.
+   - Se vuelve a elegir en cada acuerdo. Nadie queda asignado de antemano.
+   - En «Acciones»: a la persona elegida, escribir; mientras no se eligió, a las tres, «Elegir quién escribe la propuesta». Lleva directo a ese lugar.
+   - Si quien escribe deja el árbol, se vuelve a elegir. En las propuestas ya enviadas, quien escribe es quien la escribió.
+5. **Triángulo A1 T1.** Muestra «A1 T1 · » y los tres nombres, como los de A2, también al abrir el árbol. Ahí se elige igual quién escribe el acuerdo («¿Quién escribe el acuerdo de la altura N?»). La pregunta aparece cuando llegaron las tres propuestas; antes, solo los nombres. En la altura 1 no hay propuestas: se puede elegir cuando están las tres personas y el tema.
+6. **Un renglón arriba de los acuerdos** dice qué falta y a quién le toca: «Falta la propuesta de la tríada A2 T2. Escribe: Impor Tantistas», «Están las tres propuestas. Escribe el acuerdo: Virginia», «Faltan 8 respuestas». Reemplaza a «Cuando lleguen las tres propuestas, la semilla escribe…».
+7. **El botón de escribir,** solo para quien escribe.
+8. **Primero se lee y después se escribe.** El acuerdo actual va arriba, con su nombre, y debajo la pregunta «¿Qué quiere sumar tu tríada?». Desaparece «Para tener en cuenta» en todos los formularios.
+9. **Al escribir el acuerdo,** arriba van las propuestas que suman algo; las que lo mantienen, juntas en un renglón.
+10. **«Reservas y otros caminos»** se ve solo si hay alguno. Las dos opciones están en las respuestas al acuerdo; para irse está «Irme de este árbol».
+11. **«Acuerda» en lugar de «conversa»** donde la tríada llega a algo («la tríada acordó no cambiar nada»). «Conversar» queda para el diálogo en la vida real.
+12. **Copia automática de la planilla** (detalle abajo).
 
 ### Decidido, sin programar
 
 - **Planilla, paso 2.** Se hace al pasar a la principal la misma versión que la prueba, después de una copia de seguridad: renombrar en Personas «Alcance de entrada» a «Altura de entrada» y «Un lugar que te guste» a «Un posible punto de encuentro»; pasar t1… a «Árbol 1»… en todas las pestañas con columna Árbol; borrar las cuatro columnas sin uso de Árboles (Propuesta: tema, Propuesta: lugar, Propuso, De acuerdo). Los enlaces ya enviados con `arbol=t1` tienen que seguir funcionando. «Fecha del acuerdo» y «Por convocar por salida» se siguen usando.
-- **Copia automática de la planilla (2 ene 2027).** Una vez por semana, la app copia la planilla en una carpeta privada del Drive de Virginia y guarda solo las últimas cuatro copias automáticas; las hechas a mano no se tocan. Va con la próxima versión de la prueba y tiene que estar antes de la primera tríada de personas reales. Google quizás pida un permiso nuevo, que acepta Virginia. Como la planilla es una sola y las tareas usan el código guardado en el editor, alcanza con una tarea para la prueba y la principal.
+- **Copia automática de la planilla (2 ene 2027).** Una vez por semana, la app copia la planilla en una carpeta privada del Drive de Virginia y guarda solo las últimas cuatro copias automáticas; las hechas a mano no se tocan. Va con la 101 y tiene que estar antes de la primera tríada de personas reales. Google quizás pida un permiso nuevo, que acepta Virginia. Como la planilla es una sola y las tareas usan el código guardado en el editor, alcanza con una tarea para la prueba y la principal.
 - **Panel de administración** (solo para la administradora): personas con correo, convocatorias pendientes, solicitudes y un botón para actualizar la hoja «Cómo se juega».
 - **Un solo buscador** arriba, para árboles y personas de toda la red, sin mostrar correos. Incluye el buscador de «Más árboles de la red».
 
@@ -73,16 +97,18 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 
 - **Tú**, no «vos», en pantallas y correos. **Sin imperativos:** «Se puede pedir un código nuevo».
 - Lenguaje amigable, no confrontativo. Etiquetas, estados y leyendas con mayúscula inicial. «Lo que importa» siempre con mayúscula cuando nombra el concepto.
-- **Aporte** es de una persona, **propuesta** es de una tríada, **acuerdo** es del árbol. No decir «texto» en su lugar.
+- **Aporte** es de una persona, **propuesta** es de una tríada, **acuerdo** es del árbol. Las tríadas **acuerdan** (no «conversan» ni «deciden»): el acuerdo lo decide todo el árbol al responder. No decir «texto» en su lugar.
 - **Altura** (no alcance ni nivel), **posición** (no lugar), **convocar** (no invitar), **solicitud** (no pedido), **árbol** (no dibujo), **Modificar** (no Corregir). El árbol tiene **tema** y **lugar**; el nombre es de la persona.
 - Posición: Por convocar, Convocada, Aceptada. Altura: En proceso, Completa. Acuerdo: «logrado», no «hecho».
 - Códigos: A = altura, T = tríada, P = posición, siempre además de los nombres. La tríada de la semilla es «A1 T1». El código completo («A2 T1 P1.1») va en la ficha, las convocatorias, los correos, Acciones y Novedades; en la ficha, un renglón por altura. En el dibujo y en la lista, donde la tríada ya se ve o hay poco lugar, va solo «P1.1». La «i» explica siempre las tres letras. Cuando «tu tríada» pueda dar duda, se nombra la altura: «tu tríada A2 T1».
 - **Nunca aclarar que algo lo puede ver cualquier persona**, ni explicar lo que ya dice el botón. Sin la palabra «fork».
-- Las palabras «raíces» y «cosechado» están en las reglas, no en la app. «Tronco» y «Ramas» van solo en la cuenta de las recompensas y en su «i». «Modalidad» no aparece en la app: se dice «Social» y «Económica».
+- Las palabras «raíces» y «cosechado» están en las reglas, no en la app. «Tronco» y «Ramas» van solo en la cuenta de las recompensas y en su «i». **Modo** es solo para social y económico (no «modalidad», en la app ni en las reglas); para claro y oscuro se dice **Apariencia**, clara u oscura (2 ene).
 - Frase de la portada: «La red social y económica con recompensas que crecen cuando nos ponemos de acuerdo en lo importante.» En compu, corte después de «crecen»; en celular, cuatro renglones. Primer botón: «Ver cómo funciona».
 - Contacto del proyecto: whatmatters.pro@gmail.com.
 
 ## 5. Cómo es la app
+
+Describe la versión 100. Lo que cambia con la 101 está en la sección 2; al publicarla, actualizar acá.
 
 ### Reglas de pantalla
 
@@ -99,7 +125,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 - Debajo, otra fila: **Social** y **Económica**, con una «i» que se abre debajo de los botones en las dos. Siempre se abre en Social. Cambia solo la vista, no el árbol.
 - El tamaño muestra la altura y el color, el estado: naranja pleno (Aceptada), suave con borde punteado (Convocada), solo borde (Por convocar). Cian: las posiciones propias y las de la persona que se toca.
 - Se dibuja hasta la altura más alta con alguien Aceptado. Una posición vacía nunca se divide. Numeración en sentido horario: la persona que sigue queda en su esquina y .2 y .3 ocupan las otras dos.
-- Orden de la pantalla: encabezado (tema · lugar, altura, personas, posiciones), Árbol | Lista, árbol, leyenda, datos de lo que se toca (`#ficha`), la cuenta de las recompensas si es Económica (`#cuenta`) y «Aportes y Acuerdos» (`#ayc`).
+- Orden de la pantalla: encabezado (tema · lugar, altura, personas, posiciones), Fractal | Lista, Social | Económica, árbol, leyenda, datos de lo que se toca (`#ficha`), la cuenta de las recompensas si es Económica (`#cuenta`) y «Aportes y Acuerdos» (`#ayc`).
 - Tocar el centro del árbol lleva al acuerdo; tocar otra unión muestra su propuesta; tocar a una persona, sus aportes.
 
 ### Recompensas proyectadas (vista Económica)
@@ -132,7 +158,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 
 ### Personas y correos
 
-- Al entrar: nombre, apodo opcional (hasta 12 caracteres), de uno a tres temas en «Lo que importa» y ciudad. El punto de encuentro se carga en Mi perfil.
+- Al entrar: nombre, apodo opcional (hasta 12 caracteres), de uno a tres temas en «Lo que importa» y ciudad. En Mi perfil van los «Posibles puntos de encuentro», sin límite, con «Sumar otro lugar» (pestaña «Puntos de encuentro» de la planilla, un renglón por lugar; el primero sigue además en la fila de la persona, para la principal). Fuera del perfil se ve solo la ciudad.
 - Un árbol está en «Tus árboles» recién al aceptar. La convocatoria se responde dentro del árbol: «Aceptar» o «Ahora no».
 - «Contactar» envía un correo con el nombre y el correo de quien escribe: 5 por día, 1 por día a la misma persona, hasta 1000 caracteres. El texto no se guarda.
 - Correos: enseguida, los que esperan algo de la persona. El resumen diario está sin marcar para todas. Llegan siempre: entrar, convocatorias y avisos sobre la propia posición. Reenviar espera 1 minuto.
