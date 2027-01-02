@@ -11,15 +11,15 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 | | Versión | Dirección |
 |---|---|---|
 | Principal | 92 | https://whatmatters.pro |
-| Prueba | 103 | https://whatmatters.pro/prueba |
+| Prueba | 104 | https://whatmatters.pro/prueba |
 
 - La prueba y la principal comparten la planilla y los datos: **lo que se hace en la prueba es real y los correos salen**.
 - **Revisado por Virginia en la prueba (1 y 2 ene):** la pestaña «Red» y las vistas; los puntos de encuentro en Mi perfil; el modo claro más verde; cada acuerdo con su altura (99); las recompensas proyectadas (97), en la app y en las reglas; la convocatoria de alguien que ya está en la red (What M, en «Familia que se elige»); la «i» de la altura y las fichas.
 - **Falta revisar:**
-  - La 101 a la 103 (qué falta en cada tríada y formulario de acuerdos y propuestas; quién escribe al lado de los nombres, Mi perfil, Apariencia, «Social | Económico»), y con ella el acuerdo esperando respuestas, «Respuestas que faltan» y «Acuerdos anteriores» (98).
+  - La 101 a la 104 (qué falta en cada tríada y formulario de acuerdos y propuestas; quién escribe al lado de los nombres, Mi perfil, Apariencia, «Social | Económico»), y con ella el acuerdo esperando respuestas, «Respuestas que faltan» y «Acuerdos anteriores» (98).
   - La entrada de alguien que llega por primera vez (93 a 96): con la primera persona real.
   - El texto de los correos y novedades la próxima vez que se escriba un acuerdo de verdad.
-- **Para revisar la 103, «Confianza que se construye»:** la altura 2 está completa. A2 T1 mantiene el acuerdo, A2 T3 propone «Reunirnos una vez por mes» y falta la propuesta de A2 T2, que escribe Amanda. Después, What M escribe el acuerdo de la altura 2. Virginia usa un perfil de Chrome por cuenta.
+- **Para revisar, «Confianza que se construye»:** What M escribió el acuerdo de la altura 2 (2 ene) y faltan respuestas; cuando estén todas queda logrado. La 103 la revisó Virginia en su mayor parte; de ahí salió la 104.
 - La pestaña «Ajustes» de la planilla ya está creada.
 - La 95 (30 dic) tiene: una sola pantalla para quien llega convocada (correo de convocatoria y «Tu acceso», con «Aceptar» y «Ahora no»); botón «i» en esa pantalla, en la ficha de una persona o posición y junto a la altura del árbol; la ficha muestra altura y posición («Está en A1 P1 · A2 P1.1»); «Completa»; el correo «Tu acceso» de quien todavía no aceptó. A quien llega convocada no se le ofrece «Quiero sumarme».
 - La 96 (30 dic) tiene: los recuadros «i» se abren debajo de lo que explican; texto nuevo de la «i» de la altura; la convocatoria a una semilla sin tema dice que el tema y el lugar los acuerdan las tres personas; desde «Entrar», la convocatoria se ve recién después de escribir el código; «hacer tu aporte»; quien ya está en otro árbol con la sesión abierta ve los mismos datos de la convocatoria. El texto de la hoja «Cómo se juega» dice «Tronco», pero la hoja todavía no se reescribió, así que no se ve.
@@ -29,7 +29,7 @@ Para retomar el trabajo en una conversación nueva. Última actualización: 2 de
 
 ## 2. Lo próximo
 
-**Revisar la 103 en la prueba** (publicada el 2 ene): qué dice cada tríada, el formulario para escribir acuerdos y propuestas, y los códigos junto a los nombres.
+**Revisar la 104 en la prueba** (publicada el 2 ene): los nombres arriba al tocar, «Cancelar» y la flecha de atrás, los aportes cerrados al escribir y «Respuestas que faltan».
 
 El permiso de Drive quedó aceptado y la primera copia automática de la planilla se hizo el 2 ene.
 
@@ -87,7 +87,7 @@ El permiso de Drive quedó aceptado y la primera copia automática de la planill
 
 ## 5. Cómo es la app
 
-Describe la versión 103.
+Describe la versión 104.
 
 ### Reglas de pantalla
 
@@ -124,11 +124,18 @@ Describe la versión 103.
 - En la planilla queda como una fila «Elige» en Escritos. Si no hay elección y ya hay un texto, quien escribe es quien lo escribió.
 - «Reservas y otros caminos» se ve solo si hay alguno. Logrado el acuerdo, no se agregan reservas nuevas desde la app.
 
-### Escribir acuerdos y propuestas (103)
+### Escribir acuerdos y propuestas (103 y 104)
 
 - Orden: título; una frase que dice qué hay debajo; el recuadro; los enlaces; «Qué no se sumó y por qué» (cerrado; solo si alguna tríada propuso algo); avisos; botones; y debajo de los botones las propuestas o aportes a tener en cuenta, ordenados por T y con el mismo formato.
+- Los aportes y las reservas vienen cerrados; las propuestas, abiertas (104).
 - El acuerdo desde la altura 2 trae cargado el anterior. La propuesta empieza vacía.
 - Los recuadros para escribir ocupan hasta un tercio de la pantalla, con la misma flechita que los de las «i».
+
+### Moverse (104)
+
+- Al tocar un triángulo o a una persona, los nombres quedan arriba, justo debajo del menú.
+- Al cambiar quién escribe hay «Cancelar» y se esconden los demás botones. La flecha de atrás cierra lo que se abrió (elegir quién escribe o lo que se estaba escribiendo) sin salir de la app; con la flecha, lo escrito queda como borrador; con «Cancelar», se descarta.
+- Un corte momentáneo al actualizar no muestra nada; el mensaje rojo sale si no se pudo guardar o si la conexión sigue fallando (tres veces seguidas).
 
 ### Palabras y códigos (103)
 
@@ -142,7 +149,7 @@ Describe la versión 103.
 - «Acuerdos anteriores»: recuadro aparte, debajo del nuevo acuerdo, cerrado. Solo los logrados, uno por altura, con fecha y texto. Los cambios de redacción intermedios no se ven en la app (quedan en la planilla). Aparece solo si hay alguno; reemplaza a «Ver el acuerdo anterior» y al historial de versiones del acuerdo.
 - Sin responder: «Falta tu respuesta», las tres respuestas del mismo tamaño (en el celular, una debajo de otra) y «También puedes:» «Aportar» y «Modificar el acuerdo» (solo quien escribe).
 - Después de responder: «También puedes:» «Aportar», «Cambiar mi respuesta» (las tres respuestas) y «Modificar el acuerdo» (solo quien escribe).
-- «Respuestas que faltan»: una sola «i» con todo, y un nombre por renglón. A los 3 días, las otras dos personas de su tríada ven el enlace «Proponer liberar la posición», que pregunta antes. La segunda persona toca «Estoy de acuerdo» y también confirma, porque ahí sale el correo. Quién falta se dice solo ahí. Lo mismo en la ficha de quien falta.
+- «Respuestas que faltan»: una sola «i» con todo, y un nombre por renglón, todas las personas, por posición, en un recuadro de hasta un tercio de la pantalla con flechita (104). Las de la propia tríada que pasaron los 3 días van arriba, fuera del recuadro, bajo «De tu tríada, pasaron los 3 días:». A los 3 días, las otras dos personas de su tríada ven el enlace «Proponer liberar la posición», que pregunta antes. La segunda persona toca «Estoy de acuerdo» y también confirma, porque ahí sale el correo. Quién falta se dice solo ahí. Lo mismo en la ficha de quien falta.
 - La «i» del acuerdo: primero quién lo escribió, después «Opciones:».
 - Un acuerdo logrado no se modifica directamente: la semilla propone desde su tríada, en la altura siguiente (confirmado).
 
